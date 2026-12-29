@@ -3,6 +3,8 @@ volumes/storage/*
 !volumes/storage/.gitkeep
 volumes/snippets/*
 !volumes/snippets/.gitkeep
+volumes/migrations/*
+!volumes/migrations/.gitkeep
 volumes/functions/**
 !volumes/functions/deno.json*
 !volumes/functions/main/

@@ -8,6 +8,8 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
     CGO_ENABLED=0 go build -trimpath -tags nodynamic -ldflags "-s -w -X main.version=$VERSION" -o /gobibase ./cmd/gobibase
 
 FROM alpine:3.22
+# pg_dump, for "gobibase import"
+RUN apk add --no-cache postgresql17-client
 COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
 COPY --from=build /usr/local/go/lib/time/zoneinfo.zip /zoneinfo.zip
 COPY --from=build /gobibase /usr/local/bin/gobibase

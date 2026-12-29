@@ -136,3 +136,13 @@ func FuzzCSV(f *testing.F) {
 	f.Add([]byte("a,b\n\"x\"\"\",2\n"))
 	f.Fuzz(func(t *testing.T, b []byte) { csvPayload(b) })
 }
+
+func TestOneContentLength(t *testing.T) {
+	p := &response{body: []byte("a")}
+	p.length()
+	p.body = []byte("abc")
+	p.length()
+	if len(p.headers) != 1 || p.headers[0][1] != "3" {
+		t.Fatal(p.headers)
+	}
+}

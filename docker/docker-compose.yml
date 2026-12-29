@@ -22,6 +22,7 @@ services:
       - ./volumes/storage:/data/storage:z
       - ./volumes/snippets:/data/snippets:z
       - ./volumes/functions:/data/functions:z
+      - ./volumes/migrations:/data/migrations:z
 
   db:
     container_name: gobibase-db

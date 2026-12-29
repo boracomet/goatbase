@@ -457,7 +457,13 @@ type response struct {
 }
 
 func (p *response) set(k, v string) { p.headers = append(p.headers, [2]string{k, headerSafe(v)}) }
-func (p *response) length()         { p.set("Content-Length", strconv.Itoa(len(p.body))) }
+
+// length replaces an earlier value: Node's HTTP client rejects a response that
+// has the header twice, even with equal values.
+func (p *response) length() {
+	p.headers = slices.DeleteFunc(p.headers, func(h [2]string) bool { return h[0] == "Content-Length" })
+	p.set("Content-Length", strconv.Itoa(len(p.body)))
+}
 
 func (p *response) content(r *request, m mediaType) {
 	p.set("Content-Type", m.contentType())

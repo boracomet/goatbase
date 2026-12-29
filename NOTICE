@@ -18,6 +18,8 @@ Supabase Realtime (internal/realtime: SQL and behaviour, rewritten in Go)
   https://github.com/supabase/realtime, Apache License 2.0
 Supabase Storage (internal/storage: SQL and behaviour, rewritten in Go)
   https://github.com/supabase/storage, Apache License 2.0
+Supabase CLI (internal/migrate: dump rules and history format, rewritten in Go)
+  https://github.com/supabase/cli, MIT License
 PostgREST (internal/rest: SQL and behaviour, rewritten in Go)
   https://github.com/PostgREST/postgrest, MIT License
 Monaco Editor (web/static/monaco)

@@ -27,6 +27,31 @@ Panel `http://localhost:8000` adresinde açılır. `setup.sh` Linux'ta eksik pak
 | `sh update.sh` | Yeni sürüme geçirir (`GOBIBASE_REPO_URL` gerekir) |
 | `sh reset.sh` | **Tüm verileri siler** |
 
+## Supabase'den taşıma
+
+Bulut ya da self-hosted bir Supabase projesi yeni kurulmuş bir Gobibase'e tek komutla gelir. Kaynak yalnızca okunur.
+
+```bash
+export SOURCE_DB_URL='postgresql://postgres.<proje>:<şifre>@<bölge>.pooler.supabase.com:5432/postgres'
+export SOURCE_API_URL='https://<proje>.supabase.co'
+export SOURCE_SERVICE_KEY='<service_role anahtarı>'
+sh run.sh import
+```
+
+Taşınanlar: roller, şema, veriler, kullanıcılar (şifreleri ve oturumlarıyla), RLS kuralları, trigger'lar, cron işleri, Vault, migration geçmişi ve Storage dosyaları. Veritabanı kısmı tek transaction'dır: hata olursa hiçbir şey değişmez. Dosya kopyalama yarıda kalırsa `sh run.sh import -files-only` kaldığı yerden sürer. Cron işleri iki yerde birden çalışmasın diye duraklatılmış gelir.
+
+Elle yapılacaklar: `supabase/functions` klasörünü `volumes/functions` içine kopyalamak, giriş sağlayıcılarını ve SMTP ayarlarını `.env` dosyasına yazmak, veritabanı rollerinin şifrelerini yeniden vermek.
+
+## Migration'lar
+
+Supabase CLI doğrudan çalışır:
+
+```bash
+supabase db push --remote='postgresql://postgres:<şifre>@127.0.0.1:5432/postgres'
+```
+
+CLI olmadan da olur: dosyaları `volumes/migrations` içine koyup `sh run.sh migrate` çalıştırın. İkisi aynı geçmiş tablosunu kullanır, karışık kullanılabilir.
+
 ## Servisler
 
 | Adres | Karşılığı |

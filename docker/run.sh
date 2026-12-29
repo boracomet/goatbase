@@ -23,6 +23,8 @@
 #   sh run.sh logs [service]         # follow logs (all or one service)
 #   sh run.sh inspect <service>      # docker inspect on a service's container
 #   sh run.sh printenv <service>     # print a service's environment variables
+#   sh run.sh import                 # copy a whole Supabase project into this one
+#   sh run.sh migrate [list]         # apply volumes/migrations/*.sql
 #   sh run.sh pull                   # pull images
 #   sh run.sh config                 # show the active COMPOSE_FILE list
 #   sh run.sh config add <name>      # add an override to COMPOSE_FILE in .env
@@ -185,6 +187,15 @@ case "$CMD" in
         cid=$(docker compose ps -q "$svc")
         [ -z "$cid" ] && { echo "Service '$svc' is not running" >&2; exit 1; }
         exec docker inspect --format='{{range .Config.Env}}{{println .}}{{end}}' "$cid"
+        ;;
+    import)
+        # The connection string is asked for, or read from SOURCE_DB_URL.
+        [ -t 0 ] && tty="" || tty="-T"
+        # shellcheck disable=SC2086
+        exec docker compose exec $tty -e SOURCE_DB_URL -e SOURCE_API_URL -e SOURCE_SERVICE_KEY gobibase gobibase import "$@"
+        ;;
+    migrate)
+        exec docker compose exec -T gobibase gobibase migrate "$@"
         ;;
     pull)
         exec docker compose pull "$@"

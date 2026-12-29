@@ -32,7 +32,15 @@ func main() {
 	envFile := flag.String("env", ".env", "configuration file, same format as Supabase's docker/.env")
 	health := flag.Bool("health", false, "check a running instance and exit")
 	showVersion := flag.Bool("version", false, "print the version")
+	flag.Usage = func() { fmt.Fprintln(flag.CommandLine.Output(), usage); flag.PrintDefaults() }
 	flag.Parse()
+	if flag.NArg() > 0 {
+		if err := command(*envFile, flag.Args()); err != nil {
+			fmt.Fprintln(os.Stderr, "Error:", err)
+			os.Exit(1)
+		}
+		return
+	}
 	if *showVersion {
 		fmt.Println("gobibase", version)
 		return
