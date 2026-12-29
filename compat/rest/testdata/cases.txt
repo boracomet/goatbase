@@ -1,0 +1,615 @@
+# select
+GET /rt_books
+GET /rt_books?select=
+GET /rt_books?select=*
+GET /rt_books?select=id,title
+GET /rt_books?select=id, title
+GET /rt_books?select=name:title,id
+GET /rt_books?select="title"
+GET /rt_books?select=title,title
+GET /rt_books?select=nope
+GET /rt_books?select=id::text,price::int
+GET /rt_books?select=id,*
+GET /rt_books?select=*,again:title
+GET /rt_books?limit=0
+GET /rt_books?select=id,title&id=eq.3
+GET /rt_docs?select=id,data->a->b->2->>c,data->>s,n:data->n
+GET /rt_docs?select=id,data->a->b->-1&id=eq.1
+GET /rt_docs?select=data->"k-e y",data->k-e y&id=eq.1
+GET /rt_docs?select=*&order=id
+GET /rt_docs?select=raw->a,raw->>a&id=eq.1
+GET /rt_docs?select=body->x
+GET /rt_docs?select=tags->0,nums->>1&order=id
+GET /rt_docs?select=during->lower
+GET /rt_we%22ird; t
+GET /rt_we%22ird%3B%20t
+GET /rt_we%22ird%3B%20t?select=id,"a b","Co,l","x\"y","dot.ted","par(en)",çığ
+GET /rt_we%22ird%3B%20t?select=a b,çığ&a b=eq.space
+GET /rt_we%22ird%3B%20t?"dot.ted"=eq.dot&"Co,l"=eq.comma
+GET /rt_we%22ird%3B%20t?or=("par(en)".eq.paren,"Co,l".eq.x)&order="x\"y".desc
+POST /rt_we%22ird%3B%20t | Prefer: return=headers-only << {"id":2,"a b":"x&y=z","çığ":"ş"}
+POST /rt_we%22ird%3B%20t?columns="a b",id | Prefer: return=representation << {"id":3,"a b":"cols","ignored":1}
+PATCH /rt_we%22ird%3B%20t?id=eq.3&select="Co,l" | Prefer: return=representation << {"Co,l":"new"}
+GET /rt_nothing
+GET /rt_book
+GET /rt_docs_x_very_unlike_anything
+GET /rt_events
+GET /rt_events_a
+GET /rt_ro_view
+GET /rt_book_view?select=id,loud,rt_authors(name)&order=id
+GET /rt_author_view?select=name,rt_books(title)&order=author_key
+GET /a/b
+GET /rt_books/
+GET /rt_books/1
+GET /pg_catalog.pg_class
+GET /pg_class
+
+# filters
+GET /rt_books?id=eq.1&title=like.*Disp*
+GET /rt_books?title=ilike.*THE*&order=id
+GET /rt_books?title=like.100%25*
+GET /rt_books?title=match.^The
+GET /rt_books?id=in.(1,2,3)&order=id
+GET /rt_books?id=in.()
+GET /rt_books?id=in.(a)
+GET /rt_books?title=in.("Drafts","İnce Memed")&order=id
+GET /rt_books?id=not.in.(1,2)&order=id
+GET /rt_books?id=eq.
+GET /rt_books?id=eq
+GET /rt_books?id=1
+GET /rt_books?id=foo.1
+GET /rt_books?id=not.1
+GET /rt_books?id=not.not.eq.1
+GET /rt_books?nope=eq.1
+GET /rt_books?published=is.true
+GET /rt_books?published=is.null
+GET /rt_books?published=not.is.true&order=id
+GET /rt_books?price=isdistinct.10&order=id
+GET /rt_books?price=not.isdistinct.10&order=id
+GET /rt_books?or=(id.eq.1,id.eq.2)&order=id
+GET /rt_books?and=(id.gt.1,id.lt.4)&order=id
+GET /rt_books?not.or=(id.eq.1,id.eq.2)&order=id
+GET /rt_books?not.and=(id.gt.1,id.lt.4)&order=id
+GET /rt_books?or=(id.eq.1,and(id.gt.2,title.like.*f*),not.and(id.lt.5,id.gt.0))&order=id
+GET /rt_books?or=(id.in.(1,2),title.eq."Drafts")&order=id
+GET /rt_books?or=(title.eq."a,b",title.eq.Drafts)
+GET /rt_books?or=()
+GET /rt_books?or=(id.eq.1
+GET /rt_books?or=(id.eq.1)&or=(id.eq.2)
+GET /rt_books?or=(id.not.eq.1,id.is.null)&order=id
+GET /rt_docs?or=(tags.cs.{a},nums.ov.{3,9})&order=id
+GET /rt_docs?or=(search.fts.fox,search.wfts(english)."lazy dog")&order=id
+GET /rt_docs?and=(data->>s.eq.str,data->a->b->0.eq.10)
+GET /rt_docs?body=fts.fox&order=id
+GET /rt_docs?body=not.plfts(english).foxes&order=id
+GET /rt_docs?body=fts(nolang).fox
+GET /rt_docs?data=cs.{"s":"str"}
+GET /rt_docs?data->n=gt.1
+GET /rt_docs?data->>n=eq.1.50
+GET /rt_docs?mood=in.(sad,happy)&order=id
+GET /rt_docs?mood=eq.angry
+GET /rt_docs?big=eq.9007199254740993&select=big
+GET /rt_docs?u=eq.11111111-1111-1111-1111-111111111111&select=id
+GET /rt_docs?u=eq.zzz
+GET /rt_docs?at=gte.2021-01-01T00:00:00Z&select=id,at&order=id
+GET /rt_docs?at=eq.2020-01-01 00:00:00%2B00&select=id
+GET /rt_docs?tags=eq.{a,b}&select=id
+GET /rt_docs?id=eq(any).{1,2}&select=id&order=id
+GET /rt_docs?body=ilike(any).{*FOX*,*dog*}&select=id&order=id
+GET /rt_docs?body=like(all).{*quick*,*fox*}&select=id
+GET /rt_docs?id=gt(all).{1,2}&select=id&order=id
+GET /rt_docs?id=eq(some).{1}
+GET /rt_docs?id=eq.99999999999999999999
+GET /rt_authors?rt_initials=eq.U&select=name,rt_initials
+GET /rt_authors?select=name,i:rt_initials&order=rt_initials
+
+# order and ranges
+GET /rt_books?order=price.desc
+GET /rt_books?order=price.desc.nullslast,id
+GET /rt_books?order=price.nullsfirst,id.desc
+GET /rt_books?order=nope
+GET /rt_books?order=
+GET /rt_books?order=id.asc.desc
+GET /rt_books?order=id&order=title
+GET /rt_docs?select=id&order=data->n.desc.nullslast,id
+GET /rt_books?order=id&limit=2
+GET /rt_books?order=id&limit=2&offset=1
+GET /rt_books?order=id&offset=3
+GET /rt_books?order=id&offset=300
+GET /rt_books?order=id&offset=300 | Prefer: count=exact
+GET /rt_books?order=id&offset=5 | Prefer: count=exact
+GET /rt_books?limit=-1
+GET /rt_books?limit=x&order=id
+GET /rt_books?offset=-1
+GET /rt_books?offset=x&order=id
+GET /rt_books?limit=0 | Prefer: count=exact
+GET /rt_books?limit=99999999999999999999&order=id
+GET /rt_books?order=id | Range: 0-1
+GET /rt_books?order=id | Range: 1-2 | Prefer: count=exact
+GET /rt_books?order=id | Range: 3- | Prefer: count=exact
+GET /rt_books?order=id | Range: 9-12 | Prefer: count=exact
+GET /rt_books?order=id | Range: 2-1
+GET /rt_books?order=id | Range: bytes=0-1
+GET /rt_books?order=id | Range: -5
+GET /rt_books?order=id&limit=1 | Range: 0-3 | Range-Unit: items
+GET /rt_books?order=id&limit=3&offset=1 | Range: 2-3
+HEAD /rt_books?order=id | Range: 0-1 | Prefer: count=exact
+GET /rt_books?order=id | Prefer: count=planned
+GET /rt_books?order=id&limit=2 | Prefer: count=planned
+GET /rt_books?order=id&limit=2 | Prefer: count=estimated
+GET /rt_books?id=gt.2&order=id | Prefer: count=exact
+GET /rt_books?select=id,rt_authors!rt_books_author_id_fkey!inner(name)&order=id | Prefer: count=exact
+GET /rt_people?select=name&order=id.desc&limit=1 | Prefer: count=exact
+
+# embedding
+GET /rt_authors?select=name,rt_books(title)
+GET /rt_authors?select=name,rt_books!rt_books_author_id_fkey(title)&order=id
+GET /rt_authors?select=name,rt_books!author_id(title)&order=id
+GET /rt_authors?select=name,books:rt_books!rt_books_editor(title)&order=id
+GET /rt_authors?select=name,rt_books!nope(title)
+GET /rt_books?select=title,rt_authors(name)
+GET /rt_books?select=title,author:rt_authors!author_id(name),editor:rt_authors!editor_id(name)&order=id
+GET /rt_books?select=title,author_id(name),editor_id(name)&order=id
+GET /rt_books?select=title,rt_books_editor(name)&order=id
+GET /rt_books?select=title,author:author_id(*)&order=id&limit=2
+GET /rt_books?select=title,rt_tags(label)&order=id
+GET /rt_books?select=title,rt_book_tags(weight,rt_tags(label))&order=id
+GET /rt_books?select=title,rt_tags!rt_book_tags(label)&order=id
+GET /rt_tags?select=label,rt_books(title,author_id(name))&order=id&rt_books.order=title.desc
+GET /rt_authors?select=name,rt_profiles(bio)&order=id
+GET /rt_profiles?select=bio,rt_authors(name)&order=author_id
+GET /rt_people?select=name,rt_people(name)&order=id
+GET /rt_people?select=name,boss_id(name)&order=id
+GET /rt_people?select=name,boss:boss_id(name,boss_id(name))&order=id
+GET /rt_people?select=name,staff:rt_people!boss_id(name)&order=id
+GET /rt_pairs?select=v,rt_children(id)&order=b
+GET /rt_children?select=id,rt_pairs(v)&order=id
+GET /rt_children?select=id,rt_children_pair(v)&order=id
+GET /rt_users?select=nick,rt_messages(msg)
+GET /rt_users?select=nick,sent:rt_messages!sender(msg),got:rt_messages!recipient(msg)&order=id
+GET /rt_messages?select=msg,sender(nick),recipient(nick)&order=id
+GET /rt_authors?select=name,rt_first_book(title)&order=id
+GET /rt_authors?select=name,rt_all_books(title,rt_tags(label))&order=id
+GET /rt_authors?select=name,b:rt_all_books(title)&b.order=title.desc&b.limit=1&order=id
+GET /rt_authors?select=name,rt_first_book!inner(title)&order=id
+GET /rt_authors?select=name,rt_books!author_id!inner(title)&order=id
+GET /rt_authors?select=name,rt_books!author_id!left(title)&rt_books.pages=gt.320&order=id
+GET /rt_authors?select=name,rt_books!author_id!inner(title)&rt_books.pages=gt.320&order=id
+GET /rt_authors?select=name,rt_books!inner!author_id(title)&order=id
+GET /rt_authors?select=name,rt_books!author_id(title)&rt_books.order=pages.desc&rt_books.limit=1&order=id
+GET /rt_authors?select=name,rt_books!author_id(title)&rt_books.limit=1&rt_books.offset=1&rt_books.order=id&order=id
+GET /rt_authors?select=name,b:rt_books!author_id(title)&b.title=like.The*&order=id
+GET /rt_authors?select=name,b:rt_books!author_id(title)&b.or=(id.eq.1,id.eq.3)&order=id
+GET /rt_authors?select=name,b:rt_books!author_id(title,rt_tags(label))&b.rt_tags.label=eq.scifi&order=id
+GET /rt_authors?select=name,rt_books!author_id(title)&nope.id=eq.1
+GET /rt_authors?select=name&rt_books.id=eq.1
+GET /rt_authors?select=name,rt_books!author_id()&order=id
+GET /rt_authors?select=name,rt_books!author_id!inner()&order=id
+GET /rt_authors?select=name,rt_books!author_id()&rt_books=not.is.null&order=id
+GET /rt_authors?select=name,rt_books!author_id()&rt_books=is.null&order=id
+GET /rt_authors?select=name,rt_books!author_id(id)&rt_books=eq.1
+GET /rt_authors?select=name,b:rt_books!author_id(),p:rt_profiles()&or=(b.not.is.null,p.not.is.null)&order=id | Prefer: count=exact
+GET /rt_books?select=title,author_id(name)&order=author_id(name).desc,id
+GET /rt_books?select=title,a:author_id(name)&order=a(name).desc.nullslast,id
+GET /rt_books?select=title,rt_tags(label)&order=rt_tags(label)
+GET /rt_books?select=title&order=rt_authors(name)
+GET /rt_books?select=title,...author_id(author:name)&order=id
+GET /rt_books?select=title,...author_id(author:name,...rt_profiles(bio))&order=id
+GET /rt_authors?select=name,...rt_books!author_id(titles:title)&order=id
+GET /rt_authors?select=name,...rt_books!author_id(titles:title,pages)&rt_books.order=pages.desc&order=id
+GET /rt_books?select=title,...rt_tags(label)&order=id
+GET /rt_books?select=title,...author_id(*)&order=id
+GET /rt_authors?select=*,rt_nope(*)
+GET /rt_nopk?select=*,rt_books(*)
+GET /rt_nopk?select=*,rt_boks(*)
+GET /rt_books?select=*,rt_author(*)
+GET /rt_books?select=title,rt_authors!author_id(name,rt_books!author_id(title,rt_authors!author_id(name)))&id=eq.1
+GET /rt_book_view?select=title,rt_tags(label)&order=id
+GET /rt_book_view?select=title,author_id(name)&order=id&author_id=not.is.null
+GET /rt_books?select=count()
+GET /rt_books?select=pages.max()
+GET /rt_books?select=title,author_id(name)&title=eq.Drafts
+
+# media types
+GET /rt_books?id=eq.1 | Accept: application/vnd.pgrst.object+json
+GET /rt_books?id=eq.1 | Accept: application/vnd.pgrst.object
+GET /rt_books?id=eq.99 | Accept: application/vnd.pgrst.object+json
+GET /rt_books | Accept: application/vnd.pgrst.object+json
+HEAD /rt_books | Accept: application/vnd.pgrst.object+json
+GET /rt_docs?order=id | Accept: application/vnd.pgrst.array+json;nulls=stripped
+GET /rt_docs?id=eq.3 | Accept: application/vnd.pgrst.object+json;nulls=stripped
+GET /rt_docs?order=id | Accept: text/csv
+GET /rt_docs?id=eq.99 | Accept: text/csv
+GET /rt_books?select=id,title&order=id | Accept: text/csv;q=0.5, application/json;q=0.9
+GET /rt_books?select=id&order=id | Accept: text/html, text/csv
+GET /rt_books | Accept: text/html
+GET /rt_books | Accept: application/xml, image/*
+GET /rt_books?select=id&order=id | Accept: text/html,application/xhtml+xml,*/*;q=0.8
+GET /rt_books | Accept: application/vnd.pgrst.plan
+GET /rt_books | Accept: application/vnd.pgrst.plan+json, application/json
+GET /rt_books | Accept: application/octet-stream
+GET /rt_books | Accept: application/geo+json
+GET /rt_books | Accept: nonsense
+GET /rpc/rt_add?a=1 | Accept: text/plain
+GET /rpc/rt_add?a=1 | Accept: application/vnd.pgrst.object+json
+GET /rpc/rt_add?a=1 | Accept: text/csv
+GET /rpc/rt_table?n=3 | Accept: text/csv
+GET /rpc/rt_table?n=1 | Accept: application/vnd.pgrst.object+json
+GET /rpc/rt_table?n=2 | Accept: application/vnd.pgrst.object+json
+GET /rpc/rt_series?n=3 | Accept: application/vnd.pgrst.array+json;nulls=stripped
+
+# functions
+GET /rpc/rt_add?a=1
+GET /rpc/rt_add?a=1&b=2
+GET /rpc/rt_add?a=1&a=5
+GET /rpc/rt_add?a=x
+GET /rpc/rt_add?b=2
+GET /rpc/rt_add
+GET /rpc/rt_add?a=1&c=2
+GET /rpc/rt_ad?a=1
+GET /rpc/completely_different
+POST /rpc/rt_add << {"a":1,"b":"2"}
+POST /rpc/rt_add << {"a":1.5}
+POST /rpc/rt_add << {"a":null}
+POST /rpc/rt_add << [{"a":1},{"a":2}]
+POST /rpc/rt_add << {"a":1
+POST /rpc/rt_add << "str"
+POST /rpc/rt_add
+POST /rpc/rt_add?columns=a << {"a":1,"zzz":3}
+POST /rpc/rt_add | Content-Type: application/x-www-form-urlencoded << a=4&b=6
+POST /rpc/rt_add | Content-Type: text/csv << a,b\n4,6
+POST /rpc/rt_add | Content-Type: application/pdf << x
+HEAD /rpc/rt_add?a=1
+PUT /rpc/rt_add << {"a":1}
+DELETE /rpc/rt_add
+PATCH /rpc/rt_add << {"a":1}
+GET /rpc/rt_over?a=1
+GET /rpc/rt_over?a=1&b=2
+GET /rpc/rt_over?c=1
+GET /rpc/rt_over?d=1
+GET /rpc/rt_ambiguous?v=1
+POST /rpc/rt_ambiguous << {"v":1}
+GET /rpc/rt_vari?sep=-&xs=a&xs=b&xs=c
+GET /rpc/rt_vari?sep=-
+GET /rpc/rt_vari?sep=-&xs={a,b}
+POST /rpc/rt_vari << {"sep":"+","xs":["1","2"]}
+POST /rpc/rt_vari | Content-Type: application/x-www-form-urlencoded << sep=.&xs=q&xs=w,"e
+GET /rpc/rt_arr?xs={3,4}
+POST /rpc/rt_arr << {"xs":[3,4]}
+POST /rpc/rt_json_in << {"any":[1,2]}
+POST /rpc/rt_json_in << [1,2]
+POST /rpc/rt_json_in << "str"
+POST /rpc/rt_json_in << 5
+POST /rpc/rt_json_in
+POST /rpc/rt_json_in << nope
+POST /rpc/rt_text_in | Content-Type: text/plain << plain text
+POST /rpc/rt_text_in | Content-Type: application/json << {"a":1}
+POST /rpc/rt_bytea_in | Content-Type: application/octet-stream << bytes
+POST /rpc/rt_add | Content-Type: text/plain << x
+POST /rpc/rt_echo_json << {"j":{"b":1,"a":[null,"ş",1.0]}}
+GET /rpc/rt_echo_json?j={"x":1}
+GET /rpc/rt_null
+GET /rpc/rt_books_by?author=1&order=id
+GET /rpc/rt_books_by?author=1&select=title,rt_tags(label)&order=id
+GET /rpc/rt_books_by?author=1&title=like.*Left*&select=id
+GET /rpc/rt_books_by?author=1&select=title,author_id(name)&order=id&limit=1 | Prefer: count=exact
+GET /rpc/rt_books_by?author=99
+POST /rpc/rt_books_by?select=id&order=id.desc << {"author":1}
+POST /rpc/rt_books_by?select= << {"author":1}
+GET /rpc/rt_one_book?id=1
+GET /rpc/rt_one_book?id=1&select=title,author_id(name)
+GET /rpc/rt_one_book?id=99
+GET /rpc/rt_series?n=3
+GET /rpc/rt_series?n=3&limit=2 | Prefer: count=exact
+GET /rpc/rt_table?n=3&sq=gt.1
+GET /rpc/rt_table?n=3&select=s:sq&order=i.desc
+GET /rpc/rt_table?n=5 | Range: 1-2 | Prefer: count=exact
+GET /rpc/rt_table?n=3&nope=eq.1
+GET /rpc/rt_out?a=1
+POST /rpc/rt_void << {"id":1}
+POST /rpc/rt_void | Prefer: return=representation, count=exact << {"id":1}
+GET /rpc/rt_void?id=1
+GET /rt_counters?id=eq.1
+GET /rpc/rt_get_writes
+GET /rpc/rt_write_in_get
+POST /rpc/rt_sleep
+POST /rpc/rt_raise << {"kind":"plain"}
+POST /rpc/rt_raise << {"kind":"pt"}
+POST /rpc/rt_raise << {"kind":"ptbad"}
+POST /rpc/rt_raise << {"kind":"pgrst"}
+POST /rpc/rt_raise << {"kind":"pgrstnodetail"}
+POST /rpc/rt_raise << {"kind":"pgrstbad"}
+POST /rpc/rt_raise << {"kind":"pgrstbaddetail"}
+POST /rpc/rt_raise << {"kind":"08006"}
+POST /rpc/rt_raise << {"kind":"23503"}
+POST /rpc/rt_raise << {"kind":"23514"}
+POST /rpc/rt_raise << {"kind":"25006"}
+POST /rpc/rt_raise << {"kind":"28000"}
+POST /rpc/rt_raise << {"kind":"42501"}
+POST /rpc/rt_raise << {"kind":"42P01"}
+POST /rpc/rt_raise << {"kind":"53400"}
+POST /rpc/rt_raise << {"kind":"54000"}
+POST /rpc/rt_raise << {"kind":"57014"}
+POST /rpc/rt_raise << {"kind":"P0002"}
+POST /rpc/rt_raise << {"kind":"XX000"}
+POST /rpc/rt_raise << {"kind":"0L000"}
+POST /rpc/rt_headers << {"h":"[{\"X-A\":\"1\"},{\"x-b\":\"2\"},{\"X-A\":\"3\"}]"}
+POST /rpc/rt_headers << {"h":"[{\"Content-Type\":\"text/x\"},{\"Content-Range\":\"z\"}]","s":"202"}
+POST /rpc/rt_headers << {"h":"{\"X-A\":\"1\"}"}
+POST /rpc/rt_headers << {"h":"[{\"X-A\":1}]"}
+POST /rpc/rt_headers << {"h":"[{\"X-A\":\"1\",\"X-B\":\"2\"}]"}
+POST /rpc/rt_headers << {"h":"[]","s":"nope"}
+POST /rpc/rt_headers << {"h":"","s":""}
+
+# request context @anon,user1,service
+GET /rpc/rt_whoami | X-Custom: ççc
+GET /rpc/rt_whoami | Cookie: a=1; b="two"; a=3
+POST /rpc/rt_whoami | Prefer: timezone=Europe/Istanbul << {}
+GET /rpc/rt_whoami | Prefer: timezone=Nope/Zone
+GET /rpc/rt_whoami | Prefer: handling=strict, timezone=Nope/Zone
+GET /rpc/rt_whoami | Accept-Profile: public
+GET /rpc/rt_whoami | Accept-Profile: private
+GET /rpc/rt_whoami | Accept-Profile: graphql_public
+GET /rt_books?limit=1 | Accept-Profile: graphql_public
+POST /rt_books | Content-Profile: nope << {}
+GET /rt_docs?id=eq.1&select=at | Prefer: timezone=America/New_York
+
+# preferences
+GET /rt_books?limit=1&order=id | Prefer: handling=strict, foo=bar
+GET /rt_books?limit=1&order=id | Prefer: handling=lenient, foo=bar
+GET /rt_books?limit=1&order=id | Prefer: return=representation, count=exact, tx=rollback, resolution=merge-duplicates, missing=default, max-affected=1
+GET /rt_books?limit=1&order=id | Prefer: count=nope
+GET /rt_books?limit=1&order=id | Prefer: count=exact | Prefer: count=planned
+GET /rt_books?limit=1&order=id | Prefer: handling=strict, count=exact, max-affected=1
+PATCH /rt_counters?id=gt.0 | Prefer: handling=strict, max-affected=1 << {"n":5}
+PATCH /rt_counters?id=gt.0 | Prefer: handling=lenient, max-affected=1 << {"n":5}
+PATCH /rt_counters?id=gt.0 | Prefer: handling=strict, max-affected=3, return=representation << {"n":6}
+DELETE /rt_counters?id=gt.0 | Prefer: handling=strict, max-affected=2
+POST /rpc/rt_void | Prefer: handling=strict, max-affected=2 << {"id":1}
+GET /rpc/rt_table?n=5 | Prefer: handling=strict, max-affected=2
+GET /rpc/rt_table?n=2 | Prefer: handling=strict, max-affected=2
+
+# insert
+POST /rt_authors << {"name":"New"}
+POST /rt_authors | Prefer: return=minimal << {"name":"New"}
+POST /rt_authors | Prefer: return=headers-only << {"name":"New"}
+POST /rt_authors | Prefer: return=headers-only << [{"name":"A"},{"name":"B"}]
+POST /rt_authors | Prefer: return=representation << {"name":"New","country":"TR"}
+POST /rt_authors | Prefer: return=representation, count=exact << [{"name":"A"},{"name":"B"}]
+POST /rt_authors?select=name | Prefer: return=representation << {"name":"Only name"}
+POST /rt_authors?select=id | Prefer: return=representation | Accept: application/vnd.pgrst.object+json << {"name":"Single"}
+POST /rt_authors | Prefer: return=representation | Accept: application/vnd.pgrst.object+json << [{"name":"A"},{"name":"B"}]
+POST /rt_authors | Prefer: return=representation | Accept: text/csv << [{"name":"A,\"x\""},{"name":"B"}]
+POST /rt_books?select=title,author_id(name) | Prefer: return=representation << {"title":"With parent","author_id":1}
+POST /rt_books?select=title,rt_tags(label) | Prefer: return=representation << {"title":"No tags"}
+POST /rt_authors << {"nope":1}
+POST /rt_authors << {"name":null}
+POST /rt_authors << {}
+POST /rt_authors << []
+POST /rt_authors | Prefer: return=representation << []
+POST /rt_authors << [{"name":"A"},{"name":"B","country":"X"}]
+POST /rt_authors << [1]
+POST /rt_authors << 1
+POST /rt_authors << nope
+POST /rt_authors
+POST /rt_authors << {"name":"long","country":"TOOLONG"}
+POST /rt_authors | Content-Type: text/csv | Prefer: return=representation << name,country\nCsv,TR\n"Quo ""ted""",NULL
+POST /rt_authors | Content-Type: text/csv << name,country\nCsv
+POST /rt_authors | Content-Type: text/csv << name,nope\nCsv,1
+POST /rt_authors | Content-Type: application/x-www-form-urlencoded | Prefer: return=representation << name=Form+Name&country=FR
+POST /rt_authors | Content-Type: text/plain << x
+POST /rt_authors | Content-Type: application/json; charset=utf-8 << {"name":"charset"}
+POST /rt_authors?columns=name | Prefer: return=representation << [{"name":"A","x":1},{"name":"B"}]
+POST /rt_authors?columns=name,nope << {"name":"A"}
+POST /rt_authors?columns= << {"name":"A"}
+POST /rt_defaults | Prefer: return=representation << {}
+POST /rt_defaults | Prefer: return=representation << [{},{}]
+POST /rt_defaults | Prefer: return=representation, missing=default << [{"b":1},{"b":2}]
+POST /rt_defaults?columns=a,b | Prefer: return=representation, missing=default << [{"a":"x"},{"b":2},{}]
+POST /rt_defaults?columns=a,b | Prefer: return=representation << [{"a":"x"},{"b":2},{}]
+POST /rt_defaults?columns=a,b | Prefer: return=representation, missing=default << {"b":null}
+POST /rt_defaults << {"c":5}
+POST /rt_docs | Prefer: return=representation << {"id":10,"data":{"x":[1,2]},"tags":["q","w,e"],"nums":[1,null],"mood":"ok","during":"[2020-01-01,2020-01-03)","bin":"\\x00","at":"2020-05-05T05:05:05Z"}
+POST /rt_docs << {"id":11,"mood":"angry"}
+POST /rt_books << {"title":"bad page","pages":-1}
+POST /rt_books << {"title":"bad fk","author_id":12345}
+POST /rt_tags << {"id":1,"label":"dup"}
+POST /rt_ro_view << {"n":1}
+POST /rt_book_view | Prefer: return=representation << {"title":"through view"}
+POST /rt_pairs | Prefer: return=headers-only << {"a":5,"b":6,"v":"&= ?"}
+POST /rt_nopk | Prefer: return=headers-only << {"x":5,"y":null}
+POST /rt_nopk | Prefer: return=representation, resolution=merge-duplicates << {"x":5,"y":"z"}
+POST /rt_nothing << {"x":5}
+POST /rt_counters | Prefer: return=representation << {"id":50,"n":418}
+POST /rt_counters | Prefer: return=representation << {"id":51,"n":419}
+POST / << {}
+
+# upsert
+POST /rt_tags | Prefer: resolution=merge-duplicates, return=representation << [{"id":1,"label":"sf"},{"id":10,"label":"ten"}]
+POST /rt_tags | Prefer: resolution=merge-duplicates, return=representation << [{"id":1,"label":"scifi"}]
+POST /rt_tags | Prefer: resolution=merge-duplicates << [{"id":1,"label":"scifi"}]
+POST /rt_tags | Prefer: resolution=ignore-duplicates, return=representation << [{"id":1,"label":"x"},{"id":11,"label":"eleven"}]
+POST /rt_tags?on_conflict=label | Prefer: resolution=merge-duplicates, return=representation << {"id":12,"label":"eleven"}
+POST /rt_tags?on_conflict=label | Prefer: resolution=ignore-duplicates, return=representation << {"id":13,"label":"scifi"}
+POST /rt_tags?on_conflict=nope | Prefer: resolution=merge-duplicates << {"id":13,"label":"scifi"}
+POST /rt_tags?on_conflict=label << {"id":13,"label":"scifi"}
+POST /rt_tags | Prefer: resolution=merge-duplicates << [{"id":20,"label":"a"},{"id":20,"label":"b"}]
+POST /rt_pairs?on_conflict=a,b | Prefer: resolution=merge-duplicates, return=representation << [{"a":1,"b":1,"v":"up"},{"a":9,"b":9,"v":"new"}]
+POST /rt_tags | Prefer: resolution=merge-duplicates, return=representation << []
+PUT /rt_tags?id=eq.30 | Prefer: return=representation << {"id":30,"label":"put"}
+PUT /rt_tags?id=eq.30 | Prefer: return=representation << {"id":30,"label":"put2"}
+PUT /rt_tags?id=eq.31 << {"id":31,"label":"put3"}
+PUT /rt_tags?id=eq.31 << [{"id":31,"label":"put4"}]
+PUT /rt_tags?id=eq.31 << {"id":32,"label":"x"}
+PUT /rt_tags?id=eq.31 << [{"id":31,"label":"x"},{"id":32,"label":"y"}]
+PUT /rt_tags?id=gt.31 << {"id":32,"label":"x"}
+PUT /rt_tags?label=eq.x << {"id":32,"label":"x"}
+PUT /rt_tags << {"id":32,"label":"x"}
+PUT /rt_tags?id=eq.31&limit=1 << {"id":31,"label":"x"}
+PUT /rt_pairs?a=eq.1&b=eq.1 | Prefer: return=representation << {"a":1,"b":1,"v":"pp"}
+PUT /rt_pairs?a=eq.1 << {"a":1,"b":1,"v":"pp"}
+PUT /rt_nopk?x=eq.1 << {"x":1}
+PUT /rt_tags?id=eq.31&or=(id.eq.1) << {"id":31,"label":"x"}
+
+# update
+PATCH /rt_books?id=eq.4 << {"title":"Draft"}
+PATCH /rt_books?id=eq.4 | Prefer: return=representation << {"title":"Draft 2"}
+PATCH /rt_books?id=eq.4 | Prefer: return=headers-only, count=exact << {"title":"Draft 3"}
+PATCH /rt_books?id=eq.999 << {"title":"none"}
+PATCH /rt_books?id=eq.999 | Prefer: return=representation << {"title":"none"}
+PATCH /rt_books << {"title":"everything"}
+PATCH /rt_books?id=eq.4 << {}
+PATCH /rt_books?id=eq.4 | Prefer: return=representation << {}
+PATCH /rt_books?id=eq.4 << []
+PATCH /rt_books?id=eq.4 << [{"title":"arr"}]
+PATCH /rt_books?id=eq.4 << {"nope":1}
+PATCH /rt_books?id=eq.4 << {"pages":"x"}
+PATCH /rt_books?id=eq.4 << {"id":1}
+PATCH /rt_books?id=eq.4&select=title,author_id(name) | Prefer: return=representation << {"author_id":2}
+PATCH /rt_books?or=(id.eq.4,id.eq.5)&select=id,published&order=id | Prefer: return=representation << {"published":true}
+PATCH /rt_books?id=gt.0&select=id&limit=1&order=id | Prefer: return=representation << {"published":true}
+PATCH /rt_books?id=eq.4&columns=price | Prefer: return=representation << {"price":3,"title":"ignored"}
+PATCH /rt_books?id=eq.4 | Accept: application/vnd.pgrst.object+json | Prefer: return=representation << {"price":4}
+PATCH /rt_books?id=gt.3 | Accept: application/vnd.pgrst.object+json | Prefer: return=representation << {"price":4}
+PATCH /rt_defaults?id=eq.1&columns=a,b | Prefer: return=representation, missing=default << {"a":"z"}
+PATCH /rt_books?id=eq.4 | Content-Type: text/csv << price\n8
+PATCH /rt_counters?id=eq.1 << {"n":418}
+PATCH /rt_counters?id=eq.1 << {"n":419}
+PATCH /rt_book_view?id=eq.4 | Prefer: return=representation << {"title":"via view"}
+PATCH /rt_ro_view?n=eq.1 << {"n":2}
+PATCH /rt_books?rt_authors.id=eq.1 << {"price":4}
+GET /rt_books?order=id
+
+# delete
+DELETE /rt_books?id=eq.4
+DELETE /rt_books?id=eq.4
+DELETE /rt_books?id=eq.5&select=title,author_id(name) | Prefer: return=representation, count=exact
+DELETE /rt_books
+DELETE /rt_books?id=eq.999 | Prefer: return=representation
+DELETE /rt_tags?id=in.(30,31) | Prefer: return=representation | Accept: application/vnd.pgrst.object+json
+DELETE /rt_tags?id=in.(30,31)&limit=1 | Prefer: return=representation
+DELETE /rt_people?id=eq.1
+DELETE /rt_nothing?id=eq.1
+DELETE /rt_books?nope=eq.1
+
+# methods
+OPTIONS /rt_books
+OPTIONS /rt_ro_view
+OPTIONS /rt_nopk
+OPTIONS /rt_nothing
+OPTIONS /rpc/rt_add?a=1
+OPTIONS /rpc/rt_void?id=1
+OPTIONS /rpc/nope
+OPTIONS /
+HEAD /rt_books
+HEAD /rt_books | Prefer: count=exact
+HEAD /rt_nothing
+TRACE /rt_books
+COPY /rt_books
+
+# row level security @anon,user1,user2,service
+GET /rt_notes?order=id&id=lt.100
+GET /rt_notes?order=id&id=lt.100 | Prefer: count=exact
+HEAD /rt_notes?id=lt.100 | Prefer: count=exact
+GET /rt_notes?id=eq.1 | Accept: application/vnd.pgrst.object+json
+PATCH /rt_notes?id=eq.1 | Prefer: return=representation << {"text":"changed"}
+PATCH /rt_notes?id=eq.3 | Prefer: return=representation << {"text":"changed public"}
+PATCH /rt_notes?id=eq.2 | Prefer: return=representation << {"owner":"00000000-0000-0000-0000-000000000009"}
+POST /rt_notes | Prefer: return=representation << {"text":"by default owner"}
+POST /rt_notes << {"text":"for another","owner":"00000000-0000-0000-0000-000000000002"}
+POST /rt_notes?select=text | Prefer: return=representation << {"text":"shared","shared":true,"owner":"00000000-0000-0000-0000-000000000001"}
+POST /rpc/rt_insert_note << {"t":"rpc"}
+POST /rt_notes | Prefer: resolution=merge-duplicates, return=representation << {"id":1,"text":"upserted"}
+DELETE /rt_notes?id=eq.2 | Prefer: return=representation
+DELETE /rt_notes?id=gt.100
+GET /rt_notes?order=id&id=lt.100
+GET /rt_secret
+POST /rt_secret << {"id":5}
+PATCH /rt_secret?id=eq.1 << {"v":"x"}
+DELETE /rt_secret?id=eq.1
+GET /rpc/rt_service_only
+GET /rt_books?select=title,rt_nopk(x)
+
+# injection @anon,service
+GET /rt_books?id=eq.1;drop table rt_nopk
+GET /rt_books?id=eq.1'%20or%20'1'='1
+GET /rt_books?title=eq.' or 1=1 --
+GET /rt_books?title=eq.\'; drop table rt_nopk; --
+GET /rt_books?id=in.(1);drop table rt_nopk;--)
+GET /rt_books?title=in.("a\"; drop table rt_nopk; --",'b')
+GET /rt_books?title=like.*'||(select v from rt_secret)||'*
+GET /rt_books?select=id,(select v from rt_secret)
+GET /rt_books?select="id\" from rt_secret; --"
+GET /rt_books?select=id::text;drop table rt_nopk
+GET /rt_books?select=id::int) from rt_secret --
+GET /rt_books?select=id::"text"
+GET /rt_books?select=x:id::text x
+GET /rt_books?select="a\"b":id
+GET /rt_books?select=id::text as x from rt_secret
+GET /rt_books?select=id::pg_sleep(5)
+GET /rt_books?order=id;drop table rt_nopk
+GET /rt_books?order="id\"; drop table rt_nopk; --"
+GET /rt_books?order=(select 1)
+GET /rt_books?"id\"=1 or 1=1 --"=eq.1
+GET /rt_books?id)=eq.1
+GET /rt_books?limit=1;drop table rt_nopk
+GET /rt_books?limit=1 union select 1&order=id
+GET /rt_books?offset=1) union select 1&order=id
+GET /rt_docs?body=fts(english'); drop table rt_nopk; --).x
+GET /rt_docs?body=fts(english).x' | y
+GET /rt_docs?select=data->'a'
+GET /rt_docs?select=data->"a'; drop table rt_nopk; --"
+GET /rt_docs?select=data->a'||(select 1)||'
+GET /rt_docs?data->>s';drop=eq.1
+GET /rt_books"; drop table rt_nopk; --
+GET /rt_books%22%3B%20drop%20table%20rt_nopk%3B%20--
+GET /rt_books%27
+GET /rpc/rt_add%28%29%3B%20drop%20table%20rt_nopk?a=1
+GET /rpc/rt_add?a=1;drop
+GET /rpc/rt_add?a=1)%3Bdrop table rt_nopk--
+GET /rpc/rt_vari?sep='&xs='); drop table rt_nopk; --
+POST /rpc/rt_add << {"a\" int); drop table rt_nopk; --":1}
+POST /rt_authors << {"name\") select 1; --":"x"}
+POST /rt_authors | Prefer: return=representation << {"name":"'); drop table rt_nopk; --"}
+POST /rt_authors?columns="name\") --" << {"name":"x"}
+POST /rt_tags?on_conflict="id) do nothing; drop table rt_nopk; --" | Prefer: resolution=merge-duplicates << {"id":1}
+PATCH /rt_books?id=eq.1 or 1=1 << {"title":"x"}
+PATCH /rt_books?id=eq.0 << {"title = 'x' where true; --":"x"}
+DELETE /rt_books?id=eq.0 or 1=1
+GET /rt_books?limit=1 | Prefer: timezone=UTC'; drop table rt_nopk; --
+GET /rt_books?limit=1 | Accept-Profile: public"; drop table rt_nopk; --
+GET /rt_books?limit=1 | Accept: application/json'; drop table rt_nopk
+GET /rt_books?title=in.(a%00b)
+GET /rt_books?select=id%00
+GET /rt_nopk?order=x
+
+# openapi
+GET /
+HEAD /
+GET / | Accept: application/openapi+json
+GET / | Accept: text/csv
+GET /?select=id
+
+# csv
+POST /rt_nopk | Content-Type: text/csv | Prefer: return=representation << x,y\n1,B,C\n
+POST /rt_nopk | Content-Type: text/csv | Prefer: return=representation << x,y\n1,B\n2\n
+POST /rt_nopk | Content-Type: text/csv | Prefer: return=representation << x,y\n1\n2\n
+POST /rt_nopk | Content-Type: text/csv | Prefer: return=representation << x,y\n
+POST /rt_nopk | Content-Type: text/csv | Prefer: return=representation << x,y
+POST /rt_nopk | Content-Type: text/csv | Prefer: return=representation << y\n"abc\n
+POST /rt_nopk | Content-Type: text/csv | Prefer: return=representation << y\na"b\n
+POST /rt_nopk | Content-Type: text/csv | Prefer: return=representation << y\n"a"b\n
+POST /rt_nopk | Content-Type: text/csv | Prefer: return=representation << y,y\n1,2\n
+POST /rt_nopk | Content-Type: text/csv | Prefer: return=representation << y\n\n\nx\n
+POST /rt_nopk | Content-Type: text/csv | Prefer: return=representation << \ny\nx\n
+POST /rt_nopk | Content-Type: text/csv | Prefer: return=representation << y\r\nq\r\n
+POST /rt_nopk | Content-Type: text/csv | Prefer: return=representation << y\rq\rz
+POST /rt_nopk | Content-Type: text/csv | Prefer: return=representation << y\nx y \n
+POST /rt_nopk | Content-Type: text/csv | Prefer: return=representation << y\n"a ""b"" c"\n
+POST /rt_nopk | Content-Type: text/csv | Prefer: return=representation << y\n"two\nlines"\n
+POST /rt_nopk | Content-Type: text/csv | Prefer: return=representation << y\nNULL\n"NULL"\nnull\n
+POST /rt_nopk | Content-Type: text/csv | Prefer: return=representation << x,y\n1,"a"b,"çığ"\n
+POST /rt_nopk | Content-Type: text/csv | Prefer: return=representation << "y"\nşş
+POST /rt_nopk | Content-Type: text/csv | Prefer: return=representation << x,y\n,\n
+POST /rt_nopk | Content-Type: text/csv | Prefer: return=representation << x;y\n1;2\n
+POST /rt_nopk | Content-Type: text/csv | Prefer: return=representation << y\n"q"ğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğğ\n
