@@ -1,0 +1,183 @@
+const base = '/project/default'
+const $ = (s, r = document) => r.querySelector(s)
+const $$ = (s, r = document) => [...r.querySelectorAll(s)]
+
+export function toast(text, bad) {
+  const d = document.createElement('div')
+  d.setAttribute('role', bad ? 'alert' : 'status')
+  d.className = 'rounded-md border bg-overlay floating-surface-shadow-md px-4 py-3 text-sm max-w-md ' + (bad ? 'border-destructive-400' : '')
+  d.textContent = text
+  $('#toasts').append(d)
+  setTimeout(() => d.remove(), bad ? 9000 : 4000)
+}
+
+export async function post(url, body) {
+  const r = await fetch(url, { method: 'POST', body })
+  const j = await r.json().catch(() => ({ message: r.statusText || 'The server did not answer.' }))
+  if (!r.ok) throw new Error(j.message)
+  return j
+}
+
+function done(j) {
+  if (j.message) sessionStorage.setItem('toast', j.message)
+  if (j.redirect) location.assign(j.redirect)
+  else location.reload()
+}
+const kept = sessionStorage.getItem('toast')
+if (kept) { sessionStorage.removeItem('toast'); toast(kept) }
+
+// ---- popovers and menus: a trigger followed by its <template>
+let pop
+function closePop() {
+  if (!pop) return
+  pop.el.remove(); pop.trigger.dataset.state = 'closed'; pop.trigger.setAttribute('aria-expanded', 'false')
+  pop = null
+}
+function openPop(trigger, node) {
+  closePop()
+  const el = document.createElement('div')
+  el.dataset.popper = ''
+  el.append(node)
+  document.body.append(el)
+  for (const c of $$('input[type=checkbox]', el)) c.checked = filters[trigger.dataset.filterBy]?.has(c.value) ?? false
+  const t = trigger.getBoundingClientRect(), p = el.getBoundingClientRect()
+  if (trigger.hasAttribute('data-popover')) el.style.minWidth = t.width + 'px'
+  const left = trigger.hasAttribute('data-menu') ? t.right - p.width : t.left
+  el.style.left = Math.max(8, Math.min(left, innerWidth - p.width - 8)) + 'px'
+  el.style.top = (t.bottom + p.height + 8 > innerHeight && t.top > p.height ? t.top - p.height - 4 : t.bottom + 4) + 'px'
+  trigger.dataset.state = 'open'; trigger.setAttribute('aria-expanded', 'true')
+  pop = { el, trigger, top: t.top }
+  $('input,[role=menuitem]', el)?.focus({ preventScroll: true })
+}
+
+// ---- dialogs and sheets
+export function mount(html, opener) {
+  const t = document.createElement('template')
+  t.innerHTML = html
+  const el = t.content.firstElementChild
+  el.opener = opener
+  document.body.append(el)
+  showIf(el)
+  $('input:not([type=hidden]):not([readonly]),select,textarea', el)?.focus()
+  return el
+}
+function closeOverlay(el) { el.remove(); el.opener?.focus?.() }
+async function openForm(name, opener) {
+  const r = await fetch(`${base}/_/form/${name}`)
+  if (!r.ok) return toast((await r.json().catch(() => ({}))).message || 'The form could not be opened.', true)
+  mount(await r.text(), opener)
+}
+function confirmBox(b) {
+  const el = mount($('#confirm').innerHTML, b)
+  $('h2', el).textContent = b.dataset.confirm
+  $('[data-body]', el).textContent = b.dataset.text || ''
+  const ok = $('[data-ok]', el), no = $('[data-close]', el)
+  $('span', ok).textContent = b.dataset.button || 'Confirm'
+  no.focus()
+  ok.onclick = async () => {
+    ok.disabled = true
+    try { done(await post(`${base}/_/action/${b.dataset.actionUrl}`)) }
+    catch (e) { ok.disabled = false; const p = $('[data-error]', el); p.hidden = false; p.textContent = e.message }
+  }
+}
+
+// data-show-if="field=a|b" shows a field only for those values of another.
+function showIf(root) {
+  for (const e of $$('[data-show-if]', root)) {
+    const [name, values] = e.dataset.showIf.split('=')
+    const f = $(`[name="${name}"]`, e.closest('form'))
+    e.hidden = !values.split('|').includes(f?.value ?? '')
+  }
+}
+
+function setSwitch(b, on) {
+  b.setAttribute('aria-checked', on)
+  for (const e of [b, b.firstElementChild]) { e.toggleAttribute('data-checked', on); e.toggleAttribute('data-unchecked', !on) }
+  const i = b.parentElement.querySelector('input[type=hidden]')
+  if (i) { i.value = on ? 'true' : ''; i.dispatchEvent(new Event('change', { bubbles: true })) }
+}
+
+const actions = {
+  user: b => openPop(b, $('#usermenu').content.cloneNode(true)),
+  sql: () => location.assign(base + '/sql/new'),
+  search: b => palette(b),
+}
+function palette(b) {
+  const el = mount($('#palette').innerHTML, b)
+  const list = $$('a', el), input = $('input', el)
+  input.oninput = () => { const q = input.value.toLowerCase(); list.forEach(a => { a.hidden = !a.textContent.toLowerCase().includes(q) }) }
+  input.onkeydown = e => { if (e.key === 'Enter') list.find(a => !a.hidden)?.click() }
+}
+
+document.addEventListener('click', e => {
+  const t = e.target
+  if (pop && !pop.el.contains(t) && !pop.trigger.contains(t)) closePop()
+  const b = t.closest('button,a,[data-overlay]')
+  if (!b) return
+  if (b.matches('[data-overlay]')) { if (t === b) closeOverlay(b); return }
+  if (b.matches('[data-close]')) return closeOverlay(b.closest('[data-overlay]'))
+  if (b.matches('[data-menu],[data-popover]')) {
+    if (pop?.trigger === b) return closePop()
+    return openPop(b, b.nextElementSibling.content.cloneNode(true))
+  }
+  if (b.dataset.theme) { document.cookie = `theme=${b.dataset.theme};path=/;max-age=31536000;samesite=lax`; return location.reload() }
+  if (b.dataset.copy !== undefined) { navigator.clipboard.writeText(b.dataset.copy).then(() => toast('Copied to clipboard')); return }
+  const opener = pop?.el.contains(b) ? pop.trigger : b
+  if (b.dataset.confirm) { closePop(); return confirmBox(b) }
+  if (b.dataset.form) { closePop(); return openForm(b.dataset.form, opener) }
+  if (b.dataset.action && actions[b.dataset.action]) return actions[b.dataset.action](b)
+  if (b.matches('[role=switch]') && !b.disabled) return setSwitch(b, b.getAttribute('aria-checked') !== 'true')
+  if (b.matches('[data-list-add]')) { b.before($('template', b.parentElement).content.cloneNode(true)); $$('input', b.parentElement).at(-1).focus() }
+  if (b.matches('[data-list-remove]')) b.parentElement.remove()
+})
+document.addEventListener('change', e => { const f = e.target.closest('form'); if (f) showIf(f) })
+document.addEventListener('submit', async e => {
+  const f = e.target
+  if (!f.closest('[data-overlay]')) return
+  e.preventDefault()
+  const ok = $('[type=submit]', f), err = $('[data-error]', f)
+  ok.disabled = true; err.hidden = true
+  try { done(await post(f.action, new URLSearchParams(new FormData(f)))) }
+  catch (x) { ok.disabled = false; err.hidden = false; err.textContent = x.message }
+})
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (pop) { const t = pop.trigger; closePop(); t.focus() } else { const o = $$('[data-overlay]').at(-1); if (o) closeOverlay(o) } }
+  if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); palette() }
+  if (pop && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+    const i = $$('[role=menuitem],a', pop.el).filter(x => !x.hidden); if (!i.length) return
+    e.preventDefault(); const n = i.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1); i[(n + i.length) % i.length].focus()
+  }
+  const o = $$('[data-overlay]').at(-1)
+  if (o && e.key === 'Tab') {
+    const f = $$('button,input:not([type=hidden]),select,textarea,a[href]', o).filter(x => !x.disabled && x.offsetParent); if (!f.length) return
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus() }
+    else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus() }
+  }
+})
+document.addEventListener('scroll', e => { if (pop && !pop.el.contains(e.target) && Math.abs(pop.trigger.getBoundingClientRect().top - pop.top) > 4) closePop() }, true)
+
+const filters = {}
+let query = '', activeOnly = false
+function applyFilters() {
+  for (const r of $$('[data-row]')) {
+    r.hidden = !r.dataset.row.toLowerCase().includes(query) || (activeOnly && r.dataset.active === 'false') ||
+      Object.entries(filters).some(([k, v]) => v.size && !v.has(r.dataset[k]))
+  }
+}
+document.addEventListener('input', e => {
+  const t = e.target
+  if (t.matches('[data-filter-rows]')) { query = t.value.toLowerCase(); applyFilters() }
+  if (t.matches('[data-filter-list]')) $$('a', t.closest('[data-popper]')).forEach(a => { a.hidden = !a.textContent.toLowerCase().includes(t.value.toLowerCase()) })
+  const by = pop?.trigger.dataset.filterBy
+  if (by && t.type === 'checkbox') {
+    const set = filters[by] ??= new Set()
+    t.checked ? set.add(t.value) : set.delete(t.value); applyFilters()
+  }
+})
+document.addEventListener('click', e => {
+  const d = e.target.closest('[data-dismiss]')
+  if (d) { document.cookie = `hide-${d.dataset.dismiss}=1;path=/;max-age=31536000;samesite=lax`; d.closest('[data-notice]').remove() }
+  const v = e.target.closest('[data-show]')
+  if (v) { activeOnly = v.dataset.show === 'active'; $$('[data-show]', v.parentElement).forEach(x => x.setAttribute('aria-pressed', x === v)); applyFilters() }
+})
+for (const i of $$('[data-filter-rows]')) if (i.value) { query = i.value.toLowerCase(); applyFilters() }

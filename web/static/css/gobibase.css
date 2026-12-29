@@ -1,0 +1,11 @@
+/* Additions for the controls that the original renders with React. */
+.gb-select{appearance:none;padding-right:2rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='1.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .75rem center}
+.gb-check{width:16px;height:16px;accent-color:hsl(var(--foreground-default))}
+.gb-meter{display:block;width:100%;height:4px;appearance:none;border:0;border-radius:2px;overflow:hidden}
+.gb-meter::-webkit-progress-bar{background:var(--color-border,#444)}
+.gb-meter::-webkit-progress-value{background:currentColor}
+.gb-meter::-moz-progress-bar{background:currentColor}
+[data-popper]{position:fixed;z-index:60}
+summary::-webkit-details-marker{display:none}
+[hidden]{display:none!important}
+@media (min-width:1024px){.gb-search{width:232px}}

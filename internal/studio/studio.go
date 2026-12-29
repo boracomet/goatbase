@@ -2,28 +2,219 @@
 package studio
 
 import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
+	"html/template"
+	"io/fs"
+	"log/slog"
 	"net/http"
+	"net/url"
+	"path"
+	"strings"
+	"time"
 
+	"github.com/gin-gonic/gin"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"gobibase/internal/config"
+	"gobibase/web"
 )
+
+const base = "/project/default"
 
 // Services are called in-process, with the service key.
 type Services struct{ Auth, Storage, Rest http.Handler }
 
 type Studio struct {
-	cfg *config.Config
-	db  *pgxpool.Pool
-	svc Services
-	h   http.Handler
+	cfg   *config.Config
+	db    *pgxpool.Pool
+	svc   Services
+	h     *gin.Engine
+	pages map[string]*template.Template
+	asset string
 }
 
 func New(cfg *config.Config, db *pgxpool.Pool, svc Services) *Studio {
-	return &Studio{cfg: cfg, db: db, svc: svc, h: http.NotFoundHandler()}
+	s := &Studio{cfg: cfg, db: db, svc: svc, pages: map[string]*template.Template{}}
+	static, _ := fs.Sub(web.FS, "static")
+	s.asset = fingerprint(static)
+	s.parse()
+
+	gin.SetMode(gin.ReleaseMode)
+	r := gin.New()
+	r.Use(gin.Recovery(), sameOrigin)
+	files := http.StripPrefix("/static/", http.FileServerFS(static))
+	r.GET("/static/*path", func(c *gin.Context) {
+		c.Header("Cache-Control", "public, max-age=31536000, immutable")
+		files.ServeHTTP(c.Writer, c.Request)
+	})
+	home := func(c *gin.Context) { c.Redirect(http.StatusTemporaryRedirect, base) }
+	r.GET("/", home)
+	r.GET("/project", home)
+	p := r.Group(base)
+	s.databaseRoutes(p)
+	r.NoRoute(func(c *gin.Context) {
+		c.Status(http.StatusNotFound)
+		s.render(c, "notfound", &Page{Title: "Page not found"})
+	})
+	s.h = r
+	return s
 }
 
 func (s *Studio) ServeHTTP(w http.ResponseWriter, r *http.Request) { s.h.ServeHTTP(w, r) }
 
 // Meta is the postgres-meta API behind /pg/.
 func (s *Studio) Meta() http.Handler { return http.NotFoundHandler() }
+
+// sameOrigin stops other sites from posting with the browser's saved
+// basic-auth login.
+func sameOrigin(c *gin.Context) {
+	if c.Request.Method == http.MethodGet || c.Request.Method == http.MethodHead {
+		return
+	}
+	if site := c.GetHeader("Sec-Fetch-Site"); site == "same-origin" {
+		return
+	} else if site == "" {
+		if o, err := url.Parse(c.GetHeader("Origin")); err == nil && o.Host != "" && o.Host == c.Request.Host {
+			return
+		}
+	}
+	c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"message": "cross-origin request refused"})
+}
+
+func fingerprint(f fs.FS) string {
+	h := sha256.New()
+	fs.WalkDir(f, ".", func(p string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() {
+			b, _ := fs.ReadFile(f, p)
+			h.Write(b)
+		}
+		return err
+	})
+	return hex.EncodeToString(h.Sum(nil))[:10]
+}
+
+// Page is what the layout needs; Data is for the page's own template.
+type Page struct {
+	Title, Section, Rail string
+	Project              string
+	Theme, ThemePref     string
+	Path                 string
+	Menu                 []MenuGroup
+	Warnings             bool
+	Schema               string
+	Schemas              []string
+	Search               string
+	Data                 any
+}
+
+type MenuGroup struct {
+	Title string
+	Items []MenuItem
+}
+type MenuItem struct {
+	Name, Href       string
+	Active, External bool
+}
+
+func (s *Studio) parse() {
+	funcs := s.funcs()
+	common := template.Must(template.New("").Funcs(funcs).ParseFS(web.FS, "templates/*.html"))
+	files, _ := fs.Glob(web.FS, "templates/pages/*.html")
+	for _, f := range files {
+		t := template.Must(template.Must(common.Clone()).ParseFS(web.FS, f))
+		s.pages[strings.TrimSuffix(path.Base(f), ".html")] = t
+	}
+}
+
+func (s *Studio) render(c *gin.Context, name string, p *Page) {
+	p.Project, p.Path = "Default Project", c.Request.URL.Path
+	p.ThemePref, _ = c.Cookie("theme")
+	if p.ThemePref != "light" && p.ThemePref != "dark" {
+		p.ThemePref = "system"
+	}
+	if p.Theme = p.ThemePref; p.Theme == "system" {
+		p.Theme = "dark"
+	}
+	for _, g := range p.Menu {
+		for i := range g.Items {
+			h := g.Items[i].Href
+			g.Items[i].Active = p.Path == h || strings.HasPrefix(p.Path, h+"/")
+		}
+	}
+	s.execute(c, name, "layout", p)
+}
+
+// fragment renders a dialog, sheet or menu that the browser asked for.
+func (s *Studio) fragment(c *gin.Context, block string, data any) {
+	s.execute(c, "fragments", block, data)
+}
+
+func (s *Studio) execute(c *gin.Context, page, block string, data any) {
+	var b bytes.Buffer
+	if err := s.pages[page].ExecuteTemplate(&b, block, data); err != nil {
+		slog.Error("studio template", "page", page, "error", err)
+		c.String(http.StatusInternalServerError, "The page could not be rendered.")
+		return
+	}
+	c.Header("Cache-Control", "no-store")
+	c.Data(c.Writer.Status(), "text/html; charset=utf-8", b.Bytes())
+}
+
+// fail shows a database or service error in place of the page.
+func (s *Studio) fail(c *gin.Context, p *Page, err error) {
+	p.Data = message(err)
+	c.Status(http.StatusInternalServerError)
+	s.render(c, "error", p)
+}
+
+func message(err error) string {
+	var pg *pgconn.PgError
+	if errors.As(err, &pg) {
+		m := pg.Message
+		if pg.Detail != "" {
+			m += ". " + pg.Detail
+		}
+		if pg.Hint != "" {
+			m += " (" + pg.Hint + ")"
+		}
+		return m
+	}
+	return err.Error()
+}
+
+type row = map[string]any
+
+func (s *Studio) rows(ctx context.Context, sql string, args ...any) ([]row, error) {
+	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	defer cancel()
+	r, err := s.db.Query(ctx, sql, args...)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(r, pgx.RowToMap)
+}
+
+func (s *Studio) exec(ctx context.Context, sql string) error {
+	ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
+	defer cancel()
+	// The simple protocol runs several statements as one transaction.
+	_, err := s.db.Exec(ctx, sql, pgx.QueryExecModeSimpleProtocol)
+	return err
+}
+
+func ident(parts ...string) string { return pgx.Identifier(parts).Sanitize() }
+
+func literal(s string) string {
+	s = strings.ReplaceAll(s, "\x00", "")
+	q := "'" + strings.ReplaceAll(s, "'", "''") + "'"
+	if strings.Contains(s, `\`) {
+		q = " E" + strings.ReplaceAll(q, `\`, `\\`)
+	}
+	return q
+}
