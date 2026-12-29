@@ -19,6 +19,7 @@ import (
 	"gobibase/internal/config"
 	"gobibase/internal/db"
 	"gobibase/internal/jwt"
+	litedb "gobibase/internal/lite/db"
 )
 
 type server struct {
@@ -26,6 +27,7 @@ type server struct {
 	cfg      *config.Config
 	jwt      *jwt.Verifier
 	pool     *pgxpool.Pool
+	lite     *litedb.DB // set instead of pool in the SQLite mode
 	lim      limits
 	log      *slog.Logger
 	instance uint32 // tells servers on the same database apart
@@ -64,7 +66,10 @@ func New(ctx context.Context, cfg *config.Config, v *jwt.Verifier) (http.Handler
 		return nil, err
 	}
 	go s.janitor()
+	return s.routes(), nil
+}
 
+func (s *server) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /websocket", s.serveWebsocket)
 	mux.HandleFunc("GET /socket/websocket", s.serveWebsocket)
@@ -74,7 +79,7 @@ func New(ctx context.Context, cfg *config.Config, v *jwt.Verifier) (http.Handler
 		writeJSON(w, http.StatusOK, map[string]string{"message": "Success"})
 	})
 	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) { writeText(w, http.StatusNotFound) })
-	return mux, nil
+	return mux
 }
 
 func (s *server) dsn(app string) string { return s.cfg.DSN("supabase_admin", app) }

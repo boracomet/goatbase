@@ -91,6 +91,16 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			writeErr(w, errInternal("Internal Server Error"))
 		}
 	}()
+	if s.lite != nil {
+		if strings.HasPrefix(path, "/s3") || strings.HasPrefix(path, "/upload/resumable") {
+			what := "Resumable uploads are"
+			if path[1] == 's' {
+				what = "The S3 protocol is"
+			}
+			writeErr(w, errLite(what))
+			return
+		}
+	}
 	switch {
 	case path == "/s3" || strings.HasPrefix(path, "/s3/"):
 		q.serveS3(strings.TrimPrefix(path, "/s3"))

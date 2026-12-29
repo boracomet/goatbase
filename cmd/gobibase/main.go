@@ -19,6 +19,7 @@ import (
 	"gobibase/internal/gateway"
 	"gobibase/internal/gotrue"
 	"gobibase/internal/jwt"
+	"gobibase/internal/lite"
 	"gobibase/internal/logs"
 	"gobibase/internal/meta"
 	"gobibase/internal/realtime"
@@ -65,6 +66,9 @@ func run(envFile string, health bool) error {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
+	if cfg.SQLite {
+		return runLite(ctx, cfg)
+	}
 
 	admin, err := db.Open(ctx, cfg.DSN("postgres", "gobibase_studio"), 5)
 	if err != nil {
@@ -95,7 +99,26 @@ func run(envFile string, health bool) error {
 	}
 	s.Studio = studio.New(cfg, admin, studio.Services{Auth: s.Auth, Storage: s.Storage, Rest: s.Rest, Logs: s.Logs})
 	s.Meta = meta.New(admin, cfg)
+	return serve(ctx, cfg, s)
+}
 
+// runLite is the mode without PostgreSQL.
+func runLite(ctx context.Context, cfg *config.Config) error {
+	verifier, err := jwt.New(cfg.JWTSecret, cfg.JWTJWKS)
+	if err != nil {
+		return err
+	}
+	l, err := lite.New(ctx, cfg, verifier)
+	if err != nil {
+		return err
+	}
+	defer l.Close()
+	s := l.Services()
+	s.Logs = logs.New(cfg.LogSize)
+	return serve(ctx, cfg, s)
+}
+
+func serve(ctx context.Context, cfg *config.Config, s gateway.Services) error {
 	srv := &http.Server{Addr: cfg.Listen, Handler: gateway.New(cfg, s), ReadHeaderTimeout: 10 * time.Second}
 	go func() {
 		<-ctx.Done()

@@ -193,6 +193,9 @@ func (c *channel) replay(cfg joinConfig) (frames []frame, ids map[string]bool, c
 		return nil, nil, &clientError{code, "Replay params are not valid"}
 	}
 	srv := c.s.srv
+	if srv.lite != nil {
+		return nil, nil, &clientError{code, "Replay is not supported in SQLite mode"}
+	}
 	ctx, cancel := context.WithTimeout(c.s.ctx, 5*time.Second)
 	defer cancel()
 	rows, err := srv.pool.Query(ctx, `select id::text, event, payload::text, binary_payload from realtime.messages

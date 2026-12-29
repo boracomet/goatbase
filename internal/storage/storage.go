@@ -14,6 +14,7 @@ import (
 	"gobibase/internal/config"
 	"gobibase/internal/db"
 	"gobibase/internal/jwt"
+	litedb "gobibase/internal/lite/db"
 )
 
 // apiVersion is the storage-api release this port was compared with.
@@ -29,6 +30,7 @@ type Server struct {
 	cfg      *config.Config
 	verifier *jwt.Verifier
 	pool     *pgxpool.Pool
+	lite     *litedb.DB // set instead of pool in the SQLite mode
 	files    backend
 	staging  *fileBackend // local disk, where resumable uploads grow
 	super    identity
@@ -56,9 +58,18 @@ func New(ctx context.Context, cfg *config.Config, v *jwt.Verifier) (http.Handler
 	if raw, _, err := tokenPayload(cfg.ServiceKey); err == nil {
 		s.super.claims = string(raw)
 	}
-	if s.staging, err = newFileBackend(cfg.StorageDir, cfg.StorageBucket); err != nil {
+	if err := s.openFiles(); err != nil {
 		pool.Close()
 		return nil, err
+	}
+	go s.sweepUploads(ctx)
+	return s, nil
+}
+
+func (s *Server) openFiles() (err error) {
+	cfg := s.cfg
+	if s.staging, err = newFileBackend(cfg.StorageDir, cfg.StorageBucket); err != nil {
+		return err
 	}
 	switch cfg.StorageBackend {
 	case "", "file":
@@ -68,12 +79,7 @@ func New(ctx context.Context, cfg *config.Config, v *jwt.Verifier) (http.Handler
 	default:
 		err = fmt.Errorf("unknown STORAGE_BACKEND %q", cfg.StorageBackend)
 	}
-	if err != nil {
-		pool.Close()
-		return nil, err
-	}
-	go s.sweepUploads(ctx)
-	return s, nil
+	return err
 }
 
 // background detaches work from the request that caused it.

@@ -44,6 +44,9 @@ func newCDC(s *server) *cdc {
 
 // subscribe writes the rows of the bindings and returns when changes flow.
 func (d *cdc) subscribe(ctx context.Context, bs []*binding, claims string) error {
+	if d.s.lite != nil {
+		return d.liteSubscribe(bs, claims)
+	}
 	for _, b := range bs {
 		if b.err != nil {
 			return b.err
@@ -98,6 +101,9 @@ func (d *cdc) unsubscribe(bs []*binding) {
 
 func (d *cdc) drop(id uuid.UUID) {
 	delete(d.live, id)
+	if d.s.lite != nil {
+		return
+	}
 	d.gone = append(d.gone, id)
 	if len(d.live) == 0 {
 		d.emptied = time.Now()

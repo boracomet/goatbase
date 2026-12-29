@@ -196,6 +196,9 @@ func (t *dbtx) authorize(caller identity, w write) error {
 }
 
 func (q *request) mayUpload(caller identity, w write) error {
+	if q.s.lite != nil {
+		return q.liteMayUpload(caller, w)
+	}
 	return q.tx(caller, func(t *dbtx) error { return t.authorize(caller, w) })
 }
 
@@ -257,6 +260,10 @@ func (q *request) store(caller identity, w write, in *incoming) (*object, error)
 func (q *request) finish(caller identity, w write, size int64) (*object, error) {
 	// The file is complete: a client that hangs up must not undo it.
 	ctx := context.WithoutCancel(q.r.Context())
+	if q.s.lite != nil {
+		done, old, err := q.liteFinish(ctx, caller, w, size)
+		return q.settle(ctx, w, done, old, err)
+	}
 	var done, old *object
 	err := q.txCtx(ctx, q.s.super, func(t *dbtx) error {
 		if err := t.lockKeys(w.bucket + "/" + w.name); err != nil {
@@ -286,6 +293,12 @@ func (q *request) finish(caller identity, w write, size int64) (*object, error) 
 		done, err = t.writeObject(w)
 		return err
 	})
+	return q.settle(ctx, w, done, old, err)
+}
+
+// settle removes the bytes that lost: the new ones after an error, otherwise
+// those of the replaced object.
+func (q *request) settle(ctx context.Context, w write, done, old *object, err error) (*object, error) {
 	if err != nil {
 		q.discard(ctx, w.bucket, w.name, w.version)
 		return nil, err
@@ -301,9 +314,15 @@ func (q *request) finish(caller identity, w write, size int64) (*object, error) 
 func (q *request) discard(ctx context.Context, bucket, name, version string) {
 	ctx = context.WithoutCancel(ctx)
 	used := true
-	err := q.txCtx(ctx, q.s.super, func(t *dbtx) error {
+	check := func(t *dbtx) error {
 		return t.QueryRow(t.ctx, "SELECT EXISTS (SELECT 1 FROM storage.objects WHERE"+currentRow+"AND version=$3)", bucket, name, version).Scan(&used)
-	})
+	}
+	var err error
+	if q.s.lite != nil {
+		used, err = q.liteUsed(ctx, bucket, name, version)
+	} else {
+		err = q.txCtx(ctx, q.s.super, check)
+	}
 	if err == nil && !used {
 		err = q.s.files.remove(ctx, []content{q.s.contentOf(bucket, name, version)})
 	}
@@ -323,8 +342,13 @@ func (q *request) dropContent(ctx context.Context, gone ...*object) {
 	}
 }
 
-func (q *request) superBucket(id string) (b *bucket, err error) {
-	err = q.tx(q.s.super, func(t *dbtx) (err error) { b, err = t.bucket(id, ""); return })
+func (q *request) superBucket(id string) (*bucket, error) { return q.bucketAs(q.s.super, id) }
+
+func (q *request) bucketAs(who identity, id string) (b *bucket, err error) {
+	if q.s.lite != nil {
+		return q.liteBucket(who, id)
+	}
+	err = q.tx(who, func(t *dbtx) (err error) { b, err = t.bucket(id, ""); return })
 	return b, err
 }
 

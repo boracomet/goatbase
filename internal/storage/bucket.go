@@ -79,6 +79,9 @@ func (q *request) newBucket(id, name string, public bool) error {
 	if err != nil {
 		return err
 	}
+	if q.s.lite != nil {
+		return q.liteNewBucket(id, name, public, mimes, limit)
+	}
 	return q.tx(q.id, func(t *dbtx) error {
 		_, err := t.Exec(t.ctx, `INSERT INTO storage.buckets (id,name,owner,owner_id,public,allowed_mime_types,file_size_limit,type,versioning_status)
  VALUES ($1,$2,$3::text::uuid,$4,$5,$6,$7,'STANDARD','DISABLED')`, id, name, ownerUUID(q.id.owner), q.id.owner, public, mimes, limit)
@@ -114,8 +117,7 @@ func (b *bucket) json(typ, versions bool) bucketJSON {
 }
 
 func (q *request) getBucket() error {
-	var b *bucket
-	err := q.tx(q.id, func(t *dbtx) (err error) { b, err = t.bucket(q.bucket, ""); return })
+	b, err := q.bucketAs(q.id, q.bucket)
 	if err != nil {
 		return err
 	}
@@ -189,12 +191,15 @@ func (t *dbtx) buckets(o bucketQuery) ([]*bucket, error) {
 }
 
 func (q *request) listBuckets() error {
+	o := bucketQuery{limit: q.query.int("limit", 0), offset: q.query.int("offset", 0),
+		sort: q.query.str("sortColumn"), order: q.query.str("sortOrder"), search: q.query.str("search")}
 	var list []*bucket
-	err := q.tx(q.id, func(t *dbtx) (err error) {
-		list, err = t.buckets(bucketQuery{limit: q.query.int("limit", 0), offset: q.query.int("offset", 0),
-			sort: q.query.str("sortColumn"), order: q.query.str("sortOrder"), search: q.query.str("search")})
-		return
-	})
+	var err error
+	if q.s.lite != nil {
+		list, err = q.liteListBuckets(o)
+	} else {
+		err = q.tx(q.id, func(t *dbtx) (err error) { list, err = t.buckets(o); return })
+	}
 	if err != nil {
 		return err
 	}
@@ -230,6 +235,22 @@ func (q *request) updateBucket() error {
 	if err != nil {
 		return err
 	}
+	if q.s.lite != nil {
+		vals := map[string]any{}
+		if q.body.has("public") {
+			vals["public"] = liteFlag(q.body.bool("public"))
+		}
+		if q.body.has("file_size_limit") {
+			vals["file_size_limit"] = liteLimit(limit)
+		}
+		if q.body.has("allowed_mime_types") {
+			vals["allowed_mime_types"] = liteMimes(mimes)
+		}
+		if err := q.liteUpdateBucket(vals); err != nil {
+			return err
+		}
+		return q.message("Successfully updated")
+	}
 	set, args := []string{}, []any{q.bucket}
 	add := func(col string, v any) {
 		args = append(args, v)
@@ -258,6 +279,9 @@ func (q *request) updateBucket() error {
 }
 
 func (q *request) dropBucket(id string) error {
+	if q.s.lite != nil {
+		return q.liteDropBucket(id)
+	}
 	return q.tx(q.id, func(t *dbtx) error {
 		err := t.as(q.s.super, func(t *dbtx) error {
 			if _, err := t.bucket(id, "FOR UPDATE"); err != nil {
@@ -294,7 +318,7 @@ const emptyBucketMax = 200000
 func (q *request) emptyBucket() error {
 	before := time.Now()
 	id := q.bucket
-	err := q.tx(q.id, func(t *dbtx) error {
+	may := func(t *dbtx) error {
 		if _, err := t.bucket(id, ""); err != nil {
 			return err
 		}
@@ -304,7 +328,13 @@ func (q *request) emptyBucket() error {
 			return newErr(409, "InvalidRequest", "", "Unable to empty the bucket because it contains too many objects")
 		}
 		return err
-	})
+	}
+	var err error
+	if q.s.lite != nil {
+		err = q.liteMayEmpty(id)
+	} else {
+		err = q.tx(q.id, may)
+	}
 	if err != nil {
 		return err
 	}
@@ -325,7 +355,14 @@ func (q *request) emptyBucket() error {
 
 func (q *request) emptyBatch(ctx context.Context, id string, before time.Time) (int, error) {
 	var gone []*object
-	err := q.txCtx(ctx, q.s.super, func(t *dbtx) (err error) {
+	var err error
+	if q.s.lite != nil {
+		if gone, err = q.liteEmptyBatch(ctx, id, before); err != nil {
+			return 0, err
+		}
+		return len(gone), q.s.files.remove(ctx, q.s.contents(gone))
+	}
+	err = q.txCtx(ctx, q.s.super, func(t *dbtx) (err error) {
 		gone, err = scanObjects(t.Query(t.ctx, `DELETE FROM storage.objects WHERE id IN (SELECT id FROM storage.objects
  WHERE bucket_id=$1 AND created_at<$2 LIMIT 500 FOR UPDATE SKIP LOCKED) RETURNING `+objectCols, id, before))
 		return

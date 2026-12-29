@@ -42,6 +42,9 @@ func (q *request) find(id identity, bucket, key string, version *string) (o *obj
 	if err := validKey(key); err != nil {
 		return nil, err
 	}
+	if q.s.lite != nil {
+		return q.liteFind(id, bucket, key, version)
+	}
 	err = q.tx(id, func(t *dbtx) (err error) { o, err = t.object(bucket, key, version, ""); return })
 	return o, err
 }
@@ -190,16 +193,22 @@ func (q *request) signObjects() error {
 		paths = append(paths, p.(string))
 	}
 	have := map[string]bool{}
-	err = q.tx(q.id, func(t *dbtx) error {
-		list, err := scanObjects(t.Query(t.ctx, "SELECT "+objectCols+` FROM storage.objects WHERE bucket_id=$1
+	var list []*object
+	named := func(t *dbtx) (err error) {
+		list, err = scanObjects(t.Query(t.ctx, "SELECT "+objectCols+` FROM storage.objects WHERE bucket_id=$1
  AND name COLLATE "C"=ANY($2::text[]) AND archived_at IS NULL AND NOT is_delete_marker`, q.bucket, paths))
-		for _, o := range list {
-			have[o.Name] = true
-		}
 		return err
-	})
+	}
+	if q.s.lite != nil {
+		list, err = q.liteNamed(paths)
+	} else {
+		err = q.tx(q.id, named)
+	}
 	if err != nil {
 		return err
+	}
+	for _, o := range list {
+		have[o.Name] = true
 	}
 	type item struct {
 		Error *string `json:"error"`
@@ -249,6 +258,13 @@ func (q *request) signUpload() error {
 // Deleting
 
 func (q *request) deleteOne(bucket, key string, version *string) error {
+	if q.s.lite != nil {
+		gone, err := q.liteDelete(bucket, key, version)
+		if err == nil {
+			q.dropContent(q.r.Context(), gone)
+		}
+		return err
+	}
 	var gone *object
 	err := q.tx(q.s.super, func(t *dbtx) (err error) {
 		if err := t.lockKeys(bucket + "/" + key); err != nil {
@@ -293,7 +309,16 @@ func (q *request) deleteNames(bucket string, names []string) ([]*object, error) 
 	all := []*object{}
 	for batch := range slices.Chunk(names, 500) {
 		var gone []*object
-		err := q.tx(q.s.super, func(t *dbtx) error {
+		var err error
+		if q.s.lite != nil {
+			if gone, err = q.liteDeleteNames(bucket, batch); err != nil {
+				return all, err
+			}
+			q.dropContent(q.r.Context(), gone...)
+			all = append(all, gone...)
+			continue
+		}
+		err = q.tx(q.s.super, func(t *dbtx) error {
 			keys := make([]string, len(batch))
 			for i, n := range batch {
 				keys[i] = bucket + "/" + n
@@ -454,6 +479,11 @@ func (q *request) copyObject(o copyOptions) (*object, fileMeta, error) {
 	}
 	row["lastModified"], row["eTag"] = iso(m.modified), m.etag
 	ctx := context.WithoutCancel(q.r.Context())
+	if q.s.lite != nil {
+		done, old, err := q.liteFinish(ctx, q.id, w, 0) // a copy may exceed the limit, as in the original
+		done, err = q.settle(ctx, w, done, old, err)
+		return done, m, err
+	}
 	var done, old *object
 	err = q.txCtx(ctx, q.s.super, func(t *dbtx) (err error) {
 		if err := t.lockKeys(o.dstBucket + "/" + o.dstKey); err != nil {
@@ -475,14 +505,8 @@ func (q *request) copyObject(o copyOptions) (*object, fileMeta, error) {
 		done, err = t.writeObject(w)
 		return err
 	})
-	if err != nil {
-		q.discard(ctx, o.dstBucket, o.dstKey, w.version)
-		return nil, m, err
-	}
-	if old != nil {
-		q.dropContent(ctx, old)
-	}
-	return done, m, nil
+	done, err = q.settle(ctx, w, done, old, err)
+	return done, m, err
 }
 
 func (q *request) copy() error {
@@ -566,7 +590,9 @@ func (q *request) move() error {
 	}
 
 	var row *object
-	err := q.tx(q.id, func(t *dbtx) error {
+	var err error
+	lm := renaming{from, src, to, dst, version, pinned}
+	may := func(t *dbtx) error {
 		return t.test(q.id, func(t *dbtx) (err error) {
 			if err := t.lockKeys(keys...); err != nil {
 				return err
@@ -579,7 +605,12 @@ func (q *request) move() error {
 			}
 			return rename(t, row, nil)
 		})
-	})
+	}
+	if q.s.lite != nil {
+		row, err = q.liteMayMove(lm)
+	} else {
+		err = q.tx(q.id, may)
+	}
 	if err != nil {
 		return err
 	}
@@ -593,7 +624,7 @@ func (q *request) move() error {
 		return err
 	}
 	ctx := context.WithoutCancel(q.r.Context())
-	err = q.txCtx(ctx, q.s.super, func(t *dbtx) error {
+	swap := func(t *dbtx) error {
 		if err := t.lockKeys(keys...); err != nil {
 			return err
 		}
@@ -619,7 +650,12 @@ func (q *request) move() error {
 			meta[k] = v
 		}
 		return rename(t, cur, meta)
-	})
+	}
+	if q.s.lite != nil {
+		err = q.liteMove(ctx, lm, row, m)
+	} else {
+		err = q.txCtx(ctx, q.s.super, swap)
+	}
 	if err != nil {
 		q.discard(ctx, to, dst, version)
 		return err

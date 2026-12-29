@@ -44,8 +44,11 @@ func iso(t time.Time) string { return t.UTC().Format(isoMillis) }
 func (t jsTime) MarshalJSON() ([]byte, error) { return []byte(`"` + iso(t.Time) + `"`), nil }
 
 func (t *jsTime) Scan(v any) error {
-	if x, ok := v.(time.Time); ok {
+	switch x := v.(type) {
+	case time.Time:
 		t.Time = x
+	case string: // SQLite
+		t.Time = parseLite(x)
 	}
 	return nil
 }

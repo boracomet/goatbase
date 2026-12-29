@@ -42,6 +42,14 @@ func command(envFile string, args []string) error {
 	return fmt.Errorf("unknown command %q, see gobibase -help", args[0])
 }
 
+func loadPostgres(envFile string) (*config.Config, error) {
+	cfg, err := config.Load(envFile)
+	if err == nil && cfg.SQLite {
+		err = errors.New("this command needs PostgreSQL, but GOBIBASE_DB is sqlite")
+	}
+	return cfg, err
+}
+
 func runMigrate(ctx context.Context, envFile string, args []string) error {
 	verb := ""
 	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
@@ -81,7 +89,7 @@ func runMigrate(ctx context.Context, envFile string, args []string) error {
 	}
 	dsn := *db
 	if dsn == "" {
-		cfg, err := config.Load(envFile)
+		cfg, err := loadPostgres(envFile)
 		if err != nil {
 			return err
 		}
@@ -174,7 +182,7 @@ The source is only read. Set these in the environment:
 	force := f.Bool("force", false, "import although this Gobibase already has data")
 	only := f.Bool("files-only", false, "copy only the Storage files, after an earlier import")
 	f.Parse(args)
-	cfg, err := config.Load(envFile)
+	cfg, err := loadPostgres(envFile)
 	if err != nil {
 		return err
 	}

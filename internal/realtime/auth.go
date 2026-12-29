@@ -146,6 +146,9 @@ const (
 func (s *server) authorize(ctx context.Context, id *identity, headers json.RawMessage, topic string, read, write []string) (r, w []policy, cerr *clientError) {
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
+	if s.lite != nil {
+		return s.liteAuthorize(ctx, id, topic, read, write)
+	}
 	var readAllowed, writeAllowed []bool
 	if read == nil {
 		read = []string{}

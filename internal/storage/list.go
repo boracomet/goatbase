@@ -58,6 +58,13 @@ type flatRow struct {
 
 // listExact lists the one object whose name is the prefix.
 func (q *request) listExact(prefix, search, column, order string, limit, offset int64) error {
+	if q.s.lite != nil {
+		out, err := q.liteListExact(prefix, search, limit, offset)
+		if err != nil {
+			return err
+		}
+		return q.json(out)
+	}
 	out := []flatRow{}
 	err := q.tx(q.id, func(t *dbtx) error {
 		// column and order are schema enums.
@@ -95,6 +102,13 @@ func (q *request) listObjects() error {
 	}
 	sort := b.sub("sortBy")
 	search, column := b.str("search"), orDefault(sort.str("column"), "name")
+	if q.s.lite != nil {
+		out, err := q.liteSearch(prefix, search, column, sort.str("order"), clampInt32(b.int("limit", 100)), clampInt32(b.int("offset", 0)))
+		if err != nil {
+			return err
+		}
+		return q.json(out)
+	}
 	levels := strings.Count(prefix+search, "/") + 1
 	p := prefix
 	if column != "name" {
@@ -277,7 +291,7 @@ func (q *request) list(o listOptions) (*listResult, error) {
  FROM storage.list_objects_with_delimiter($1,$2,$3,$4,$5,$6,$7,'exclude','exclude',null,'')`
 	}
 	var got []listEntry
-	err := q.tx(q.id, func(t *dbtx) error {
+	query := func(t *dbtx) error {
 		rows, err := t.Query(t.ctx, sql, args...)
 		if err != nil {
 			return err
@@ -302,7 +316,14 @@ func (q *request) list(o listOptions) (*listResult, error) {
 			got = append(got, e)
 		}
 		return rows.Err()
-	})
+	}
+	var err error
+	if q.s.lite != nil {
+		o.order = order
+		got, err = q.liteList(o, after)
+	} else {
+		err = q.tx(q.id, query)
+	}
 	if err != nil {
 		return nil, err
 	}

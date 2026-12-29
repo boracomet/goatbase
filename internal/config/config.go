@@ -20,6 +20,7 @@ import (
 
 type Config struct {
 	Listen string // address of the gateway, ":8000"
+	SQLite bool   // GOBIBASE_DB=sqlite: one database file instead of PostgreSQL
 
 	DBHost, DBPort, DBName, DBPassword string
 
@@ -58,6 +59,7 @@ func Load(path string) (*Config, error) {
 	}
 	c := &Config{
 		Listen:           env("GOBIBASE_LISTEN", ":"+env("API_GW_HTTP_PORT", env("KONG_HTTP_PORT", "8000"))),
+		SQLite:           env("GOBIBASE_DB", "postgres") == "sqlite",
 		DBHost:           env("POSTGRES_HOST", "localhost"),
 		DBPort:           env("POSTGRES_PORT", "5432"),
 		DBName:           env("POSTGRES_DB", "postgres"),
@@ -106,7 +108,7 @@ func Load(path string) (*Config, error) {
 	c.SnippetsDir = env("SNIPPETS_MANAGEMENT_FOLDER", filepath.Join(c.DataDir, "snippets"))
 	c.FunctionsDir = env("EDGE_FUNCTIONS_MANAGEMENT_FOLDER", filepath.Join(c.DataDir, "functions"))
 	switch {
-	case c.DBPassword == "":
+	case c.DBPassword == "" && !c.SQLite:
 		return nil, errors.New("POSTGRES_PASSWORD is not set")
 	case len(c.JWTSecret) < 32:
 		return nil, errors.New("JWT_SECRET must have at least 32 characters")
