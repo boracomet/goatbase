@@ -1,0 +1,18 @@
+# SQLite instead of PostgreSQL: one container and one database file.
+# Add it before the first start: it does not move data between the two.
+#   sh run.sh config add sqlite
+
+services:
+  gobibase:
+    depends_on: !reset null
+    environment:
+      GOBIBASE_DB: sqlite
+    volumes:
+      # A volume, because SQLite's shared memory file needs a real file system.
+      - sqlite-data:/data
+
+  db:
+    profiles: ["postgres"]
+
+volumes:
+  sqlite-data:

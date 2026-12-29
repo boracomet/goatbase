@@ -228,7 +228,7 @@ func TestRLSRefused(t *testing.T) {
 		for _, form := range []string{"for select using (%s)", "for insert with check (%s)"} {
 			sql := "create policy p on t " + fmt.Sprintf(form, e)
 			if err := f.s.Exec(context.Background(), sql); err == nil {
-				ps, _ := f.s.Policies(context.Background())
+				ps := f.s.Schema().Policies()
 				if e != "id = 1 --" {
 					t.Errorf("accepted: %s\n%+v", sql, ps)
 				}
@@ -245,7 +245,7 @@ func TestRLSRefused(t *testing.T) {
 			t.Errorf("accepted: %s", s)
 		}
 	}
-	if ps, _ := f.s.Policies(context.Background()); len(ps) != 0 {
+	if ps := f.s.Schema().Policies(); len(ps) != 0 {
 		t.Errorf("policies left: %+v", ps)
 	}
 	f.want("still closed", f.do("GET", "/rest/v1/t", "", nil), 200, "[]")

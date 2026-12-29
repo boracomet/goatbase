@@ -115,6 +115,7 @@ func runLite(ctx context.Context, cfg *config.Config) error {
 	defer l.Close()
 	s := l.Services()
 	s.Logs = logs.New(cfg.LogSize)
+	s.Studio = studio.NewLite(cfg, l, studio.Services{Auth: s.Auth, Storage: s.Storage, Rest: s.Rest, Logs: s.Logs})
 	return serve(ctx, cfg, s)
 }
 

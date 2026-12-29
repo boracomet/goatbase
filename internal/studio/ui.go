@@ -130,6 +130,7 @@ func (s *Studio) funcs() template.FuncMap {
 		"list":  func(v ...any) []any { return v },
 		"asset": func() string { return s.asset },
 		"base":  func() string { return base },
+		"lite":  func() bool { return s.lite != nil },
 		"cls": func(name string, extra ...string) (string, error) {
 			c, ok := classes[name]
 			if !ok {
@@ -161,13 +162,16 @@ func (s *Studio) funcs() template.FuncMap {
 		"add": func(a, b int) int { return a + b },
 		"nav": func() [][2]string {
 			out := [][2]string{{"Project Overview", base}, {"Table Editor", base + "/editor"}, {"SQL Editor", base + "/sql/new"}}
-			for _, g := range databaseMenu() {
+			for _, g := range s.databaseMenu() {
 				for _, i := range g.Items {
 					out = append(out, [2]string{"Database: " + i.Name, i.Href})
 				}
 			}
-			return append(out, [][2]string{{"Authentication: Users", base + "/auth/users"}, {"Storage: Files", base + "/storage/files"}, {"Edge Functions", base + "/functions"},
-				{"Realtime: Inspector", base + "/realtime/inspector"}, {"Advisors: Security", base + "/advisors/security"}, {"Integrations", base + "/integrations"}, {"Project Settings", base + "/settings/general"}}...)
+			out = append(out, [2]string{"Authentication: Users", base + "/auth/users"}, [2]string{"Storage: Files", base + "/storage/files"}, [2]string{"Realtime: Inspector", base + "/realtime/inspector"})
+			if s.lite == nil {
+				out = append(out, [2]string{"Edge Functions", base + "/functions"}, [2]string{"Advisors: Security", base + "/advisors/security"}, [2]string{"Integrations", base + "/integrations"})
+			}
+			return append(out, [2]string{"Project Settings", base + "/settings/general"})
 		},
 	}
 }

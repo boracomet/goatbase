@@ -58,26 +58,31 @@ func (s *Studio) screenRoutes(p *gin.RouterGroup) {
 	page(p, "", "home", "Default Project", "Project Overview", nil, func(c *gin.Context, p *Page) (row, error) {
 		return row{"url": s.cfg.PublicURL, "anon": s.cfg.AnonKey, "pub": s.cfg.PublishableKey}, nil
 	})
-	adv := fixed(menu("Advisors", "Security Advisor", "/advisors/security", "Performance Advisor", "/advisors/performance", "Query Performance", "!/observability/query-performance"))
-	page(p, "/advisors/security", "advisor", "Security Advisor", "Advisors", adv, s.loadAdvisor("SECURITY"))
-	page(p, "/advisors/performance", "advisor", "Performance Advisor", "Advisors", adv, s.loadAdvisor("PERFORMANCE"))
-	page(p, "/advisors/rules/security", "rules", "Advisor settings", "Advisors", adv, s.loadRules("SECURITY"))
-	page(p, "/advisors/rules/performance", "rules", "Advisor settings", "Advisors", adv, s.loadRules("PERFORMANCE"))
-	obs := fixed(menu("General", "Query Performance", "/observability/query-performance", "Database Connections", "/observability/database-connections"))
-	page(p, "/observability", "observability", "Overview", "Observability", obs, s.loadObservability)
-	page(p, "/observability/query-performance", "queries", "Query Performance", "Observability", obs, s.loadQueries)
-	page(p, "/observability/database-connections", "connections", "Database Connections", "Observability", obs, s.loadConnections)
-	page(p, "/integrations", "integrations", "Integrations", "Integrations", s.integrationMenu, s.loadIntegrations)
-	page(p, "/integrations/:id/:tab", "integration", "Integrations", "Integrations", s.integrationMenu, s.loadIntegration)
-	set := fixed(menu("Configuration", "General", "/settings/general", "API Keys", "/settings/api-keys", "JWT Keys", "/settings/jwt"),
-		menu("Integrations", "Data API", "!/integrations/data_api/overview", "Vault", "!/integrations/vault/overview"))
+	if s.lite == nil {
+		adv := fixed(menu("Advisors", "Security Advisor", "/advisors/security", "Performance Advisor", "/advisors/performance", "Query Performance", "!/observability/query-performance"))
+		page(p, "/advisors/security", "advisor", "Security Advisor", "Advisors", adv, s.loadAdvisor("SECURITY"))
+		page(p, "/advisors/performance", "advisor", "Performance Advisor", "Advisors", adv, s.loadAdvisor("PERFORMANCE"))
+		page(p, "/advisors/rules/security", "rules", "Advisor settings", "Advisors", adv, s.loadRules("SECURITY"))
+		page(p, "/advisors/rules/performance", "rules", "Advisor settings", "Advisors", adv, s.loadRules("PERFORMANCE"))
+		obs := fixed(menu("General", "Query Performance", "/observability/query-performance", "Database Connections", "/observability/database-connections"))
+		page(p, "/observability", "observability", "Overview", "Observability", obs, s.loadObservability)
+		page(p, "/observability/query-performance", "queries", "Query Performance", "Observability", obs, s.loadQueries)
+		page(p, "/observability/database-connections", "connections", "Database Connections", "Observability", obs, s.loadConnections)
+		page(p, "/integrations", "integrations", "Integrations", "Integrations", s.integrationMenu, s.loadIntegrations)
+		page(p, "/integrations/:id/:tab", "integration", "Integrations", "Integrations", s.integrationMenu, s.loadIntegration)
+	}
+	config := []MenuGroup{menu("Configuration", "General", "/settings/general", "API Keys", "/settings/api-keys", "JWT Keys", "/settings/jwt")}
+	if s.lite == nil {
+		config = append(config, menu("Integrations", "Data API", "!/integrations/data_api/overview", "Vault", "!/integrations/vault/overview"))
+	}
+	set := fixed(config...)
 	for path, x := range map[string][2]string{"/settings/general": {"general", "Project Settings"}, "/settings/api-keys": {"api-keys", "API Keys"}, "/settings/api-keys/legacy": {"api-keys-legacy", "API Keys"},
 		"/settings/jwt": {"jwt", "JWT Keys"}, "/settings/jwt/legacy": {"jwt-legacy", "JWT Keys"}, "/settings/log-drains": {"log-drains", "Log Drains"}} {
 		page(p, path, x[0], x[1], "Project Settings", set, func(*gin.Context, *Page) (row, error) {
 			return row{"cfg": s.cfg, "alg": map[bool]string{true: "ES256", false: "HS256"}[s.cfg.JWTKeys != ""]}, nil
 		})
 	}
-	page(p, "/database/schemas", "schemas", "Schema Visualizer", "Database", fixed(databaseMenu()...), s.loadVisualizer)
+	page(p, "/database/schemas", "schemas", "Schema Visualizer", "Database", fixed(s.databaseMenu()...), s.loadVisualizer)
 	for from, to := range map[string]string{"/query-performance": "/observability/query-performance", "/settings": "/settings/general", "/settings/api": "/integrations/data_api/overview", "/advisors": "/advisors/security",
 		"/explorer": "/sql/new", "/integrations/:id": "", "/settings/dashboard": "../../account/me", "/settings/jwt/signing-keys": "/settings/jwt"} {
 		p.GET(from, func(c *gin.Context) {
@@ -336,6 +341,9 @@ func (s *Studio) loadVisualizer(c *gin.Context, p *Page) (row, error) {
 	if err := s.schemas(c, p); err != nil {
 		return nil, err
 	}
+	if s.lite != nil {
+		return s.liteVisualizer(p.Schema), nil
+	}
 	t, err := s.rows(c, `select c.oid::int8 as id, c.relname::text as name, (select json_agg(json_build_object('n',a.attname,'t',t.typname,'pk',coalesce(a.attnum=any(pk.conkey),false),'nn',a.attnotnull,'u',exists(select 1 from pg_constraint u where u.conrelid=c.oid and u.contype='u' and u.conkey=array[a.attnum]),'id',a.attidentity<>'') order by a.attnum)
  from pg_attribute a join pg_type t on t.oid=a.atttypid where a.attrelid=c.oid and a.attnum>0 and not a.attisdropped) as cols
  from pg_class c join pg_namespace n on n.oid=c.relnamespace left join pg_constraint pk on pk.conrelid=c.oid and pk.contype='p' where n.nspname=$1 and c.relkind in ('r','p') order by c.relname`, p.Schema)
@@ -353,6 +361,10 @@ func (s *Studio) loadVisualizer(c *gin.Context, p *Page) (row, error) {
 // ---- panels at the right side: connect, help, advisor
 
 func (s *Studio) panel(c *gin.Context) {
+	if c.Param("name") == "advisor" && s.lite != nil {
+		reply(c, nil, errNotFound)
+		return
+	}
 	d := row{"name": c.Param("name"), "cfg": s.cfg, "ready": aiReady(s.cfg.OpenAIKey)}
 	switch c.Param("name") {
 	case "connect", "help", "assistant":

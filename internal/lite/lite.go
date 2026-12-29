@@ -59,7 +59,8 @@ func (s *Server) start(ctx context.Context, cfg *config.Config, v *jwt.Verifier)
 	return nil
 }
 
-// Services returns the handlers for the gateway. Studio and Meta are nil.
+// Services returns the handlers for the gateway. Meta is nil and Studio is
+// made from the server afterwards.
 func (s *Server) Services() gateway.Services { return s.s }
 
 // Close ends the realtime connections and closes the database.
@@ -78,34 +79,8 @@ func (s *Server) Query(ctx context.Context, sql string, args ...any) (columns []
 // Exec runs a script as administrator in one transaction.
 func (s *Server) Exec(ctx context.Context, script string) error { return s.db.Exec(ctx, script) }
 
-// Column describes a column for the dashboard.
-type Column struct {
-	Name       string  `json:"name"`
-	Type       string  `json:"type"` // as declared
-	PGType     string  `json:"pg_type"`
-	Nullable   bool    `json:"nullable"`
-	Default    *string `json:"default"`
-	Generated  bool    `json:"generated"`
-	PrimaryKey bool    `json:"primary_key"`
-}
+// Schema returns the tables, policies and grants as they are now.
+func (s *Server) Schema() *litedb.Schema { return s.db.Schema() }
 
-// Table describes a table or view. Tables of Auth, Storage and Realtime are
-// called "auth.users" and so on.
-type Table struct {
-	Name        string              `json:"name"`
-	View        bool                `json:"view"`
-	RLS         bool                `json:"rls"`
-	Columns     []Column            `json:"columns"`
-	ForeignKeys []litedb.ForeignKey `json:"foreign_keys"`
-	Grants      map[string][]string `json:"grants"` // explicit ones, by role
-}
-
-// Tables lists all tables but the internal ones, by name.
-func (s *Server) Tables(ctx context.Context) ([]Table, error) {
-	return tables(s.db.Schema()), ctx.Err()
-}
-
-// Policies lists the policies by table and name.
-func (s *Server) Policies(ctx context.Context) ([]litedb.Policy, error) {
-	return s.db.Schema().Policies(), ctx.Err()
-}
+// Read runs f on one snapshot of the database.
+func (s *Server) Read(ctx context.Context, f func(*litedb.Tx) error) error { return s.db.Read(ctx, f) }

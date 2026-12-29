@@ -4,14 +4,14 @@ Araştırma tarihi: 29 Aralık 2026. Kaynak: Supabase depolarının o günkü an
 
 ## Durum
 
-PostgreSQL modu çalışıyor. Aşama 0-6 bitti, aşama 7 (SQLite) yazılıyor.
+İki mod da çalışıyor; aşama 0-7 bitti.
 
 | Parça | Durum |
 |---|---|
 | Auth, REST, Storage, Realtime, `/pg` | Go'da; resmî sunucularla karşılaştırma testleri `compat/` altında |
 | Studio | Go şablonlarıyla; loglar ve AI asistanı dahil |
 | Kurulum, güncelleme, Supabase'den taşıma, migration | Hazır, `docker/` ve `README.md` |
-| SQLite modu | Sunucu tarafı yazılıyor; paneli yok |
+| SQLite modu | Sunucu ve panel hazır; sınırları `README.md` içinde |
 
 Bilinen farklar:
 
@@ -21,6 +21,7 @@ Bilinen farklar:
 - Studio'da küçük görünüm farkları var: API Keys sekmeleri, kullanıcı tablosunun başlığı, şema diyagramında küçük harita, Integrations'ta kategori süzgeci.
 - Bağlantı havuzu Go'da değil, isteğe bağlı PgBouncer.
 - Bulut Supabase projesinden taşıma denenmedi; test resmî self-hosted kurulumla yapıldı.
+- SQLite modunda ilgili özelliği olmayan ekranlar gizlenir; Webhooks, Cron, Queues ve vektör araması henüz yok.
 
 ## Sonuç
 

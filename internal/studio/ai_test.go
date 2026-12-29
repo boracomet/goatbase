@@ -31,7 +31,7 @@ func TestAssistant(t *testing.T) {
 			Messages []aiMessage
 			Tools    []any
 		}
-		if json.Unmarshal(b, &in); r.Header.Get("Authorization") != "Bearer k3y" || in.Messages[0].Role != "system" || len(in.Tools) != len(aiTools) {
+		if json.Unmarshal(b, &in); r.Header.Get("Authorization") != "Bearer k3y" || in.Messages[0].Role != "system" || len(in.Tools) != len(postgresTools) {
 			t.Errorf("request: %s", b)
 		}
 		switch turn++; turn {

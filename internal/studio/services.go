@@ -31,7 +31,7 @@ func menu(title string, items ...string) MenuGroup {
 }
 
 func (s *Studio) serviceRoutes(p *gin.RouterGroup) {
-	page := func(path, name, title, section string, m []MenuGroup, load func(*gin.Context, *Page) (row, error)) {
+	page := func(path, name, title, section string, m []MenuGroup, load loader) {
 		p.GET(path, func(c *gin.Context) {
 			pg := &Page{Title: title, Section: section, Rail: section, Menu: cloneMenu(m)}
 			d, err := load(c, pg)
@@ -59,16 +59,12 @@ func (s *Studio) serviceRoutes(p *gin.RouterGroup) {
 	page("/storage/files/policies", "storage-policies", "Files", "Storage", files, s.loadStoragePolicies)
 	page("/storage/files/settings", "storage-settings", "Files", "Storage", files, static(nil))
 	page("/storage/files/buckets/:id", "bucket", "Files", "Storage", files, s.loadBucket)
-	page("/storage/s3", "s3", "S3 Configuration", "Storage", files, func(*gin.Context, *Page) (row, error) {
-		return row{"endpoint": s.cfg.PublicURL + "/storage/v1/s3", "region": s.cfg.Region, "key": s.cfg.S3AccessKey, "secret": s.cfg.S3SecretKey}, nil
-	})
-	fn := []MenuGroup{menu("Manage", "Functions", "/functions", "Secrets", "/functions/secrets")}
-	page("/functions", "functions", "Edge Functions", "Edge Functions", fn, s.loadFunctions)
-	page("/functions/secrets", "secrets", "Edge Function Secrets", "Edge Functions", fn, static(row{"rows": functionSecrets}))
-	page("/functions/new", "function-new", "Create new edge function", "Edge Functions", fn, func(*gin.Context, *Page) (row, error) {
-		return row{"templates": functionTemplates, "sql": functionTemplates[0].Content}, nil
-	})
-	page("/functions/:name", "function", "Edge Functions", "Edge Functions", fn, s.loadFunction)
+	if s.lite == nil {
+		s.functionPages(p, page)
+		page("/storage/s3", "s3", "S3 Configuration", "Storage", files, func(*gin.Context, *Page) (row, error) {
+			return row{"endpoint": s.cfg.PublicURL + "/storage/v1/s3", "region": s.cfg.Region, "key": s.cfg.S3AccessKey, "secret": s.cfg.S3SecretKey}, nil
+		})
+	}
 	rt := []MenuGroup{menu("Tools", "Inspector", "/realtime/inspector"), menu("Configuration", "Policies", "/realtime/policies")}
 	page("/realtime/inspector", "inspector", "Realtime Inspector", "Realtime", rt, func(*gin.Context, *Page) (row, error) {
 		return row{"key": s.cfg.AnonKey, "service": s.cfg.ServiceKey}, nil
@@ -95,10 +91,30 @@ func (s *Studio) serviceRoutes(p *gin.RouterGroup) {
 		c.Header("X-Content-Type-Options", "nosniff")
 		s.svc.Storage.ServeHTTP(c.Writer, r)
 	})
+}
+
+func (s *Studio) functionPages(p *gin.RouterGroup, page func(path, name, title, section string, m []MenuGroup, load loader)) {
+	fn := []MenuGroup{menu("Manage", "Functions", "/functions", "Secrets", "/functions/secrets")}
+	page("/functions", "functions", "Edge Functions", "Edge Functions", fn, s.loadFunctions)
+	page("/functions/secrets", "secrets", "Edge Function Secrets", "Edge Functions", fn, static(row{"rows": functionSecrets}))
+	page("/functions/new", "function-new", "Create new edge function", "Edge Functions", fn, func(*gin.Context, *Page) (row, error) {
+		return row{"templates": functionTemplates, "sql": functionTemplates[0].Content}, nil
+	})
+	page("/functions/:name", "function", "Edge Functions", "Edge Functions", fn, s.loadFunction)
 	p.POST("/_/deploy", func(c *gin.Context) {
 		r, err := s.deployFunction(c)
 		reply(c, r, err)
 	})
+}
+
+type loader = func(*gin.Context, *Page) (row, error)
+
+// pick chooses how a screen loads its data.
+func (s *Studio) pick(postgres, sqlite loader) loader {
+	if s.lite != nil {
+		return sqlite
+	}
+	return postgres
 }
 
 func static(d row) func(*gin.Context, *Page) (row, error) {
@@ -199,6 +215,12 @@ func displayName(meta any) string {
 
 func (s *Studio) loadUsers(c *gin.Context, p *Page) (row, error) {
 	where, args, q, by := " where true", []any{}, strings.TrimSpace(c.Query("q")), c.DefaultQuery("by", "email")
+	page, _ := strconv.Atoi(c.Query("page"))
+	page = max(page, 1)
+	if s.lite != nil {
+		r, n, err := s.liteUsers(c, q, by, page)
+		return userList(c, r, n, q, by, page), err
+	}
 	if q != "" {
 		args = append(args, q)
 		switch by {
@@ -221,8 +243,6 @@ func (s *Studio) loadUsers(c *gin.Context, p *Page) (row, error) {
 	case "anonymous":
 		where += " and u.is_anonymous"
 	}
-	page, _ := strconv.Atoi(c.Query("page"))
-	page = max(page, 1)
 	order := map[string]string{"created": "u.created_at desc nulls last", "signin": "u.last_sign_in_at desc nulls last"}[c.Query("sort")]
 	if order == "" {
 		order = "u.id"
@@ -235,6 +255,11 @@ func (s *Studio) loadUsers(c *gin.Context, p *Page) (row, error) {
 	if err != nil {
 		return nil, err
 	}
+	return userList(c, r, n["n"], q, by, page), nil
+}
+
+// userList prepares up to 51 users for the table.
+func userList(c *gin.Context, r []row, total any, q, by string, page int) row {
 	more := len(r) > 50
 	if more {
 		r = r[:50]
@@ -246,7 +271,7 @@ func (s *Studio) loadUsers(c *gin.Context, p *Page) (row, error) {
 			u["pv"], u["kind"] = "-", "Anonymous"
 		}
 	}
-	return row{"rows": r, "total": n["n"], "q": q, "by": by, "page": page, "more": more, "type": c.Query("type"), "sort": c.Query("sort")}, nil
+	return row{"rows": r, "total": total, "q": q, "by": by, "page": page, "more": more, "type": c.Query("type"), "sort": c.Query("sort")}
 }
 
 func providerNames(v any) string {
@@ -295,6 +320,13 @@ func (s *Studio) inviteUser(c *gin.Context) (result, error) {
 }
 
 func (s *Studio) viewUser(c *gin.Context) (*Form, error) {
+	if s.lite != nil {
+		u, err := s.liteUser(c, c.Query("id"))
+		if err != nil {
+			return nil, err
+		}
+		return userSheet(c, u)
+	}
 	u, err := s.one(c, `select to_jsonb(u) - array['encrypted_password','confirmation_token','recovery_token','email_change_token_new','email_change_token_current','phone_change_token','reauthentication_token','instance_id'] as j,
  u.id::text as id, coalesce(u.email,'') as email, coalesce(u.phone,'') as phone, u.raw_user_meta_data as meta, u.created_at, u.updated_at, u.invited_at, u.confirmation_sent_at, u.confirmed_at, u.last_sign_in_at, coalesce(u.is_sso_user,false) as sso,
  coalesce(u.banned_until > now(), false) as banned, (select count(*) from auth.mfa_factors f where f.user_id=u.id)::int as factors, (select count(*) from auth.sessions f where f.user_id=u.id)::int as sessions,
@@ -303,6 +335,10 @@ func (s *Studio) viewUser(c *gin.Context) (*Form, error) {
 	if err != nil {
 		return nil, err
 	}
+	return userSheet(c, u)
+}
+
+func userSheet(c *gin.Context, u row) (*Form, error) {
 	j, err := json.MarshalIndent(u["j"], "", "  ")
 	u["json"], u["name"], u["pv"] = string(j), displayName(u["meta"]), providerNames(u["providers"])
 	u["times"] = [][2]string{{"Created at", stamp(u["created_at"])}, {"Updated at", stamp(u["updated_at"])}, {"Invited at", stamp(u["invited_at"])}, {"Confirmation sent at", stamp(u["confirmation_sent_at"])}, {"Confirmed at", stamp(u["confirmed_at"])}, {"Last signed in", stamp(u["last_sign_in_at"])}}
@@ -310,7 +346,13 @@ func (s *Studio) viewUser(c *gin.Context) (*Form, error) {
 }
 
 func (s *Studio) userAction(c *gin.Context) (result, error) {
-	u, err := s.one(c, `select id::text as id, coalesce(email,'') as email, coalesce(phone,'') as phone from auth.users where id::text=$1`, c.Query("id"))
+	var u row
+	var err error
+	if s.lite != nil {
+		u, err = s.liteUser(c, c.Query("id"))
+	} else {
+		u, err = s.one(c, `select id::text as id, coalesce(email,'') as email, coalesce(phone,'') as phone from auth.users where id::text=$1`, c.Query("id"))
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -350,7 +392,7 @@ func size(n int64) string {
 }
 
 func (s *Studio) loadBuckets(c *gin.Context, p *Page) (row, error) {
-	r, err := s.rows(c, `select id, name, public, file_size_limit as lim, allowed_mime_types as mime, created_at from storage.buckets order by lower(name)`)
+	r, err := s.buckets(c, "")
 	if err != nil {
 		return nil, err
 	}
@@ -369,11 +411,28 @@ func (s *Studio) loadBuckets(c *gin.Context, p *Page) (row, error) {
 	return row{"rows": r}, nil
 }
 
+// buckets lists all buckets, or finds the one with an id.
+func (s *Studio) buckets(c *gin.Context, id string) (r []row, err error) {
+	if s.lite != nil {
+		r, err = s.liteBuckets(c, id)
+	} else {
+		r, err = s.rows(c, `select id, name, public, file_size_limit as lim, allowed_mime_types as mime from storage.buckets where $1 in ('', id) order by lower(name)`, id)
+	}
+	if err == nil && id != "" && len(r) == 0 {
+		err = errNotFound
+	}
+	return r, err
+}
+
 var bucketRef = regexp.MustCompile(`bucket_id = '((?:[^']|'')*)'`)
 
 // storagePolicies groups the policies on storage.objects by the bucket they name.
 func (s *Studio) storagePolicies(c *gin.Context) (map[string][]row, error) {
-	r, err := s.rows(c, sqlPolicies+` where p.polrelid='storage.objects'::regclass order by polname`)
+	t, err := s.tablePolicies(c, "storage", "objects")
+	if err != nil {
+		return nil, err
+	}
+	r, _ := t["policies"].([]row)
 	out := map[string][]row{}
 	for _, x := range r {
 		m := bucketRef.FindStringSubmatch(text(x["using"]) + " " + text(x["check"]))
@@ -383,10 +442,14 @@ func (s *Studio) storagePolicies(c *gin.Context) (map[string][]row, error) {
 		}
 		out[b] = append(out[b], x)
 	}
-	return out, err
+	return out, nil
 }
 
 func (s *Studio) tablePolicies(c *gin.Context, schema, name string) (row, error) {
+	if s.lite != nil {
+		t := schema + "." + name
+		return row{"oid": liteID(t), "name": name, "rls": true, "policies": s.litePoliciesOf(t)}, nil
+	}
 	t, err := s.one(c, `select c.oid::int8 as oid, c.relname::text as name, c.relrowsecurity as rls from pg_class c where c.oid=to_regclass($1)`, ident(schema, name))
 	if err != nil {
 		return nil, err
@@ -396,7 +459,7 @@ func (s *Studio) tablePolicies(c *gin.Context, schema, name string) (row, error)
 }
 
 func (s *Studio) loadStoragePolicies(c *gin.Context, p *Page) (row, error) {
-	b, err := s.rows(c, `select id, name, public from storage.buckets order by lower(name)`)
+	b, err := s.buckets(c, "")
 	if err != nil {
 		return nil, err
 	}
@@ -404,7 +467,7 @@ func (s *Studio) loadStoragePolicies(c *gin.Context, p *Page) (row, error) {
 	if err != nil {
 		return nil, err
 	}
-	obj, err := s.one(c, `select 'storage.objects'::regclass::oid::int8 as oid`)
+	obj, err := s.tablePolicies(c, "storage", "objects")
 	if err != nil {
 		return nil, err
 	}
@@ -425,10 +488,11 @@ func (s *Studio) loadStoragePolicies(c *gin.Context, p *Page) (row, error) {
 }
 
 func (s *Studio) loadBucket(c *gin.Context, p *Page) (row, error) {
-	b, err := s.one(c, `select id, name, public from storage.buckets where id=$1`, c.Param("id"))
+	r, err := s.buckets(c, c.Param("id"))
 	if err != nil {
 		return nil, err
 	}
+	b := r[0]
 	b["url"] = s.cfg.PublicURL + "/storage/v1/object/public/" + url.PathEscape(b["id"].(string))
 	return row{"b": b}, nil
 }
@@ -436,10 +500,11 @@ func (s *Studio) loadBucket(c *gin.Context, p *Page) (row, error) {
 func (s *Studio) bucketForm(c *gin.Context) (*Form, error) {
 	f, b := &Form{Title: "Create file bucket", Submit: "Create", Dialog: true}, row{}
 	if id := c.Query("id"); id != "" {
-		var err error
-		if b, err = s.one(c, `select id, public, file_size_limit as lim, allowed_mime_types as mime from storage.buckets where id=$1`, id); err != nil {
+		r, err := s.buckets(c, id)
+		if err != nil {
 			return nil, err
 		}
+		b = r[0]
 		f.Title, f.Submit = "Edit bucket \""+id+"\"", "Save"
 	}
 	lim := ""

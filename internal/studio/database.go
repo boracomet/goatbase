@@ -10,8 +10,12 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func databaseMenu() []MenuGroup {
+func (s *Studio) databaseMenu() []MenuGroup {
 	d := base + "/database/"
+	if s.lite != nil {
+		return []MenuGroup{menu("Database Management", "Schema Visualizer", "/database/schemas", "Tables", "/database/tables", "Indexes", "/database/indexes"),
+			menu("Access Control", "Policies", "/database/policies"), menu("Configuration", "Settings", "/database/settings")}
+	}
 	return []MenuGroup{
 		{Title: "Database Management", Items: []MenuItem{
 			{Name: "Schema Visualizer", Href: d + "schemas"}, {Name: "Tables", Href: d + "tables"},
@@ -30,6 +34,11 @@ type view struct {
 	load                     func(c *gin.Context, p *Page) (row, error)
 }
 
+type screen struct {
+	name string
+	view view
+}
+
 var errNotFound = errors.New("not found")
 
 func (s *Studio) databaseRoutes(p *gin.RouterGroup) {
@@ -46,11 +55,8 @@ func (s *Studio) databaseRoutes(p *gin.RouterGroup) {
 			return row{"rows": r}, err
 		}
 	}
-	screens := map[string]struct {
-		name string
-		view view
-	}{
-		"tables":        {"tables", view{title: "Database Tables", load: list(sqlTables)}},
+	screens := map[string]screen{
+		"tables":        {"tables", view{title: "Database Tables", load: s.pick(list(sqlTables), s.liteTables)}},
 		"tables/:oid":   {"columns", view{load: s.loadColumns}},
 		"functions":     {"functions", view{title: "Database Functions", docs: docs + "functions", load: list(sqlFunctions)}},
 		"triggers/data": {"triggers", view{title: "Database Triggers", desc: "Execute actions automatically when database events occur", docs: docs + "postgres/triggers", load: list(sqlTriggers)}},
@@ -58,17 +64,20 @@ func (s *Studio) databaseRoutes(p *gin.RouterGroup) {
 			docs: docs + "postgres/event-triggers", load: all(sqlEventTriggers)}},
 		"types":             {"types", view{title: "Database Enumerated Types", desc: "Custom data types that you can use in your database tables or functions", load: list(sqlTypes)}},
 		"extensions":        {"extensions", view{title: "Database Extensions", desc: "Manage what extensions are installed in your database", docs: docs + "extensions", load: all(sqlExtensions)}},
-		"indexes":           {"indexes", view{title: "Database Indexes", desc: "Improve query performance against your database", docs: docs + "query-optimization", load: list(sqlIndexes)}},
+		"indexes":           {"indexes", view{title: "Database Indexes", desc: "Improve query performance against your database", docs: docs + "query-optimization", load: s.pick(list(sqlIndexes), s.liteIndexes)}},
 		"publications":      {"publications", view{title: "Database Publications", load: all(sqlPublications)}},
 		"publications/:oid": {"publication", view{title: "Database Publications", load: s.loadPublication}},
 		"policies":          {"policies", view{title: "Policies", desc: "Manage Row Level Security policies for your tables", docs: docs + "postgres/row-level-security", load: s.loadPolicies}},
 		"roles":             {"roles", view{title: "Database Roles", desc: "Manage access control to your database through users, groups, and permissions", docs: docs + "postgres/roles", load: s.loadRoles}},
 		"migrations":        {"migrations", view{title: "Database Migrations", desc: "Track changes to your database over time", docs: "https://supabase.com/docs/guides/deployment/database-migrations", load: s.loadMigrations}},
-		"settings":          {"settings", view{title: "Database Settings", desc: "Connections, security, and network configuration", width: "max-w-[768px]", load: func(*gin.Context, *Page) (row, error) { return row{}, nil }}},
+		"settings":          {"settings", view{title: "Database Settings", desc: "Connections, security, and network configuration", width: "max-w-[768px]", load: s.pick(static(nil), s.liteSettings)}},
+	}
+	if s.lite != nil {
+		screens = map[string]screen{"tables": screens["tables"], "tables/:oid": screens["tables/:oid"], "indexes": screens["indexes"], "policies": screens["policies"], "settings": screens["settings"]}
 	}
 	for path, v := range screens {
 		p.GET("/database/"+path, func(c *gin.Context) {
-			pg := &Page{Title: v.view.title, Section: "Database", Rail: "Database", Menu: databaseMenu(), Search: c.Query("search")}
+			pg := &Page{Title: v.view.title, Section: "Database", Rail: "Database", Menu: s.databaseMenu(), Search: c.Query("search")}
 			if err := s.schemas(c, pg); err != nil {
 				s.fail(c, pg, err)
 				return
@@ -82,7 +91,7 @@ func (s *Studio) databaseRoutes(p *gin.RouterGroup) {
 				s.fail(c, pg, err)
 				return
 			}
-			if v.name == "tables" || v.name == "policies" {
+			if s.lite == nil && (v.name == "tables" || v.name == "policies") {
 				t, err := s.one(c, `select not exists(select 1 from pg_event_trigger where evtname='ensure_rls') as show`)
 				d["rlsnotice"] = err == nil && t["show"] == true
 				if off, _ := c.Cookie("hide-rls"); off != "" {
@@ -122,6 +131,13 @@ func distinct(rows any, key string) []string {
 
 // schemas fills the schema picker and chooses the current one.
 func (s *Studio) schemas(c *gin.Context, p *Page) error {
+	if s.lite != nil {
+		p.Schemas, p.Schema = liteSchemas, "public"
+		if q := c.Query("schema"); slices.Contains(liteSchemas, q) {
+			p.Schema = q
+		}
+		return nil
+	}
 	r, err := s.rows(c, `select nspname as name from pg_namespace where nspname !~ '^pg_(toast|temp)' and nspname not in ('pg_catalog','information_schema') order by 1`)
 	if err != nil {
 		return err
@@ -160,10 +176,20 @@ func (s *Studio) one(ctx context.Context, sql string, args ...any) (row, error) 
 const sqlRelation = `select c.oid::int8 as oid, n.nspname as schema, c.relname as name, c.relkind::text as kind, c.relrowsecurity as rls,
  obj_description(c.oid,'pg_class') as comment from pg_class c join pg_namespace n on n.oid=c.relnamespace where c.oid=$1 and c.relkind in ('r','p','v','m','f')`
 
+func (s *Studio) relation(c *gin.Context, id uint32) (row, error) {
+	if s.lite != nil {
+		return s.liteRelation(id)
+	}
+	return s.one(c, sqlRelation, id)
+}
+
 func (s *Studio) loadColumns(c *gin.Context, p *Page) (row, error) {
-	t, err := s.one(c, sqlRelation, oid(c.Param("oid")))
+	t, err := s.relation(c, oid(c.Param("oid")))
 	if err != nil {
 		return nil, err
+	}
+	if s.lite != nil {
+		return s.liteColumns(t)
 	}
 	r, err := s.rows(c, sqlColumns, t["oid"])
 	return row{"title": t["name"], "desc": t["comment"], "table": t, "rows": r, "editable": t["kind"] == "r" || t["kind"] == "p"}, err
@@ -181,6 +207,9 @@ func (s *Studio) loadPublication(c *gin.Context, p *Page) (row, error) {
 }
 
 func (s *Studio) loadPolicies(c *gin.Context, p *Page) (row, error) {
+	if s.lite != nil {
+		return s.litePolicies(p.Schema), nil
+	}
 	r, err := s.rows(c, `select c.oid::int8 as oid, c.relname as name, c.relrowsecurity as rls,
  has_schema_privilege('anon', c.relnamespace, 'usage') and (has_any_column_privilege('anon',c.oid,'select') or has_any_column_privilege('authenticated',c.oid,'select')) as reachable
  from pg_class c where c.relkind in ('r','p') and c.relnamespace=$1::text::regnamespace order by 2`, ident(p.Schema))

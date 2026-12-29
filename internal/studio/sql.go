@@ -74,7 +74,9 @@ func (s *Studio) sqlPage(c *gin.Context) {
 	case "new":
 		d["sql"] = c.Query("content")
 	case "templates", "examples":
-		d["list"], d["kind"] = sqlSamples[id], id
+		if d["list"], d["kind"] = sqlSamples[id], id; s.lite != nil {
+			d["list"] = liteSamples[id]
+		}
 	default:
 		f, err := s.snippetFile(id)
 		if err == nil {
@@ -164,6 +166,10 @@ func (s *Studio) runQuery(c *gin.Context) {
 	}
 	ctx, cancel := context.WithTimeout(c, 5*time.Minute)
 	defer cancel()
+	if s.lite != nil {
+		s.liteQuery(c, ctx, limited(in.SQL, in.Limit))
+		return
+	}
 	db, err := s.session(ctx, in.Role, in.Sub)
 	if err != nil {
 		reply(c, nil, err)

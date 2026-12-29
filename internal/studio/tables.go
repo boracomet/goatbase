@@ -17,6 +17,7 @@ type tableDraft struct {
 	Comment       string
 	RLS, Realtime bool
 	Single        bool // one column of an existing table
+	Lite          bool // without the options that SQLite does not have
 	Columns       []draftColumn
 	Blank         draftColumn
 	Types, Refs   []Option
@@ -48,6 +49,11 @@ func draft(i int, k editorColumn) draftColumn {
 }
 
 func (s *Studio) draftOptions(c *gin.Context, d *tableDraft) error {
+	d.Blank = draftColumn{I: -1, BaseType: "", editorColumn: editorColumn{Nullable: true}}
+	if s.lite != nil {
+		s.liteOptions(d)
+		return nil
+	}
 	d.Types = options(baseTypes...)
 	enums, err := s.rows(c, `select format_type(t.oid,null) as v from pg_type t join pg_namespace n on n.oid=t.typnamespace where t.typtype='e' and `+userSchemas+` order by 1`)
 	if err != nil {
@@ -64,7 +70,6 @@ func (s *Studio) draftOptions(c *gin.Context, d *tableDraft) error {
  join pg_namespace n on n.oid=c.relnamespace join pg_attribute a on a.attrelid=c.oid and a.attnum=k.conkey[1]
  where k.contype in ('p','u') and cardinality(k.conkey)=1 and (n.nspname='auth' and c.relname='users' or `+userSchemas+`) order by 2`)
 	d.Refs = append([]Option{{Label: "No foreign key"}}, column(refs)...)
-	d.Blank = draftColumn{I: -1, BaseType: "", editorColumn: editorColumn{Nullable: true}}
 	return err
 }
 
@@ -76,7 +81,10 @@ func (s *Studio) tableForm(c *gin.Context) (*Form, error) {
 		if err != nil {
 			return nil, err
 		}
-		r, err := s.one(c, `select coalesce(obj_description($1::oid,'pg_class'),'') as comment, exists(select 1 from pg_publication_rel r join pg_publication p on p.oid=r.prpubid where r.prrelid=$1 and p.pubname='supabase_realtime') as rt`, id)
+		r := row{"comment": "", "rt": true}
+		if s.lite == nil {
+			r, err = s.one(c, `select coalesce(obj_description($1::oid,'pg_class'),'') as comment, exists(select 1 from pg_publication_rel r join pg_publication p on p.oid=r.prpubid where r.prrelid=$1 and p.pubname='supabase_realtime') as rt`, id)
+		}
 		if err != nil {
 			return nil, err
 		}

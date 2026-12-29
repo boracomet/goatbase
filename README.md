@@ -24,6 +24,7 @@ Panel `http://localhost:8000` adresinde açılır. `setup.sh` Linux'ta eksik pak
 | `sh run.sh config add caddy` veya `nginx` | `PROXY_DOMAIN` için HTTPS |
 | `sh run.sh config add pgbouncer` | Bağlantı havuzu |
 | `sh run.sh config add rustfs` | Dosyaları S3 uyumlu depoda tutar |
+| `sh run.sh config add sqlite` | PostgreSQL yerine SQLite; ilk başlatmadan önce ([ayrıntılar](#sqlite-modu)) |
 | `sh update.sh` | Yeni sürüme geçirir (`GOBIBASE_REPO_URL` gerekir) |
 | `sh reset.sh` | **Tüm verileri siler** |
 
@@ -51,6 +52,25 @@ supabase db push --remote='postgresql://postgres:<şifre>@127.0.0.1:5432/postgre
 ```
 
 CLI olmadan da olur: dosyaları `volumes/migrations` içine koyup `sh run.sh migrate` çalıştırın. İkisi aynı geçmiş tablosunu kullanır, karışık kullanılabilir.
+
+## SQLite modu
+
+Küçük projeler için: PostgreSQL konteyneri olmadan tek program, tek veritabanı dosyası. Auth, REST, Storage, Realtime ve panel aynı adreslerde çalışır; `supabase-js` değişmez.
+
+```bash
+sh run.sh config add sqlite
+sh run.sh start
+```
+
+Docker olmadan `.env` dosyasına `GOBIBASE_DB=sqlite` ekleyip programı çalıştırmak yeter. Veritabanı `GOBIBASE_DATA_DIR` klasöründeki `gobibase.db` dosyasıdır.
+
+Bilmeniz gerekenler:
+
+- **RLS'i SQLite değil Gobibase uygular.** `create policy` aynı biçimde yazılır ama yalnızca sütunlar, karşılaştırmalar, `and`/`or`/`not`, `in`, `like`, `auth.uid()`, `auth.role()`, `auth.jwt()` ve alt sorgular desteklenir. Çevrilemeyen kural oluşturulurken reddedilir.
+- RLS'i kapalı bir tablo, `grant` ile açılana kadar API'ye kapalıdır.
+- SQL, SQLite'ın lehçesidir. Var olan bir sütunun türü, varsayılanı ya da anahtarı değiştirilemez.
+- Yoktur: veritabanı fonksiyonları (RPC), GraphQL, eklentiler, roller, Edge Functions, tam metin araması, OAuth, SAML, MFA ve telefonla giriş, TUS ve S3 protokolü, `import` ve `migrate`.
+- PostgreSQL'e otomatik geçiş yoktur. Büyüyecek bir projeye PostgreSQL ile başlayın.
 
 ## Servisler
 

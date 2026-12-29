@@ -27,7 +27,7 @@ function start() {
   $('[data-page-form]')?.addEventListener('submit', e => { e.preventDefault(); go(p => p.set('page', e.target.page.value)) })
 
   // selection
-  const boxes = $$('.rdg-row input[type=checkbox]', rdg), all = $('[data-select-all]')
+  const boxes = $$('.rdg-row input[type=checkbox]', grid), all = $('[data-select-all]')
   const picked = () => boxes.filter(b => b.checked).map(b => b.closest('.rdg-row'))
   function selection() {
     const n = picked().length

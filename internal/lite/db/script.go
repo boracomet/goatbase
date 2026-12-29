@@ -158,10 +158,22 @@ func guard(st []token) error {
 	return nil
 }
 
+// spaced keeps tokens together that were written together: SQLite names a
+// column like its expression.
+func spaced(a, b token) bool {
+	switch {
+	case a.op("."), b.op("."), a.op("("), b.op(")"), b.op(","):
+		return false
+	case b.op("(") && b.end == 0: // made by tableDDL
+		return false
+	}
+	return b.end == 0 || a.end != b.pos || a.k == tString && b.k == tString
+}
+
 func render(st []token) string {
 	var b strings.Builder
 	for i, t := range st {
-		if i > 0 && !(t.op(".") || st[i-1].op(".")) {
+		if i > 0 && spaced(st[i-1], t) {
 			b.WriteByte(' ')
 		}
 		switch t.k {

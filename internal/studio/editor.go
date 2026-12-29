@@ -17,6 +17,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5"
+
+	litedb "gobibase/internal/lite/db"
 )
 
 const maxCell = 10240 // longer values are cut in the grid
@@ -48,6 +50,7 @@ type editorColumn struct {
 	RefOid               int64
 	RefColumn, RefTable  string
 	Width                int
+	lite                 *litedb.Column // converts values in SQLite mode
 }
 type editorRow struct {
 	Key   string // primary key as JSON, empty without one
@@ -122,7 +125,7 @@ func (s *Studio) editorPage(c *gin.Context, t *editorTable, errs ...error) {
 	if t != nil {
 		p.Title, p.Schema = t.Name, t.Schema
 	}
-	list, err := s.rows(c, sqlEditorTables, p.Schema, s.cfg.Schemas)
+	list, err := s.editorTables(c, p.Schema)
 	if err != nil {
 		s.fail(c, p, err)
 		return
@@ -135,7 +138,17 @@ func (s *Studio) editorPage(c *gin.Context, t *editorTable, errs ...error) {
 	s.render(c, "editor", p)
 }
 
+func (s *Studio) editorTables(c *gin.Context, schema string) ([]row, error) {
+	if s.lite != nil {
+		return s.liteTableList(schema), nil
+	}
+	return s.rows(c, sqlEditorTables, schema, s.cfg.Schemas)
+}
+
 func (s *Studio) loadTable(c *gin.Context, id uint32) (*editorTable, error) {
+	if s.lite != nil {
+		return s.liteTable(c, id)
+	}
 	r, err := s.one(c, sqlRelation, id)
 	if err != nil {
 		return nil, err
@@ -154,7 +167,6 @@ func (s *Studio) loadTable(c *gin.Context, id uint32) (*editorTable, error) {
 	if err != nil {
 		return nil, err
 	}
-	widths := "65px"
 	for _, x := range cols {
 		k := editorColumn{Num: int(x["num"].(int32)), Name: x["name"].(string), Type: x["type"].(string), Format: strings.TrimPrefix(x["format"].(string), "_"),
 			Nullable: x["nullable"].(bool), Default: text(x["def"]), Comment: text(x["comment"]), Identity: text(x["identity"]), Generated: text(x["generated"])}
@@ -182,6 +194,17 @@ func (s *Studio) loadTable(c *gin.Context, id uint32) (*editorTable, error) {
 				k.Enum = strs(e["v"])
 			}
 		}
+		t.Columns = append(t.Columns, k)
+	}
+	t.Editable = (t.Kind == "r" || t.Kind == "p")
+	t.widths()
+	return t, nil
+}
+
+func (t *editorTable) widths() {
+	t.Grid = "65px"
+	for i := range t.Columns {
+		k := &t.Columns[i]
 		switch f := k.Format; {
 		case strings.HasPrefix(f, "timestamp"):
 			k.Width = 189
@@ -190,12 +213,9 @@ func (s *Studio) loadTable(c *gin.Context, id uint32) (*editorTable, error) {
 		default:
 			k.Width = 250
 		}
-		widths += fmt.Sprintf(" %dpx", k.Width)
-		t.Columns = append(t.Columns, k)
+		t.Grid += fmt.Sprintf(" %dpx", k.Width)
 	}
-	t.Editable = (t.Kind == "r" || t.Kind == "p")
-	t.Grid = widths + " 100px"
-	return t, nil
+	t.Grid += " 100px"
 }
 
 func (t *editorTable) col(name string) (*editorColumn, error) {
@@ -220,6 +240,11 @@ func (t *editorTable) where() (string, error) {
 		n := ident(k.Name)
 		switch f.Op {
 		case "like", "ilike":
+			if k.lite != nil {
+				v := strings.ReplaceAll(f.Value, "'", "''")
+				w = append(w, fmt.Sprintf("gobi_like(%s, '%s', %d)", n, v, strings.Count(f.Op, "ilike")))
+				break
+			}
 			w = append(w, n+"::text "+f.Op+" "+literal(f.Value))
 		case "is":
 			v, err := pick(strings.ToLower(f.Value), "null", "not null", "true", "false")
@@ -230,7 +255,11 @@ func (t *editorTable) where() (string, error) {
 		case "in":
 			var in []string
 			for _, v := range strings.Split(f.Value, ",") {
-				in = append(in, literal(strings.TrimSpace(v))+"::"+k.Type)
+				v = strings.TrimSpace(v)
+				if v, err = k.value(&v); err != nil {
+					return "", err
+				}
+				in = append(in, v)
 			}
 			w = append(w, n+" in ("+strings.Join(in, ", ")+")")
 		default:
@@ -238,7 +267,11 @@ func (t *editorTable) where() (string, error) {
 			if !ok {
 				return "", fmt.Errorf("%q is not a filter operator", f.Op)
 			}
-			w = append(w, n+" "+op+" "+literal(f.Value)+"::"+k.Type)
+			v, err := k.value(&f.Value)
+			if err != nil {
+				return "", err
+			}
+			w = append(w, n+" "+op+" "+v)
 		}
 	}
 	if w == nil {
@@ -261,6 +294,9 @@ func (s *Studio) loadRows(c *gin.Context, t *editorTable) error {
 			t.Filters = append(t.Filters, tableFilter{v[0], v[1], v[2], f})
 		}
 	}
+	if s.lite != nil {
+		return s.liteRows(c, t)
+	}
 	n, err := s.one(c, `select (select count(*)::int from pg_policy where polrelid=$1) as policies, (select reltuples::int8 from pg_class where oid=$1) as est,
  exists(select 1 from pg_publication_rel r join pg_publication p on p.oid=r.prpubid where r.prrelid=$1 and p.pubname='supabase_realtime') as realtime`, t.Oid)
 	if err != nil {
@@ -275,28 +311,13 @@ func (s *Studio) loadRows(c *gin.Context, t *editorTable) error {
 	if err != nil {
 		return err
 	}
-	var pk, sel []string
+	var sel []string
 	for _, k := range t.Columns {
-		q := ident(k.Name)
-		sel = append(sel, fmt.Sprintf("left(%s::text, %d)", q, maxCell+1))
-		if k.PK {
-			pk = append(pk, q)
-		}
+		sel = append(sel, fmt.Sprintf("left(%s::text, %d)", ident(k.Name), maxCell+1))
 	}
-	order := ""
-	if t.Sort, t.SortDir, _ = strings.Cut(c.Query("sort"), ":"); t.Sort != "" {
-		if _, err := t.col(t.Sort); err != nil {
-			return err
-		}
-		if t.SortDir != "desc" {
-			t.SortDir = "asc"
-		}
-		order = " order by " + ident(t.Sort) + " " + t.SortDir
-		if len(pk) > 0 {
-			order += ", " + strings.Join(pk, ", ")
-		}
-	} else if len(pk) > 0 {
-		order = " order by " + strings.Join(pk, ", ")
+	order, err := t.order(c.Query("sort"))
+	if err != nil {
+		return err
 	}
 	if len(sel) == 0 {
 		return nil
@@ -328,36 +349,64 @@ func (s *Studio) loadRows(c *gin.Context, t *editorTable) error {
 		if err := r.Scan(dst...); err != nil {
 			return err
 		}
-		x, key := editorRow{Cells: make([]editorCell, len(sel))}, map[string]string{}
-		for i, v := range vals {
-			k := &t.Columns[i]
-			if v == nil {
-				x.Cells[i].Null = true
-				continue
-			}
-			if x.Cells[i].Text = *v; len([]rune(*v)) > maxCell {
-				x.Cells[i].Cut, x.Cells[i].Text = true, string([]rune(*v)[:maxCell])+"..."
-			}
-			if k.PK {
-				key[k.Name] = *v
-			}
-			if strings.HasPrefix(k.Format, "json") && !x.Cells[i].Cut {
-				var b bytes.Buffer // shown the way the original does, without spaces
-				if json.Compact(&b, []byte(*v)) == nil {
-					x.Cells[i].Text = b.String()
-				}
-			}
-			if k.Format == "bool" {
-				x.Cells[i].Text = strings.ToUpper(*v)
-			}
-		}
-		if len(pk) > 0 {
-			b, _ := json.Marshal(key)
-			x.Key = string(b)
-		}
-		t.Rows = append(t.Rows, x)
+		t.add(vals)
 	}
 	return r.Err()
+}
+
+// order sorts by the chosen column, then by the primary key.
+func (t *editorTable) order(sort string) (string, error) {
+	var by []string
+	if t.Sort, t.SortDir, _ = strings.Cut(sort, ":"); t.Sort != "" {
+		if _, err := t.col(t.Sort); err != nil {
+			return "", err
+		}
+		if t.SortDir != "desc" {
+			t.SortDir = "asc"
+		}
+		by = append(by, ident(t.Sort)+" "+t.SortDir)
+	}
+	for _, k := range t.Columns {
+		if k.PK {
+			by = append(by, ident(k.Name))
+		}
+	}
+	if by == nil {
+		return "", nil
+	}
+	return " order by " + strings.Join(by, ", "), nil
+}
+
+// add takes a row as text, each value up to one character over maxCell.
+func (t *editorTable) add(vals []*string) {
+	x, key := editorRow{Cells: make([]editorCell, len(vals))}, map[string]string{}
+	for i, v := range vals {
+		k := &t.Columns[i]
+		if v == nil {
+			x.Cells[i].Null = true
+			continue
+		}
+		if x.Cells[i].Text = *v; len([]rune(*v)) > maxCell {
+			x.Cells[i].Cut, x.Cells[i].Text = true, string([]rune(*v)[:maxCell])+"..."
+		}
+		if k.PK {
+			key[k.Name] = *v
+		}
+		if strings.HasPrefix(k.Format, "json") && !x.Cells[i].Cut {
+			var b bytes.Buffer // shown the way the original does, without spaces
+			if json.Compact(&b, []byte(*v)) == nil {
+				x.Cells[i].Text = b.String()
+			}
+		}
+		if k.Format == "bool" {
+			x.Cells[i].Text = strings.ToUpper(*v)
+		}
+	}
+	if len(key) > 0 {
+		b, _ := json.Marshal(key)
+		x.Key = string(b)
+	}
+	t.Rows = append(t.Rows, x)
 }
 
 // session opens a connection of its own that acts as a role, so that nothing
@@ -439,7 +488,11 @@ func (t *editorTable) match(key map[string]string) (string, error) {
 			if !ok {
 				return "", errors.New("The row has no primary key value.")
 			}
-			w = append(w, ident(k.Name)+" = "+literal(v)+"::"+k.Type)
+			q, err := k.value(&v)
+			if err != nil {
+				return "", err
+			}
+			w = append(w, ident(k.Name)+" = "+q)
 		}
 	}
 	if w == nil {
@@ -462,6 +515,9 @@ func (s *Studio) changeRows(c *gin.Context) (result, error) {
 		return nil, err
 	}
 	if in.Op == "truncate" {
+		if s.lite != nil {
+			return done("All rows were deleted"), s.exec(c, "delete from "+t.Ref())
+		}
 		return done("All rows were deleted"), s.exec(c, "truncate "+t.Ref())
 	}
 	var w []string
@@ -496,7 +552,11 @@ func (t *editorTable) assign(set map[string]*string) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		q = append(q, ident(n)+" = "+k.value(v))
+		x, err := k.value(v)
+		if err != nil {
+			return "", err
+		}
+		q = append(q, ident(n)+" = "+x)
 	}
 	if q == nil {
 		return "", errors.New("Nothing was changed.")
@@ -504,11 +564,14 @@ func (t *editorTable) assign(set map[string]*string) (string, error) {
 	return strings.Join(q, ", "), nil
 }
 
-func (k *editorColumn) value(v *string) string {
-	if v == nil {
-		return "null"
+func (k *editorColumn) value(v *string) (string, error) {
+	switch {
+	case v == nil:
+		return "null", nil
+	case k.lite != nil:
+		return liteValue(k.lite, *v)
 	}
-	return literal(*v) + "::" + k.Type
+	return literal(*v) + "::" + k.Type, nil
 }
 
 // ---- insert and edit a row in a side sheet
@@ -529,25 +592,8 @@ func (s *Studio) rowForm(c *gin.Context) (*Form, error) {
 		if err != nil {
 			return nil, err
 		}
-		var sel []string
-		for _, k := range t.Columns {
-			sel = append(sel, ident(k.Name)+"::text")
-		}
-		r, err := s.db.Query(c, "select "+strings.Join(sel, ", ")+" from "+t.Ref()+" where "+w)
+		vals, err := s.rowValues(c, t, w)
 		if err != nil {
-			return nil, err
-		}
-		vals, err := pgx.CollectExactlyOneRow(r, func(r pgx.CollectableRow) ([]*string, error) {
-			v := make([]*string, len(sel))
-			d := make([]any, len(sel))
-			for i := range v {
-				d[i] = &v[i]
-			}
-			return v, r.Scan(d...)
-		})
-		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, errNotFound
-		} else if err != nil {
 			return nil, err
 		}
 		for i, k := range t.Columns {
@@ -582,6 +628,33 @@ func (s *Studio) rowForm(c *gin.Context) (*Form, error) {
 		f.Fields = append(f.Fields, x)
 	}
 	return f, nil
+}
+
+// rowValues reads one row as text.
+func (s *Studio) rowValues(c *gin.Context, t *editorTable, w string) ([]*string, error) {
+	if s.lite != nil {
+		return s.liteRow(c, t, w)
+	}
+	var sel []string
+	for _, k := range t.Columns {
+		sel = append(sel, ident(k.Name)+"::text")
+	}
+	r, err := s.db.Query(c, "select "+strings.Join(sel, ", ")+" from "+t.Ref()+" where "+w)
+	if err != nil {
+		return nil, err
+	}
+	v, err := pgx.CollectExactlyOneRow(r, func(r pgx.CollectableRow) ([]*string, error) {
+		v := make([]*string, len(sel))
+		d := make([]any, len(sel))
+		for i := range v {
+			d[i] = &v[i]
+		}
+		return v, r.Scan(d...)
+	})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, errNotFound
+	}
+	return v, err
 }
 
 func (s *Studio) saveRow(c *gin.Context) (result, error) {
@@ -623,7 +696,11 @@ func (s *Studio) saveRow(c *gin.Context) (result, error) {
 	var n, v []string
 	for name, x := range set {
 		k, _ := t.col(name)
-		n, v = append(n, ident(name)), append(v, k.value(x))
+		q, err := k.value(x)
+		if err != nil {
+			return nil, err
+		}
+		n, v = append(n, ident(name)), append(v, q)
 	}
 	return done("Row added"), s.exec(c, "insert into "+t.Ref()+" ("+strings.Join(n, ", ")+") values ("+strings.Join(v, ", ")+")")
 }
@@ -655,6 +732,9 @@ func (s *Studio) importCSV(c *gin.Context) (result, error) {
 		}
 		head[i] = ident(h)
 	}
+	if s.lite != nil {
+		return s.liteImport(c, t, head, r)
+	}
 	if _, err := r.Seek(0, io.SeekStart); err != nil {
 		return nil, err
 	}
@@ -674,6 +754,10 @@ func (s *Studio) exportCSV(c *gin.Context) {
 	t, err := s.loadTable(c, oid(c.Param("oid")))
 	if err != nil {
 		reply(c, nil, err)
+		return
+	}
+	if s.lite != nil {
+		s.liteExport(c, t)
 		return
 	}
 	conn, err := s.db.Acquire(c)

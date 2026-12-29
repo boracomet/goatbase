@@ -71,7 +71,7 @@ func aiQuery(sql string) func(*Studio, context.Context, map[string]any) (any, er
 	}
 }
 
-var aiTools = []aiTool{
+var postgresTools = []aiTool{
 	{"list_tables", "Tables and views with columns, keys, foreign keys and whether RLS is on", schemasParam, aiQuery(`
 		select n.nspname as schema, c.relname as name, case c.relkind when 'v' then 'view' when 'm' then 'materialized view' when 'f' then 'foreign table' else 'table' end as kind,
 			c.relrowsecurity as rls_enabled, obj_description(c.oid, 'pg_class') as comment,
@@ -103,6 +103,13 @@ var aiTools = []aiTool{
 		return string(b), nil
 	}},
 	{"execute_sql", "Propose SQL to the user. It runs when the user agrees; the result comes back, up to 100 rows", `{"type":"object","properties":{"sql":{"type":"string"},"label":{"type":"string","description":"What it does, in 2 to 5 words"}},"required":["sql","label"]}`, nil},
+}
+
+func (s *Studio) aiTools() []aiTool {
+	if s.lite != nil {
+		return liteTools
+	}
+	return postgresTools
 }
 
 func aiReady(key string) bool { return key != "" && !strings.HasPrefix(key, "sk-proj-xxxx") }
@@ -165,7 +172,8 @@ func (s *Studio) assistant(c *gin.Context) {
 }
 
 func (s *Studio) callTool(ctx context.Context, call aiCall) string {
-	i := slices.IndexFunc(aiTools, func(t aiTool) bool { return t.name == call.Function.Name && t.run != nil })
+	tools := s.aiTools()
+	i := slices.IndexFunc(tools, func(t aiTool) bool { return t.name == call.Function.Name && t.run != nil })
 	if i < 0 {
 		return "Error: there is no such tool"
 	}
@@ -173,7 +181,7 @@ func (s *Studio) callTool(ctx context.Context, call aiCall) string {
 	if err := json.Unmarshal([]byte(call.Function.Arguments), &args); err != nil && call.Function.Arguments != "" {
 		return "Error: the arguments are not valid JSON"
 	}
-	v, err := aiTools[i].run(s, ctx, args)
+	v, err := tools[i].run(s, ctx, args)
 	if err != nil {
 		return "Error: " + message(err)
 	}
@@ -191,10 +199,14 @@ func (s *Studio) callTool(ctx context.Context, call aiCall) string {
 func (s *Studio) complete(ctx context.Context, msgs []aiMessage, onText func(string)) (aiMessage, error) {
 	out := aiMessage{Role: "assistant"}
 	var tools []any
-	for _, t := range aiTools {
+	for _, t := range s.aiTools() {
 		tools = append(tools, row{"type": "function", "function": row{"name": t.name, "description": t.desc, "parameters": json.RawMessage(t.params)}})
 	}
-	system := aiPrompt + "\n\nExposed API schemas: " + strings.Join(s.cfg.Schemas, ", ")
+	system := aiPrompt
+	if s.lite != nil {
+		system += liteAIPrompt
+	}
+	system += "\n\nExposed API schemas: " + strings.Join(s.cfg.Schemas, ", ")
 	body, err := json.Marshal(row{"model": s.cfg.OpenAIModel, "stream": true, "tools": tools, "messages": append([]aiMessage{{Role: "system", Content: system}}, msgs...)})
 	if err != nil {
 		return out, err

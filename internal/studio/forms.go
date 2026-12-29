@@ -92,6 +92,9 @@ func (s *Studio) formRoutes(p *gin.RouterGroup) {
 			return done("Extension disabled"), s.exec(c, "drop extension "+ident(c.Query("name")))
 		},
 	}
+	if s.lite != nil {
+		s.liteForms(forms, actions)
+	}
 	p.GET("/_/form/:name", func(c *gin.Context) {
 		f, ok := forms[c.Param("name")]
 		if !ok {
@@ -161,7 +164,7 @@ func (s *Studio) dropBy(sql, msg string) action {
 }
 
 func (s *Studio) dropRelation(c *gin.Context) (result, error) {
-	t, err := s.one(c, sqlRelation, oid(c.Query("oid")))
+	t, err := s.relation(c, oid(c.Query("oid")))
 	if err != nil {
 		return nil, err
 	}
@@ -169,11 +172,11 @@ func (s *Studio) dropRelation(c *gin.Context) (result, error) {
 	if kind == "" {
 		kind = "table"
 	}
-	return done(strings.ToUpper(kind[:1]) + kind[1:] + " deleted"), s.exec(c, "drop "+kind+" "+ident(t["schema"].(string), t["name"].(string))+cascade(c))
+	return done(strings.ToUpper(kind[:1]) + kind[1:] + " deleted"), s.exec(c, "drop "+kind+" "+ident(t["schema"].(string), t["name"].(string))+s.cascade(c))
 }
 
-func cascade(c *gin.Context) string {
-	if c.Query("cascade") == "1" {
+func (s *Studio) cascade(c *gin.Context) string {
+	if c.Query("cascade") == "1" && s.lite == nil {
 		return " cascade"
 	}
 	return ""
@@ -185,7 +188,7 @@ func (s *Studio) dropColumn(c *gin.Context) (result, error) {
 	if err != nil {
 		return nil, err
 	}
-	return done("Column deleted"), s.exec(c, r["sql"].(string)+cascade(c))
+	return done("Column deleted"), s.exec(c, r["sql"].(string)+s.cascade(c))
 }
 
 func (s *Studio) publicationEvent(c *gin.Context) (result, error) {
@@ -563,17 +566,19 @@ func (s *Studio) policyForm(c *gin.Context) (*Form, error) {
 	table := oid(c.Query("table"))
 	if id := oid(c.Query("oid")); id != 0 {
 		var err error
-		if r, err = s.one(c, sqlPolicies+" where p.oid=$1", id); err != nil {
+		if r, err = s.policy(c, id); err != nil {
 			return nil, err
 		}
 		f.Title, table = "Update policy", uint32(r["table"].(int64))
 	}
-	t, err := s.one(c, sqlRelation, table)
+	t, err := s.relation(c, table)
 	if err != nil {
 		return nil, err
 	}
-	roles, err := s.rows(c, `select rolname as v from pg_roles where rolname !~ '^pg_' order by rolname not in ('anon','authenticated','service_role'), 1`)
-	if err != nil {
+	var roles []row
+	if s.lite != nil {
+		roles = []row{{"v": "anon"}, {"v": "authenticated"}, {"v": "service_role"}}
+	} else if roles, err = s.rows(c, `select rolname as v from pg_roles where rolname !~ '^pg_' order by rolname not in ('anon','authenticated','service_role'), 1`); err != nil {
 		return nil, err
 	}
 	ro := append([]Option{{Value: "public", Label: "public (everyone)"}}, column(roles)...)
@@ -594,11 +599,23 @@ func (s *Studio) policyForm(c *gin.Context) (*Form, error) {
 		{Name: "roles", Label: "Target Roles", Type: "checks", Options: ro, Desc: "Defaults to all (public) roles if none selected"}, separator,
 		{Name: "using", Label: "Using expression", Type: "code", Wide: true, Rows: 5, Value: r["using"].(string), Placeholder: "(select auth.uid()) = user_id", ShowIf: "command=SELECT|UPDATE|DELETE|ALL"},
 		{Name: "check", Label: "With check expression", Type: "code", Wide: true, Rows: 5, Value: r["check"].(string), Placeholder: "(select auth.uid()) = user_id", ShowIf: "command=INSERT|UPDATE|ALL"}}
-	if edit { // PostgreSQL cannot alter these two
+	if edit && s.lite == nil { // PostgreSQL cannot alter these two
 		f.Fields[2] = Field{Name: "behavior", Label: "Policy Behavior", Value: behavior, ReadOnly: true}
 		f.Fields[3] = Field{Name: "command", Label: "Policy Command", Value: r["command"].(string), ReadOnly: true}
 	}
 	return f, nil
+}
+
+// policy finds one policy by its id.
+func (s *Studio) policy(c *gin.Context, id uint32) (row, error) {
+	if s.lite == nil {
+		return s.one(c, sqlPolicies+" where p.oid=$1", id)
+	}
+	p, err := s.liteFindPolicy(c)
+	if err != nil {
+		return nil, err
+	}
+	return litePolicy(*p), nil
 }
 
 func (s *Studio) savePolicy(c *gin.Context) (result, error) {
@@ -625,7 +642,7 @@ func (s *Studio) savePolicy(c *gin.Context) (result, error) {
 		q += " with check (" + v + "\n)"
 	}
 	if c.Query("oid") == "" {
-		t, err := s.one(c, sqlRelation, oid(c.Query("table")))
+		t, err := s.relation(c, oid(c.Query("table")))
 		if err != nil {
 			return nil, err
 		}
@@ -634,6 +651,9 @@ func (s *Studio) savePolicy(c *gin.Context) (result, error) {
 			return nil, err
 		}
 		return done("Policy created"), s.exec(c, "create policy "+name+" on "+ident(t["schema"].(string), t["name"].(string))+" as "+b+" for "+cmd+q)
+	}
+	if s.lite != nil {
+		return s.liteAlterPolicy(c, name, cmd, q)
 	}
 	r, err := s.one(c, `select polname as name, polrelid::regclass::text as t from pg_policy where oid=$1`, oid(c.Query("oid")))
 	if err != nil {

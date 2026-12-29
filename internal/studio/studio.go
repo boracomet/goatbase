@@ -22,6 +22,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"gobibase/internal/config"
+	"gobibase/internal/lite"
 	"gobibase/internal/logs"
 	"gobibase/web"
 )
@@ -37,6 +38,7 @@ type Services struct {
 type Studio struct {
 	cfg    *config.Config
 	db     *pgxpool.Pool
+	lite   *lite.Server // set instead of db in SQLite mode
 	svc    Services
 	h      *gin.Engine
 	pages  map[string]*template.Template
@@ -45,7 +47,11 @@ type Studio struct {
 }
 
 func New(cfg *config.Config, db *pgxpool.Pool, svc Services) *Studio {
-	s := &Studio{cfg: cfg, db: db, svc: svc, pages: map[string]*template.Template{}}
+	return (&Studio{cfg: cfg, db: db, svc: svc}).build()
+}
+
+func (s *Studio) build() *Studio {
+	s.pages = map[string]*template.Template{}
 	static, _ := fs.Sub(web.FS, "static")
 	s.asset = fingerprint(static)
 	s.parse()
@@ -168,7 +174,9 @@ func (s *Studio) render(c *gin.Context, name string, p *Page) {
 	if active != nil {
 		active.Active = true
 	}
-	p.Advice, p.Logs = s.adviceLevel(c), s.svc.Logs != nil
+	if p.Logs = s.svc.Logs != nil; s.lite == nil {
+		p.Advice = s.adviceLevel(c)
+	}
 	s.execute(c, name, "layout", p)
 }
 
@@ -225,6 +233,9 @@ func (s *Studio) rows(ctx context.Context, sql string, args ...any) ([]row, erro
 func (s *Studio) exec(ctx context.Context, sql string) error {
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
 	defer cancel()
+	if s.lite != nil {
+		return s.lite.Exec(ctx, sql)
+	}
 	// The simple protocol runs several statements as one transaction.
 	_, err := s.db.Exec(ctx, sql, pgx.QueryExecModeSimpleProtocol)
 	return err

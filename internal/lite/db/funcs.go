@@ -312,6 +312,16 @@ func register(d *sqlite.Driver) {
 		{"gobi_cast", 3, true, strict(func(a []driver.Value) (driver.Value, error) {
 			return convert(a[0], Type(a[1].(int64)), Type(a[2].(int64)))
 		})},
+		// Functions of PostgreSQL that check constraints and triggers often use.
+		{"char_length", 1, true, onText(func(s string) any { return int64(utf8.RuneCountInString(s)) })},
+		{"character_length", 1, true, onText(func(s string) any { return int64(utf8.RuneCountInString(s)) })},
+		{"btrim", 1, true, onText(func(s string) any { return strings.Trim(s, " ") })},
+		{"split_part", 3, true, strict(func(a []driver.Value) (driver.Value, error) {
+			s, _ := text(a[0])
+			p, _ := text(a[1])
+			n, _ := a[2].(int64)
+			return splitPart(s, p, n), nil
+		})},
 		// The rest is for the REST API.
 		{"gobi_to", 3, true, strict(func(a []driver.Value) (driver.Value, error) {
 			from, to := Type(a[1].(int64)), Type(a[2].(int64))

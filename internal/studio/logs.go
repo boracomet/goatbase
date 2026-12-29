@@ -27,12 +27,16 @@ func (s *Studio) logRoutes(p *gin.RouterGroup) {
 		return
 	}
 	var items []string
-	for _, v := range logViews {
+	views := logViews
+	if s.lite != nil {
+		views = views[:len(views)-1] // no Edge Functions
+	}
+	for _, v := range views {
 		items = append(items, v.name, "/logs/"+v.path)
 	}
 	m := []MenuGroup{menu("Collections", items...)}
 	p.GET("/logs", func(c *gin.Context) { c.Redirect(302, base+"/logs/edge-logs") })
-	for _, v := range logViews {
+	for _, v := range views {
 		p.GET("/logs/"+v.path, func(c *gin.Context) {
 			s.render(c, "logs", &Page{Title: v.name + " Logs", Section: "Logs", Rail: "Logs", Menu: cloneMenu(m), Data: s.loadLogs(c, v.service)})
 		})
