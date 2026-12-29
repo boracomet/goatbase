@@ -45,6 +45,7 @@ type Config struct {
 	S3Endpoint, S3Key, S3Secret   string
 	S3ForcePathStyle, ImgAutoWebP bool
 	OpenAIKey                     string
+	LogSize                       int // requests kept for the log screens, 0 = off
 	MetaCryptoKey                 string
 }
 
@@ -94,6 +95,7 @@ func Load(path string) (*Config, error) {
 		S3ForcePathStyle: env("GLOBAL_S3_FORCE_PATH_STYLE", "false") == "true",
 		ImgAutoWebP:      env("IMGPROXY_AUTO_WEBP", "true") == "true",
 		OpenAIKey:        env("OPENAI_API_KEY", ""),
+		LogSize:          envInt("GOBIBASE_LOGS", 5000),
 		MetaCryptoKey:    env("PG_META_CRYPTO_KEY", ""),
 	}
 	c.ExternalURL = strings.TrimRight(env("API_EXTERNAL_URL", c.PublicURL+"/auth/v1"), "/")

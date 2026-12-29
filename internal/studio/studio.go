@@ -22,13 +22,17 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"gobibase/internal/config"
+	"gobibase/internal/logs"
 	"gobibase/web"
 )
 
 const base = "/project/default"
 
 // Services are called in-process, with the service key.
-type Services struct{ Auth, Storage, Rest http.Handler }
+type Services struct {
+	Auth, Storage, Rest http.Handler
+	Logs                *logs.Buffer
+}
 
 type Studio struct {
 	cfg    *config.Config
@@ -66,6 +70,7 @@ func New(cfg *config.Config, db *pgxpool.Pool, svc Services) *Studio {
 	s.sqlRoutes(p)
 	s.serviceRoutes(p)
 	s.screenRoutes(p)
+	s.logRoutes(p)
 	r.NoRoute(func(c *gin.Context) {
 		c.Status(http.StatusNotFound)
 		s.render(c, "notfound", &Page{Title: "Page not found"})
@@ -114,6 +119,7 @@ type Page struct {
 	Theme, ThemePref     string
 	Path                 string
 	Menu                 []MenuGroup
+	Logs                 bool
 	Advice               string // "ERROR" or "WARN" when the advisors found something
 	Side                 bool   // the page has a side panel of its own
 	Schema               string
@@ -165,7 +171,7 @@ func (s *Studio) render(c *gin.Context, name string, p *Page) {
 	if active != nil {
 		active.Active = true
 	}
-	p.Advice = s.adviceLevel(c)
+	p.Advice, p.Logs = s.adviceLevel(c), s.svc.Logs != nil
 	s.execute(c, name, "layout", p)
 }
 

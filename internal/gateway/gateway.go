@@ -15,11 +15,13 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"gobibase/internal/config"
+	"gobibase/internal/logs"
 )
 
 // Services are the handlers behind the gateway. Every handler sees the path
 // without its public prefix. A nil service answers 503.
 type Services struct {
+	Logs                                *logs.Buffer // nil: requests are not recorded
 	Auth, Rest, Realtime, Storage, Meta http.Handler
 	Studio                              http.Handler // keeps the full path
 }
@@ -40,6 +42,9 @@ func New(cfg *config.Config, s Services) http.Handler {
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
 	r.Use(gin.Recovery())
+	if s.Logs != nil {
+		r.Use(s.Logs.Middleware)
+	}
 	r.RedirectTrailingSlash, r.RedirectFixedPath, r.HandleMethodNotAllowed = false, false, false
 	r.UseRawPath, r.UnescapePathValues = true, false
 

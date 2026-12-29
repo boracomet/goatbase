@@ -19,6 +19,7 @@ import (
 	"gobibase/internal/gateway"
 	"gobibase/internal/gotrue"
 	"gobibase/internal/jwt"
+	"gobibase/internal/logs"
 	"gobibase/internal/realtime"
 	"gobibase/internal/rest"
 	"gobibase/internal/storage"
@@ -70,7 +71,7 @@ func run(envFile string, health bool) error {
 	}
 	cfg.ExportAuthEnv()
 
-	var s gateway.Services
+	s := gateway.Services{Logs: logs.New(cfg.LogSize)}
 	if s.Auth, _, err = gotrue.Start(ctx); err != nil {
 		return err
 	}
@@ -83,7 +84,7 @@ func run(envFile string, health bool) error {
 	if s.Rest, err = rest.New(ctx, cfg, verifier); err != nil {
 		return fmt.Errorf("rest: %w", err)
 	}
-	st := studio.New(cfg, admin, studio.Services{Auth: s.Auth, Storage: s.Storage, Rest: s.Rest})
+	st := studio.New(cfg, admin, studio.Services{Auth: s.Auth, Storage: s.Storage, Rest: s.Rest, Logs: s.Logs})
 	s.Studio, s.Meta = st, st.Meta()
 
 	srv := &http.Server{Addr: cfg.Listen, Handler: gateway.New(cfg, s), ReadHeaderTimeout: 10 * time.Second}
