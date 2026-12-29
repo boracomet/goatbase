@@ -130,7 +130,10 @@ func (w *corsWriter) WriteString(s string) (int, error) {
 	w.fix()
 	return w.ResponseWriter.WriteString(s)
 }
-func (w *corsWriter) Flush() { w.fix(); w.ResponseWriter.Flush() }
+
+// Unwrap lets a service set deadlines on the connection.
+func (w *corsWriter) Unwrap() http.ResponseWriter { return w.ResponseWriter }
+func (w *corsWriter) Flush()                      { w.fix(); w.ResponseWriter.Flush() }
 
 // cors answers preflights and labels responses. allowed nil means any origin.
 func cors(allowed *regexp.Regexp) gin.HandlerFunc {
