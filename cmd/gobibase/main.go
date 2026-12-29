@@ -20,6 +20,7 @@ import (
 	"gobibase/internal/gotrue"
 	"gobibase/internal/jwt"
 	"gobibase/internal/logs"
+	"gobibase/internal/meta"
 	"gobibase/internal/realtime"
 	"gobibase/internal/rest"
 	"gobibase/internal/storage"
@@ -92,8 +93,8 @@ func run(envFile string, health bool) error {
 	if s.Rest, err = rest.New(ctx, cfg, verifier); err != nil {
 		return fmt.Errorf("rest: %w", err)
 	}
-	st := studio.New(cfg, admin, studio.Services{Auth: s.Auth, Storage: s.Storage, Rest: s.Rest, Logs: s.Logs})
-	s.Studio, s.Meta = st, st.Meta()
+	s.Studio = studio.New(cfg, admin, studio.Services{Auth: s.Auth, Storage: s.Storage, Rest: s.Rest, Logs: s.Logs})
+	s.Meta = meta.New(admin, cfg)
 
 	srv := &http.Server{Addr: cfg.Listen, Handler: gateway.New(cfg, s), ReadHeaderTimeout: 10 * time.Second}
 	go func() {

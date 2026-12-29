@@ -119,7 +119,7 @@ const actions = {
 }
 for (const n of ['connect', 'help', 'advisor', 'assistant']) actions[n] = async b => {
   b.disabled = true
-  try { const r = await fetch(`${base}/_/panel/${n}`); const t = await r.text(); r.ok ? mount(t, b) : toast(JSON.parse(t).message, true) }
+  try { const r = await fetch(`${base}/_/panel/${n}`); const t = await r.text(); if (!r.ok) return toast(JSON.parse(t).message, true); const el = $('[data-assistant]', mount(t, b)); if (el) (await import('assistant')).open(el) }
   catch (e) { toast('The panel could not be opened.', true) } finally { b.disabled = false }
 }
 function palette(b) {
@@ -162,6 +162,7 @@ document.addEventListener('click', e => {
 })
 document.addEventListener('change', e => { if (e.target.matches('form[data-autosubmit] select')) return e.target.form.requestSubmit(); const f = e.target.closest('form'); if (f) showIf(f) })
 document.addEventListener('submit', async e => {
+  if (e.target.closest('[data-assistant]')) return
   const f = e.target
   if (!f.closest('[data-overlay]')) return
   e.preventDefault()

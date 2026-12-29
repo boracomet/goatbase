@@ -45,6 +45,7 @@ type Config struct {
 	S3Endpoint, S3Key, S3Secret   string
 	S3ForcePathStyle, ImgAutoWebP bool
 	OpenAIKey                     string
+	OpenAIURL, OpenAIModel        string
 	LogSize                       int // requests kept for the log screens, 0 = off
 	MetaCryptoKey                 string
 }
@@ -95,6 +96,8 @@ func Load(path string) (*Config, error) {
 		S3ForcePathStyle: env("GLOBAL_S3_FORCE_PATH_STYLE", "false") == "true",
 		ImgAutoWebP:      env("IMGPROXY_AUTO_WEBP", "true") == "true",
 		OpenAIKey:        env("OPENAI_API_KEY", ""),
+		OpenAIURL:        env("OPENAI_BASE_URL", "https://api.openai.com/v1"),
+		OpenAIModel:      env("OPENAI_MODEL", "gpt-6-luna"),
 		LogSize:          envInt("GOBIBASE_LOGS", 5000),
 		MetaCryptoKey:    env("PG_META_CRYPTO_KEY", ""),
 	}

@@ -81,9 +81,6 @@ func New(cfg *config.Config, db *pgxpool.Pool, svc Services) *Studio {
 
 func (s *Studio) ServeHTTP(w http.ResponseWriter, r *http.Request) { s.h.ServeHTTP(w, r) }
 
-// Meta is the postgres-meta API behind /pg/.
-func (s *Studio) Meta() http.Handler { return http.NotFoundHandler() }
-
 // sameOrigin stops other sites from posting with the browser's saved
 // basic-auth login.
 func sameOrigin(c *gin.Context) {

@@ -42,3 +42,5 @@ select.gb-w112{width:112px!important}
 [data-popper] [role=menu]{max-height:min(420px,calc(100vh - 16px));overflow-y:auto}
 .gb-logchart{display:flex;align-items:flex-end;gap:2px;height:60px}.gb-logchart>div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end}.gb-logchart i{display:block}
 input.gb-search.gb-logsearch{width:240px!important}
+.gb-aicode{max-height:320px;white-space:pre}.gb-aiinput{height:92px!important;padding:8px 40px 8px 12px!important;resize:none;width:100%}.gb-aisend{right:8px;bottom:14px}
+.gb-sheet{width:415px;max-width:100%}

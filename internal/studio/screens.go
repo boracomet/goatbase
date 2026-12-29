@@ -91,6 +91,7 @@ func (s *Studio) screenRoutes(p *gin.RouterGroup) {
 		})
 	}
 	p.GET("/_/panel/:name", s.panel)
+	p.POST("/_/assistant", s.assistant)
 }
 
 // ---- advisors
@@ -352,7 +353,7 @@ func (s *Studio) loadVisualizer(c *gin.Context, p *Page) (row, error) {
 // ---- panels at the right side: connect, help, advisor
 
 func (s *Studio) panel(c *gin.Context) {
-	d := row{"name": c.Param("name"), "cfg": s.cfg}
+	d := row{"name": c.Param("name"), "cfg": s.cfg, "ready": aiReady(s.cfg.OpenAIKey)}
 	switch c.Param("name") {
 	case "connect", "help", "assistant":
 	case "advisor":

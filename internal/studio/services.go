@@ -557,14 +557,21 @@ func ago(t time.Time) string {
 	return "a few seconds ago"
 }
 
-func (s *Studio) loadFunctions(c *gin.Context, p *Page) (row, error) {
+func (s *Studio) functionNames() (out []string) {
 	e, _ := os.ReadDir(s.cfg.FunctionsDir)
-	var r []row
 	for _, d := range e {
 		if n := d.Name(); d.IsDir() && n != "main" && !strings.HasPrefix(n, "_") && !strings.HasPrefix(n, ".") {
-			if _, t, err := s.functionFiles(n); err == nil {
-				r = append(r, row{"name": n, "url": s.cfg.PublicURL + "/functions/v1/" + n, "updated": ago(t)})
-			}
+			out = append(out, n)
+		}
+	}
+	return
+}
+
+func (s *Studio) loadFunctions(c *gin.Context, p *Page) (row, error) {
+	var r []row
+	for _, n := range s.functionNames() {
+		if _, t, err := s.functionFiles(n); err == nil {
+			r = append(r, row{"name": n, "url": s.cfg.PublicURL + "/functions/v1/" + n, "updated": ago(t)})
 		}
 	}
 	return row{"rows": r, "off": s.cfg.FunctionsURL == ""}, nil
