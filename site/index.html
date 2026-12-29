@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoatBase: a 1:1 Supabase clone in Go, on PostgreSQL or SQLite</title>
+<meta name="description" content="GoatBase is an open source 1:1 clone of self-hosted Supabase written in Go. High performance, one program, PostgreSQL plus SQLite support.">
+<link rel="canonical" href="https://boracomet.github.io/goatbase/">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<meta name="theme-color" content="#faf0df">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GoatBase">
+<meta property="og:url" content="https://boracomet.github.io/goatbase/">
+<meta property="og:title" content="GoatBase: a 1:1 Supabase clone in Go">
+<meta property="og:description" content="High performance, one program, PostgreSQL plus SQLite support. Free and open source.">
+<meta property="og:image" content="https://boracomet.github.io/goatbase/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A gopher with goat horns on a mountain peak, next to the name GoatBase">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="hero">
+<div class="art"><img src="img/scene.svg" alt="A gopher with goat horns stands on a mountain peak"></div>
+<div class="wrap">
+<header><a class="brand" href="./"><img src="img/logo.svg" alt="">GoatBase</a>
+<nav><a href="#performance">Performance</a><a href="#sqlite">SQLite</a><a href="#install">Install</a><a href="docs/">Docs</a><a class="btn" href="https://github.com/boracomet/goatbase">GitHub</a></nav></header>
+<div class="text">
+<h1>The whole backend, in one Go program.</h1>
+<p class="lead">GoatBase is a 1:1 clone of self-hosted Supabase, written in Go. Same API, same dashboard, same client libraries. It is faster, uses less memory, and also runs on SQLite.</p>
+<div class="row"><a class="btn main" href="#install">Install GoatBase</a><a class="btn" href="docs/">Read the docs</a></div>
+</div></div></div>
+
+<div class="deep"><div class="wrap two">
+<div class="list">
+<h2>Your code stays as it is</h2>
+<p>Point <code>supabase-js</code> to another address. That is the change.</p>
+<h3>Auth</h3><p>Email, magic links, phone, social login, SAML and MFA.</p>
+<h3>REST and GraphQL</h3><p>An API from your tables, with row level security.</p>
+<h3>Storage</h3><p>Files, signed links, resumable uploads, S3 protocol and image resizing.</p>
+<h3>Realtime</h3><p>Database changes, broadcast and presence over WebSockets.</p>
+<h3>Edge Functions</h3><p>Optional, with the official runtime beside GoatBase.</p>
+</div>
+<div class="panel">
+<h3>The dashboard you know</h3>
+<p>Table editor, SQL editor, policies, users, files, logs, advisors and an AI assistant. Rendered in Go.</p>
+<img class="shot" src="img/dashboard.jpg" width="1200" height="750" alt="The table editor of the GoatBase dashboard" loading="lazy">
+</div>
+</div></div>
+
+<section id="performance"><div class="wrap">
+<h2>3.5 times the reads, 85% less memory</h2>
+<p>Requests in one second with 32 at the same time, over HTTP and with row level security on. Same computer, same PostgreSQL image, one after the other.</p>
+<div class="bars"><div><h3>Read one row</h3><div class="bar"><span>GoatBase, PostgreSQL</span><i style="--v:0.748;--c:#0f766e"><b>12,038</b></i></div><div class="bar"><span>GoatBase, SQLite</span><i style="--v:1.000;--c:#4fb3a5"><b>16,093</b></i></div><div class="bar"><span>Supabase</span><i style="--v:0.214;--c:#c4a77d"><b>3,441</b></i></div></div><div><h3>List 20 rows</h3><div class="bar"><span>GoatBase, PostgreSQL</span><i style="--v:0.819;--c:#0f766e"><b>9,846</b></i></div><div class="bar"><span>GoatBase, SQLite</span><i style="--v:1.000;--c:#4fb3a5"><b>12,029</b></i></div><div class="bar"><span>Supabase</span><i style="--v:0.279;--c:#c4a77d"><b>3,354</b></i></div></div><div><h3>Insert a row</h3><div class="bar"><span>GoatBase, PostgreSQL</span><i style="--v:1.000;--c:#0f766e"><b>8,363</b></i></div><div class="bar"><span>GoatBase, SQLite</span><i style="--v:0.270;--c:#4fb3a5"><b>2,258</b></i></div><div class="bar"><span>Supabase</span><i style="--v:0.364;--c:#c4a77d"><b>3,046</b></i></div></div><div><h3>Download a file of 100 KB</h3><div class="bar"><span>GoatBase, PostgreSQL</span><i style="--v:0.981;--c:#0f766e"><b>5,849</b></i></div><div class="bar"><span>GoatBase, SQLite</span><i style="--v:1.000;--c:#4fb3a5"><b>5,964</b></i></div><div class="bar"><span>Supabase</span><i style="--v:0.289;--c:#c4a77d"><b>1,726</b></i></div></div><div><h3>Sign in with a password</h3><div class="bar"><span>GoatBase, PostgreSQL</span><i style="--v:0.965;--c:#0f766e"><b>137</b></i></div><div class="bar"><span>GoatBase, SQLite</span><i style="--v:1.000;--c:#4fb3a5"><b>142</b></i></div><div class="bar"><span>Supabase</span><i style="--v:0.852;--c:#c4a77d"><b>121</b></i></div></div><div><h3>Memory of all containers after the test, less is better</h3><div class="bar"><span>GoatBase, PostgreSQL</span><i style="--v:0.153;--c:#0f766e"><b>223 MiB</b></i></div><div class="bar"><span>GoatBase, SQLite</span><i style="--v:0.040;--c:#4fb3a5"><b>58 MiB</b></i></div><div class="bar"><span>Supabase</span><i style="--v:1.000;--c:#c4a77d"><b>1,453 MiB</b></i></div></div></div>
+<p class="muted">Measured on 30 December 2026: Apple M2 Pro, Docker with 12 CPUs and 7.7 GB. Sign in is slow on purpose everywhere, because it checks a bcrypt hash. SQLite writes one row at a time, so it inserts more slowly. Memory is without the connection pool and Edge Functions, which are optional in GoatBase. <a href="https://github.com/boracomet/goatbase/tree/main/bench">Run it yourself</a>.</p>
+</div></section>
+
+
+<div class="deep" id="sqlite"><div class="wrap two">
+<div>
+<h2>PostgreSQL or SQLite</h2>
+<p>Take PostgreSQL for everything Supabase can do: extensions, functions, GraphQL, and imports from an existing project.</p>
+<p>Take SQLite for a small app, a prototype or a cheap server. There is one program and one file, and about 26 MiB of memory at rest. Auth, REST, storage, realtime, row level security and the dashboard work there too.</p>
+<p><a href="docs/#sqlite">What SQLite mode cannot do</a></p>
+</div>
+<div class="panel">
+<h3>Manage it from the terminal</h3>
+<p>Users, passwords, API keys, SQL, logs and updates. As commands, or on a full screen with <code>goatbase tui</code>.</p>
+<img class="shot" src="img/tui.png" width="1200" height="640" alt="The users tab of the terminal interface" loading="lazy">
+</div>
+</div></div>
+
+<section id="install"><div class="wrap two">
+<div>
+<h2>SQLite, one file</h2>
+<p>Download the program for Linux, macOS or Windows. This is macOS on Apple silicon:</p>
+<pre>curl -L https://github.com/boracomet/goatbase/releases/latest/download/goatbase_darwin_arm64.tar.gz | tar xz
+./goatbase init
+./goatbase</pre>
+<p><code>init</code> prints the address and the password of your dashboard. Later, <code>./goatbase update</code> installs the newest release.</p>
+<p><a href="docs/#install-binary">Other systems</a></p>
+</div>
+<div>
+<h2>PostgreSQL, with Docker</h2>
+<p>You need Docker, git and openssl.</p>
+<pre>git clone https://github.com/boracomet/goatbase.git
+cd goatbase
+sh docker/setup.sh
+cd goatbase-project
+sh run.sh start
+sh run.sh secrets</pre>
+<p><code>secrets</code> prints the password and the API keys. <a href="docs/#import">Bring a Supabase project along</a> with one more command.</p>
+</div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap two">
+<div><h2>Made for your AI tools</h2>
+<p>GoatBase has an MCP server of its own. Claude, Cursor and others can list tables, run SQL and read logs, read-only if you like.</p><p><a href="docs/#mcp">Connect an assistant</a></p></div>
+<div><h2>Build it with us</h2>
+<p>GoatBase is free under the Apache License 2.0. Pull requests are welcome, small ones too.</p>
+<div class="row"><a class="btn main" href="https://github.com/boracomet/goatbase">Open a pull request</a><a class="btn" href="https://github.com/boracomet/goatbase/issues">Report a problem</a></div></div>
+</div></section>
+
+<footer><div class="wrap"><p>GoatBase is an independent project. It is not made, sponsored or endorsed by Supabase. “Supabase” is a trademark of Supabase, Inc. and only says what GoatBase is compatible with.</p><p>The Go gopher was designed by Renée French and is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The GoatBase mascot is based on it.</p></div></footer>
+</body>
+</html>

@@ -566,6 +566,16 @@ merge_env_file() {
     : > "$ENV_REMOVED"
     [ -f "$_example" ] || return 0
 
+    # These three had other names before 0.1. The server reads both, but a new
+    # default must not win over the value in use.
+    if [ "$DRY_RUN" != "1" ]; then
+        for _k in PUBLIC_URL PUBLISHABLE_KEY SECRET_KEY; do
+            if env_has_key "SUPABASE_$_k" .env && ! env_has_key "GOATBASE_$_k" .env; then
+                sed "s|^SUPABASE_$_k=|GOATBASE_$_k=|" .env > "$TMP_ROOT/env" && cat "$TMP_ROOT/env" > .env
+            fi
+        done
+    fi
+
     while IFS= read -r k; do
         env_has_key "$k" .env || echo "$k" >> "$ENV_ADDED"
     done <<EOF

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoatBase documentation</title>
+<meta name="description" content="Install, configure and run GoatBase: PostgreSQL and SQLite mode, the command line, MCP, imports, migrations, policies, storage and more.">
+<link rel="canonical" href="https://boracomet.github.io/goatbase/docs/">
+<link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+<meta name="theme-color" content="#faf0df">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="GoatBase">
+<meta property="og:url" content="https://boracomet.github.io/goatbase/docs/">
+<meta property="og:title" content="GoatBase documentation">
+<meta property="og:description" content="Install, configure and run GoatBase on PostgreSQL or SQLite.">
+<meta property="og:image" content="https://boracomet.github.io/goatbase/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header><a class="brand" href="../"><img src="../img/logo.svg" alt="">GoatBase</a>
+<nav><a href="../#performance">Performance</a><a href="../#install">Install</a><a href="./">Docs</a><a class="btn" href="https://github.com/boracomet/goatbase">GitHub</a></nav></header>
+<div class="docs">
+<aside><nav aria-label="Contents" style="display:block">
+<strong>Start</strong><a href="#install-binary">One file, SQLite</a><a href="#install-docker">Docker, PostgreSQL</a><a href="#client">Connect an app</a><a href="#update">Update</a><a href="#settings">Settings</a>
+<strong>Manage</strong><a href="#cli">Command line</a><a href="#tui">Terminal interface</a><a href="#api-keys">API keys</a><a href="#mcp">MCP</a><a href="#logs">Logs</a>
+<strong>Database</strong><a href="#sqlite">SQLite mode</a><a href="#import">Import a project</a><a href="#migrations">Migrations</a><a href="#tables">Tables</a><a href="#data-api">Data API</a><a href="#row-level-security">Row level security</a><a href="#functions">Functions</a><a href="#triggers">Triggers</a><a href="#indexes">Indexes</a><a href="#roles">Roles</a><a href="#extensions">Extensions</a><a href="#integrations">Integrations</a><a href="#query-performance">Query performance</a><a href="#advisors">Advisors</a>
+<strong>Services</strong><a href="#auth">Auth</a><a href="#storage">Storage</a><a href="#s3">S3 protocol</a><a href="#realtime">Realtime</a><a href="#edge-functions">Edge Functions</a>
+<strong>Help</strong><a href="#differences">Known differences</a><a href="#troubleshooting">Troubleshooting</a><a href="#contribute">Contribute</a>
+</nav></aside>
+<main>
+<h1>Documentation</h1>
+<p class="lead">GoatBase is a 1:1 clone of self-hosted Supabase, written in Go. What you know about Supabase holds here. These pages say how to run GoatBase and where it differs.</p>
+
+<section id="install-binary"><h2>Install one file, with SQLite</h2>
+<p>Take the file for your system from the <a href="https://github.com/boracomet/goatbase/releases/latest">newest release</a>:</p>
+<div class="scroll"><table><tr><th>System</th><th>File</th></tr>
+<tr><td>Linux</td><td><code>goatbase_linux_amd64.tar.gz</code>, <code>goatbase_linux_arm64.tar.gz</code></td></tr>
+<tr><td>macOS</td><td><code>goatbase_darwin_arm64.tar.gz</code> (Apple silicon), <code>goatbase_darwin_amd64.tar.gz</code> (Intel)</td></tr>
+<tr><td>Windows</td><td><code>goatbase_windows_amd64.tar.gz</code>, <code>goatbase_windows_arm64.tar.gz</code></td></tr></table></div>
+<pre>curl -L https://github.com/boracomet/goatbase/releases/latest/download/goatbase_linux_amd64.tar.gz | tar xz
+./goatbase init      # writes .env with new keys and prints the password
+./goatbase           # starts the server</pre>
+<p>Open <code>http://localhost:8000</code>. The data is in the folder <code>data</code>: copy it while the server is stopped to make a backup. The server listens on this computer only. To open it to your network, change <code>GOATBASE_LISTEN</code> to <code>:8000</code> in <code>.env</code> and put an HTTPS proxy in front.</p>
+<p>macOS may stop a program that a browser downloaded. With <code>curl</code>, as above, it does not.</p></section>
+
+<section id="install-docker"><h2>Install with Docker, with PostgreSQL</h2>
+<p>You need Docker with the Compose plugin, <code>git</code> and <code>openssl</code>. On Linux, <code>setup.sh</code> installs what is missing.</p>
+<pre>git clone https://github.com/boracomet/goatbase.git && cd goatbase
+sh docker/setup.sh       # creates goatbase-project, the keys and the image
+cd goatbase-project
+sh run.sh start
+sh run.sh secrets        # dashboard password and API keys</pre>
+<div class="scroll"><table><tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>sh run.sh start</code>, <code>stop</code>, <code>status</code>, <code>logs</code></td><td>Manages the containers</td></tr>
+<tr><td><code>sh run.sh tui</code></td><td>Opens the <a href="#tui">terminal interface</a></td></tr>
+<tr><td><code>sh run.sh cli users</code></td><td>Runs any <a href="#cli">goatbase command</a></td></tr>
+<tr><td><code>sh run.sh config add functions</code></td><td>Turns on <a href="#edge-functions">Edge Functions</a></td></tr>
+<tr><td><code>sh run.sh config add caddy</code> or <code>nginx</code></td><td>HTTPS for <code>PROXY_DOMAIN</code></td></tr>
+<tr><td><code>sh run.sh config add pgbouncer</code></td><td>Connection pool</td></tr>
+<tr><td><code>sh run.sh config add rustfs</code></td><td>Keeps files in an S3 compatible store</td></tr>
+<tr><td><code>sh run.sh config add sqlite</code></td><td><a href="#sqlite">SQLite</a> instead of PostgreSQL, before the first start</td></tr>
+<tr><td><code>sh reset.sh</code></td><td><strong>Deletes all data</strong></td></tr></table></div></section>
+
+<section id="client"><h2>Connect an app</h2>
+<p>The Supabase client libraries work. Take the address and the publishable key from the dashboard, under Connect.</p>
+<pre>import { createClient } from '@supabase/supabase-js'
+
+const goatbase = createClient('http://localhost:8000', 'sb_publishable_…')
+const { data, error } = await goatbase.from('notes').select()</pre>
+<div class="scroll"><table><tr><th>Address</th><th>Service</th></tr><tr><td><code>/</code></td><td>Dashboard</td></tr><tr><td><code>/auth/v1</code></td><td>Auth</td></tr><tr><td><code>/rest/v1</code>, <code>/graphql/v1</code></td><td>Data API</td></tr><tr><td><code>/storage/v1</code></td><td>Storage</td></tr><tr><td><code>/realtime/v1</code></td><td>Realtime</td></tr><tr><td><code>/functions/v1</code></td><td>Edge Functions</td></tr><tr><td><code>/mcp</code></td><td>MCP for AI tools</td></tr></table></div></section>
+
+<section id="update"><h2>Update</h2>
+<p>One file: this gets the newest release from GitHub, checks its checksum, tries the new program and replaces the old one. Restart the server afterwards.</p>
+<pre>./goatbase update            # -check only looks, -version v0.1.0 picks one</pre>
+<p>Docker: this merges new files into your project folder, keeps your settings, and builds the new image.</p>
+<pre>sh update.sh
+sh run.sh recreate</pre>
+<p>The dashboard looks for a new version only when you press the button in Settings, General.</p></section>
+
+<section id="settings"><h2>Settings</h2>
+<p>All settings are in <code>.env</code>. The names are those of the self-hosted Supabase setup; restart after a change. <a href="https://github.com/boracomet/goatbase/blob/main/docker/.env.example">.env.example</a> lists all of them. The most common ones:</p>
+<div class="scroll"><table><tr><th>Name</th><th>Meaning</th></tr>
+<tr><td><code>GOATBASE_PUBLIC_URL</code></td><td>Address that browsers use</td></tr>
+<tr><td><code>SITE_URL</code></td><td>Address of your app, for links in emails</td></tr>
+<tr><td><code>GOATBASE_DB</code></td><td><code>postgres</code> or <code>sqlite</code></td></tr>
+<tr><td><code>GOATBASE_DATA_DIR</code></td><td>Folder for files and the SQLite database</td></tr>
+<tr><td><code>GOATBASE_LISTEN</code></td><td>Address and port of the server</td></tr>
+<tr><td><code>DASHBOARD_USERNAME</code>, <code>DASHBOARD_PASSWORD</code></td><td>Login of the dashboard</td></tr>
+<tr><td><code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_USER</code>, <code>SMTP_PASS</code></td><td>Mail server</td></tr>
+<tr><td><code>DISABLE_SIGNUP</code></td><td>Only you create users</td></tr>
+<tr><td><code>GOATBASE_LOGS</code></td><td>How many requests to keep in memory, <code>0</code> for none</td></tr>
+<tr><td><code>OPENAI_API_KEY</code></td><td>Turns on the assistant of the dashboard</td></tr></table></div></section>
+
+<section id="cli"><h2>Command line</h2>
+<p>The commands read <code>.env</code> in this folder and talk to the running server. In a Docker project, write <code>sh run.sh cli</code> instead of <code>goatbase</code>.</p>
+<div class="scroll"><table><tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>goatbase status</code></td><td>Version, database, size, users</td></tr>
+<tr><td><code>goatbase users [search]</code></td><td>Lists users</td></tr>
+<tr><td><code>goatbase users add ada@example.com</code></td><td>Creates a user and prints a password</td></tr>
+<tr><td><code>goatbase users password ada@example.com</code></td><td>Sets a new password for a user</td></tr>
+<tr><td><code>goatbase users ban</code>, <code>unban</code>, <code>delete</code></td><td>For one user</td></tr>
+<tr><td><code>goatbase password</code></td><td>Resets the dashboard password. Works while the server is stopped</td></tr>
+<tr><td><code>goatbase keys -reveal</code></td><td>Shows the API keys</td></tr>
+<tr><td><code>goatbase keys rotate</code></td><td>Replaces the publishable and the secret key</td></tr>
+<tr><td><code>goatbase sql "select 1"</code></td><td>Runs SQL as administrator. Reads a script from stdin; <code>-csv</code> for a file</td></tr>
+<tr><td><code>goatbase logs -f</code></td><td>Follows API requests; <code>-service auth</code> for one service</td></tr>
+<tr><td><code>goatbase migrate</code></td><td>Applies <a href="#migrations">migrations</a></td></tr>
+<tr><td><code>goatbase import</code></td><td>Copies a <a href="#import">Supabase project</a></td></tr>
+<tr><td><code>goatbase update</code></td><td><a href="#update">Updates</a> the program</td></tr></table></div></section>
+
+<section id="tui"><h2>Terminal interface</h2>
+<p><code>goatbase tui</code> shows the project on the whole terminal: an overview, users, API keys, a SQL editor and live requests. Change tabs with <code>Tab</code> or the number keys. The keys for each tab are in the last line.</p></section>
+
+<section id="api-keys"><h2>API keys</h2>
+<p>The publishable key may be in a browser: policies decide what it can do. The secret key passes over all policies, so keep it on your servers. The older <code>anon</code> and <code>service_role</code> keys work too.</p></section>
+
+<section id="mcp"><h2>MCP, for AI tools</h2>
+<p>GoatBase has its own MCP server at <code>/mcp</code>. It takes a secret key. For Claude Code:</p>
+<pre>claude mcp add --transport http goatbase http://localhost:8000/mcp \
+  --header "Authorization: Bearer &lt;your secret key&gt;"</pre>
+<p>An assistant can then list tables, policies and extensions, run SQL, and read logs. Add <code>?read_only=true</code> to the address to allow reading only. Rows in your tables may contain text that tries to steer an assistant, so use read-only mode for data that strangers can write.</p></section>
+
+<section id="logs"><h2>Logs</h2>
+<p>GoatBase keeps the newest API requests in memory, 5,000 unless you change <code>GOATBASE_LOGS</code>. They are gone after a restart. Messages of the program and of PostgreSQL are in <code>sh run.sh logs</code>. There are no log drains.</p></section>
+
+<section id="sqlite"><h2>SQLite mode</h2>
+<p>For small projects: one program and one database file. Auth, REST, storage, realtime and the dashboard are at the same addresses, and the client libraries work without a change.</p>
+<ul><li><strong>GoatBase, not SQLite, enforces row level security.</strong> You write <code>create policy</code> as usual, with columns, comparisons, <code>and</code>, <code>or</code>, <code>not</code>, <code>in</code>, <code>like</code>, <code>auth.uid()</code>, <code>auth.role()</code>, <code>auth.jwt()</code> and subqueries. A policy that it cannot translate is refused when you create it.</li>
+<li>A table without row level security is closed to the API until you open it with <code>grant</code>.</li>
+<li>SQL is SQLite's dialect. The type, default or key of an existing column cannot be changed.</li>
+<li>Not there: database functions (RPC), GraphQL, extensions, roles, Edge Functions, full text search, social login, SAML, MFA, phone login, resumable uploads, the S3 protocol, <code>import</code> and <code>migrate</code>.</li>
+<li>There is no automatic way from SQLite to PostgreSQL. Start a project that will grow with PostgreSQL.</li></ul></section>
+
+<section id="import"><h2>Import a Supabase project</h2>
+<p>A cloud or self-hosted project moves into a new GoatBase with one command. The source is only read.</p>
+<pre>export SOURCE_DB_URL='postgresql://postgres.&lt;project&gt;:&lt;password&gt;@&lt;region&gt;.pooler.supabase.com:5432/postgres'
+export SOURCE_API_URL='https://&lt;project&gt;.supabase.co'
+export SOURCE_SERVICE_KEY='&lt;service_role key&gt;'
+sh run.sh import</pre>
+<p>It brings roles, schema, data, users with their passwords and sessions, policies, triggers, cron jobs, Vault, the migration history and the files in storage. The database part is one transaction: after an error nothing has changed. If copying files stops halfway, <code>sh run.sh import -files-only</code> goes on. Cron jobs arrive paused.</p>
+<p>By hand: copy <code>supabase/functions</code> to <code>volumes/functions</code>, write login providers and mail settings into <code>.env</code>, and set new passwords for database roles. Tested with self-hosted Supabase; not yet with a cloud project.</p></section>
+
+<section id="migrations"><h2>Migrations</h2>
+<p>Put <code>.sql</code> files into <code>volumes/migrations</code> and run <code>sh run.sh migrate</code>. The Supabase CLI works as well, and both use the same history:</p>
+<pre>supabase db push --remote='postgresql://postgres:&lt;password&gt;@127.0.0.1:5432/postgres'</pre></section>
+
+<section id="tables"><h2>Tables</h2><p>Create and change tables in the Table Editor or with SQL. Give each table a primary key: the editor, realtime and updates need one.</p></section>
+<section id="data-api"><h2>Data API</h2><p>Tables, views and functions in the schemas of <code>PGRST_DB_SCHEMAS</code> are at <code>/rest/v1</code>, with the query language of PostgREST. A role also needs a <code>grant</code> on the table.</p>
+<pre>curl 'http://localhost:8000/rest/v1/notes?select=id,title&amp;order=id.desc&amp;limit=10' -H 'apikey: sb_publishable_…'</pre></section>
+<section id="row-level-security"><h2>Row level security</h2><p>Turn it on for every table that the API can reach. Without a policy nobody but the secret key reads anything.</p>
+<pre>alter table notes enable row level security;
+
+create policy "Own notes" on notes for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);</pre>
+<p>Write <code>(select auth.uid())</code> with the <code>select</code>: the database then asks once and not for each row.</p></section>
+<section id="functions"><h2>Database functions</h2><p>A function in an exposed schema can be called at <code>/rest/v1/rpc/name</code>. Use <code>security definer</code> only together with <code>set search_path = ''</code>.</p></section>
+<section id="triggers"><h2>Triggers</h2><p>A trigger runs a function when rows change. Event triggers run when the schema changes. Webhooks are triggers that call an address.</p></section>
+<section id="indexes"><h2>Indexes</h2><p>Index the columns that your policies and filters use, for example <code>create index on notes (user_id, id)</code>. The index advisor suggests some.</p></section>
+<section id="roles"><h2>Roles</h2><p><code>anon</code> is a visitor, <code>authenticated</code> a signed-in user and <code>service_role</code> your server. PostgreSQL checks every request with one of them.</p></section>
+<section id="extensions"><h2>Extensions</h2><p>GoatBase uses the <code>supabase/postgres</code> image, so <code>pgvector</code>, <code>pg_cron</code>, <code>pg_graphql</code>, <code>postgis</code> and the others are there. Turn them on under Database, Extensions.</p></section>
+<section id="integrations"><h2>Integrations</h2><p>Cron, Queues, Vault, Webhooks, GraphQL and foreign data wrappers are screens for PostgreSQL extensions, which their own authors make. PostgreSQL mode only.</p></section>
+<section id="query-performance"><h2>Query performance</h2><p>The report shows the slowest and most frequent queries from <code>pg_stat_statements</code>. Reset it after a change to see the effect.</p></section>
+<section id="advisors"><h2>Advisors</h2><p>The advisors look for tables without row level security, missing indexes, unsafe functions and more. The checks come from the open source project Splinter.</p></section>
+
+<section id="auth"><h2>Auth</h2><p>PostgreSQL mode runs the original open source auth server inside the program, with all its <code>GOTRUE_</code> settings. Without <code>SMTP_HOST</code> no mail is sent. In that case set <code>ENABLE_EMAIL_AUTOCONFIRM=true</code> or create users yourself.</p></section>
+<section id="storage"><h2>Storage</h2><p>Files are in buckets. A public bucket can be read by anyone with the link; policies on <code>storage.objects</code> decide the rest. Files are kept in <code>GOATBASE_DATA_DIR</code> or in an S3 store.</p></section>
+<section id="s3"><h2>S3 protocol</h2><p>S3 tools work with the endpoint <code>/storage/v1/s3</code>, the region in <code>REGION</code> and the keys <code>S3_PROTOCOL_ACCESS_KEY_ID</code> and <code>S3_PROTOCOL_ACCESS_KEY_SECRET</code>. PostgreSQL mode only.</p></section>
+<section id="realtime"><h2>Realtime</h2><p>Add a table to the publication <code>supabase_realtime</code> to get its changes. Policies apply: a client only gets rows that it may read. Broadcast and presence need no table.</p></section>
+<section id="edge-functions"><h2>Edge Functions</h2><p>They run in the official Deno based runtime, a second container. Turn it on with <code>sh run.sh config add functions</code> and put the code into <code>volumes/functions/&lt;name&gt;/index.ts</code>.</p></section>
+
+<section id="differences"><h2>Known differences</h2>
+<ul><li>The comparison is with <em>self-hosted</em> Supabase. Billing, organisations, branching and other cloud features are not there.</li>
+<li>Logs hold API requests only. There is no Logs Explorer.</li>
+<li><code>/pg/query/format</code>, <code>parse</code> and <code>deparse</code> answer 501.</li>
+<li>The connection pool is PgBouncer, not Supavisor.</li>
+<li>The assistant makes no notebooks, and it was tested with a stand-in, not with OpenAI itself.</li>
+<li>A few screens look a little different, for example the API keys tabs and the schema map.</li></ul></section>
+
+<section id="troubleshooting"><h2>Troubleshooting</h2>
+<h3>I do not know the dashboard password</h3><p><code>sh run.sh secrets</code> shows it, or <code>grep DASHBOARD .env</code>. <code>goatbase password</code> makes a new one.</p>
+<h3>The API returns an empty list</h3><p>Row level security is on and no policy lets this user read. Add a policy.</p>
+<h3>The API answers “permission denied”</h3><p>The role has no right on the table: <code>grant select on notes to authenticated</code>.</p>
+<h3>Port 8000 or 5432 is taken</h3><p>Change <code>API_GW_HTTP_PORT</code> or <code>GOATBASE_DB_PORT</code> in <code>.env</code>. For one file, change <code>GOATBASE_LISTEN</code> and <code>GOATBASE_PUBLIC_URL</code>.</p></section>
+
+<section id="contribute"><h2>Contribute</h2><p>Pull requests are welcome. The source is Go, with Go templates and a little plain JavaScript.</p>
+<pre>go run ./cmd/goatbase -env .env
+go test ./...</pre>
+<p><a href="https://github.com/boracomet/goatbase">Source code</a>, <a href="https://github.com/boracomet/goatbase/issues">problems and ideas</a>.</p></section>
+</main></div></div>
+<footer><div class="wrap"><p>GoatBase is an independent project. It is not made, sponsored or endorsed by Supabase. “Supabase” is a trademark of Supabase, Inc. and only says what GoatBase is compatible with.</p></div></footer>
+</body>
+</html>

@@ -32,6 +32,12 @@ Monaco Editor (web/static/monaco)
 Inter, Source Code Pro and Manrope (web/static/fonts)
   SIL Open Font License 1.1
 
+Go gopher (the mascot in web/static/img/logo.svg and site/img is based on it)
+  Designed by Renee French, https://go.dev/blog/gopher
+  Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+Gabarito (site/fonts)
+  https://github.com/naipefoundry/gabarito, SIL Open Font License 1.1
+
 Logos in web/static/img/icons belong to their owners and only name the services
 that an integration connects to.
 

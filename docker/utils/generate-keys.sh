@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# Generate secrets and legacy symmetric JWT API keys for self-hosted Supabase.
+# Generate secrets and legacy symmetric JWT API keys for GoatBase.
 #
 # Generates: JWT_SECRET, ANON_KEY, SERVICE_ROLE_KEY, and other secrets
 # needed for a fresh installation.
@@ -64,8 +64,8 @@ iat=$(date +%s)
 exp=$((iat + 5 * 3600 * 24 * 365)) # 5 years
 
 # Normalizes JSON formatting so that the token matches https://www.jwt.io/ results
-anon_payload="{\"role\":\"anon\",\"iss\":\"supabase\",\"iat\":$iat,\"exp\":$exp}"
-service_role_payload="{\"role\":\"service_role\",\"iss\":\"supabase\",\"iat\":$iat,\"exp\":$exp}"
+anon_payload="{\"role\":\"anon\",\"iss\":\"goatbase\",\"iat\":$iat,\"exp\":$exp}"
+service_role_payload="{\"role\":\"service_role\",\"iss\":\"goatbase\",\"iat\":$iat,\"exp\":$exp}"
 
 #echo "anon_payload=$anon_payload"
 #echo "service_role_payload=$service_role_payload"

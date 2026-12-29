@@ -1,0 +1,17 @@
+name: Test
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_call:
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with: { go-version-file: go.mod }
+      - name: Format
+        run: test -z "$(gofmt -l cmd internal/cli internal/config internal/gateway internal/lite internal/release internal/rest internal/studio bench | tee /dev/stderr)"
+      - run: go vet -tags nodynamic ./cmd/... ./internal/... ./bench
+      - run: go test -tags nodynamic ./...

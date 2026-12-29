@@ -1,0 +1,35 @@
+# A tag like v0.1.0 makes a release that "goatbase update" can install.
+name: Release
+on:
+  push: { tags: ["v*"] }
+permissions: { contents: read }
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with: { go-version-file: go.mod }
+      - name: Build
+        env: { CGO_ENABLED: "0" }
+        run: |
+          mkdir dist
+          for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64; do
+            export GOOS=${target%/*} GOARCH=${target#*/}
+            dir=$(mktemp -d); name=goatbase; [ "$GOOS" = windows ] && name=goatbase.exe
+            go build -trimpath -tags nodynamic -ldflags "-s -w -X goatbase/internal/release.Version=$GITHUB_REF_NAME" -o "$dir/$name" ./cmd/goatbase
+            cp LICENSE NOTICE "$dir"; cp -r third_party/licenses "$dir/licenses"
+            tar -C "$dir" -czf "dist/goatbase_${GOOS}_${GOARCH}.tar.gz" "$name" LICENSE NOTICE licenses
+          done
+          cd dist && sha256sum *.tar.gz > checksums.txt
+      - name: Try it
+        run: tar xzf dist/goatbase_linux_amd64.tar.gz -C /tmp goatbase && /tmp/goatbase -version | grep -F "$GITHUB_REF_NAME"
+      - name: Publish
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          awk -v v="## ${GITHUB_REF_NAME#v}" '$0 == v {p=1; next} /^## / {p=0} p' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" dist/* --title "GoatBase $GITHUB_REF_NAME" --notes-file notes.md

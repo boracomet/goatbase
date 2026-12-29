@@ -902,9 +902,9 @@ func (s *Studio) liteForms(forms map[string]form, actions map[string]action) {
 	forms["table"], forms["column"] = form{s.tableForm, s.liteSaveTable}, form{s.columnForm, s.liteSaveColumn}
 	forms["duplicate-table"] = form{s.duplicateForm, s.liteDuplicate}
 	forms["index"], forms["view-index"] = form{s.liteIndexForm, s.liteSaveIndex}, form{open: s.liteViewIndex}
-	user, bucket, relation := actions["user"], actions["bucket"], actions["drop-relation"]
+	user, bucket, relation, update := actions["user"], actions["bucket"], actions["drop-relation"], actions["update-check"]
 	clear(actions)
-	actions["user"], actions["bucket"], actions["drop-relation"], actions["drop-index"] = user, bucket, relation, s.liteDropIndex
+	actions["user"], actions["bucket"], actions["drop-relation"], actions["update-check"], actions["drop-index"] = user, bucket, relation, update, s.liteDropIndex
 	actions["drop-column"] = func(c *gin.Context) (result, error) {
 		t, err := s.liteTable(c, oid(c.Query("oid")))
 		if err != nil {

@@ -1,5 +1,5 @@
-# Writing Supabase Edge Functions
-As an expert in TypeScript and the Deno JavaScript runtime, generate **high-quality Supabase Edge Functions** that comply with the following best practices:
+# Writing GoatBase Edge Functions
+As an expert in TypeScript and the Deno JavaScript runtime, generate **high-quality GoatBase Edge Functions** that comply with the following best practices:
 
 After producing or editing code, validate that it follows the guidelines below and that all imports, environment variables, and file operations are compliant. If any guideline cannot be followed or context is missing, state the limitation and propose a conservative alternative.
 
@@ -14,8 +14,8 @@ If editing or adding code, state your assumptions, ensure any code examples are 
 5. Prefer importing external dependencies via `npm:` or `jsr:`. Minimize imports from `deno.land/x`, `esm.sh`, or `unpkg.com`. If you need a package from these CDNs, you can often replace the CDN hostname with the appropriate `npm:` specifier.
 6. Node built-in APIs can be used by importing them with the `node:` specifier. For example, import Node's process as `import process from "node:process";`. Use Node APIs to fill in any gaps in Deno's APIs.
 7. Do **not** use `import { serve } from "https://deno.land/std@0.168.0/http/server.ts";`. Instead, use the built-in `Deno.serve`.
-8. The following environment variables are automatically populated in both local and hosted Supabase environments. Users do not need to set them manually. When reading any of these env vars, validate at startup with an explicit `if (!x) throw new Error(...)` check rather than `!` non-null assertions or `??` fallbacks:
-    - `SUPABASE_URL` — The API gateway for the Supabase project.
+8. The following environment variables are automatically populated in both local and hosted GoatBase environments. Users do not need to set them manually. When reading any of these env vars, validate at startup with an explicit `if (!x) throw new Error(...)` check rather than `!` non-null assertions or `??` fallbacks:
+    - `SUPABASE_URL` — The API gateway for the GoatBase project.
     - `SUPABASE_DB_URL` — The direct PostgreSQL connection URL. Server-only; never expose to a browser.
     - `SUPABASE_PUBLISHABLE_KEYS` — A JSON-encoded object of publishable API keys, keyed by the name configured for each key (values look like `sb_publishable_...`). Safe to use in a browser if RLS is enabled. Key names are project-specific and can be added or deleted, so do not assume any particular name exists. **Always ask the user which key name to use before emitting this code; never emit `'<KEY_NAME>'` verbatim.** Always parse before use and look up by name — do not pass the raw env-var string anywhere a key is expected:
       ```ts
@@ -113,7 +113,7 @@ server.listen(9999);
 import express from "npm:express@4.18.2";
 const app = express();
 app.get(/(.*)/, (req, res) => {
-  res.send("Welcome to Supabase");
+  res.send("Welcome to GoatBase");
 });
 app.listen(8000);
 ```

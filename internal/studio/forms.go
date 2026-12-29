@@ -62,7 +62,7 @@ func (s *Studio) formRoutes(p *gin.RouterGroup) {
 		"secret": {s.secretForm, s.saveSecret}, "webhook": {s.webhookForm, s.saveWebhook}, "wrapper": {s.wrapperForm, s.saveWrapper}, "wrapper-table": {s.wrapperTableForm, s.saveWrapperTable},
 	}
 	actions := map[string]action{
-		"user": s.userAction, "bucket": s.bucketAction, "lint-rule": s.lintRule, "backend": s.backendAction, "reset-statements": s.resetStatements,
+		"update-check": s.checkUpdate, "user": s.userAction, "bucket": s.bucketAction, "lint-rule": s.lintRule, "backend": s.backendAction, "reset-statements": s.resetStatements,
 		"cron": s.cronAction, "queue": s.queueAction, "drop-secret": s.dropSecret, "drop-wrapper": s.dropWrapper,
 		"install": s.installExtension, "drop-function-files": s.deleteFunction,
 		"drop-relation": s.dropRelation, "drop-column": s.dropColumn,

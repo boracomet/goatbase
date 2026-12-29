@@ -51,19 +51,18 @@ func (o wrapperOption) def() string {
 var wrappersJSON []byte
 
 var integrations = func() []integration {
-	docs := "https://supabase.com/docs/guides/"
 	list := []integration{
-		{ID: "data_api", Name: "Data API", Desc: "Auto-generate an API directly from your database schema", Icon: "code-xml", Type: "Built in", Source: "Official", Author: "PostgREST compatible", Docs: docs + "api",
+		{ID: "data_api", Name: "Data API", Desc: "Auto-generate an API directly from your database schema", Icon: "code-xml", Type: "Built in", Source: "Official", Author: "PostgREST compatible", Docs: guide + "data-api",
 			Tabs: [][2]string{{"settings", "Settings"}, {"docs", "Docs"}}, Text: []string{"The Data API exposes REST endpoints for your project's database. The schemas and limits it uses are set through environment variables."}},
-		{ID: "webhooks", Name: "Database Webhooks", Desc: "Send real-time data from your database to another system when a table event occurs", Icon: "webhook", Type: "Postgres Module", Source: "Official", Author: "Supabase", Docs: docs + "database/webhooks", Extensions: []string{"pg_net"},
+		{ID: "webhooks", Name: "Database Webhooks", Desc: "Send real-time data from your database to another system when a table event occurs", Icon: "webhook", Type: "Postgres Module", Source: "Official", Author: "Postgres extension", Docs: guide + "integrations", Extensions: []string{"pg_net"},
 			Tabs: [][2]string{{"webhooks", "Webhooks"}}, Text: []string{"Database Webhooks allow you to send real-time data from your database to another system whenever a table event occurs via an HTTP request or an Edge Function. You can hook into three table events: INSERT, UPDATE, and DELETE. These are fired after the row change is committed."}},
-		{ID: "vault", Name: "Vault", Desc: "Application level encryption for your project", Icon: "vault", Type: "Postgres Module", Source: "Official", Author: "Supabase", Beta: true, Docs: docs + "database/vault", Extensions: []string{"supabase_vault"},
+		{ID: "vault", Name: "Vault", Desc: "Application level encryption for your project", Icon: "vault", Type: "Postgres Module", Source: "Official", Author: "Postgres extension", Beta: true, Docs: guide + "integrations", Extensions: []string{"supabase_vault"},
 			Tabs: [][2]string{{"secrets", "Secrets"}}, Text: []string{"Vault is a Postgres extension that makes it safe and easy to store encrypted secrets and other data in your database.", "The secrets are stored on disk with authenticated encryption and are available in decrypted form through a Postgres view, so applications can use them from SQL."}},
-		{ID: "cron", Name: "Cron", Desc: "Schedule recurring Jobs in Postgres", Icon: "clock-5", Type: "Postgres Module", Source: "Community", Author: "Citus Data", Docs: docs + "cron", Extensions: []string{"pg_cron"},
+		{ID: "cron", Name: "Cron", Desc: "Schedule recurring Jobs in Postgres", Icon: "clock-5", Type: "Postgres Module", Source: "Community", Author: "Citus Data", Docs: guide + "integrations", Extensions: []string{"pg_cron"},
 			Tabs: [][2]string{{"jobs", "Jobs"}}, Text: []string{"Cron uses the pg_cron Postgres extension, which is a recurring job scheduler in Postgres. It uses the same syntax as a regular cron, but it allows you to schedule Postgres SQL commands directly from the database."}},
-		{ID: "graphiql", Name: "GraphQL", Desc: "Run GraphQL queries through our interactive in-browser IDE", Icon: "braces", Type: "Postgres Module", Source: "Official", Author: "Supabase", Docs: docs + "graphql", Extensions: []string{"pg_graphql"},
+		{ID: "graphiql", Name: "GraphQL", Desc: "Run GraphQL queries through our interactive in-browser IDE", Icon: "braces", Type: "Postgres Module", Source: "Official", Author: "Postgres extension", Docs: guide + "integrations", Extensions: []string{"pg_graphql"},
 			Tabs: [][2]string{{"graphiql", "GraphiQL"}}, Text: []string{"Write and run GraphQL queries against your database. The schema is built from your tables by the pg_graphql extension."}},
-		{ID: "queues", Name: "Queues", Desc: "Lightweight message queue in Postgres", Icon: "layers", Type: "Postgres Module", Source: "Community", Author: "pgmq", Docs: docs + "queues", Extensions: []string{"pgmq"},
+		{ID: "queues", Name: "Queues", Desc: "Lightweight message queue in Postgres", Icon: "layers", Type: "Postgres Module", Source: "Community", Author: "pgmq", Docs: guide + "integrations", Extensions: []string{"pgmq"},
 			Tabs: [][2]string{{"queues", "Queues"}}, Text: []string{"Queues uses the pgmq Postgres extension, which is a durable Message Queue with guaranteed delivery in Postgres."}},
 	}
 	var w []wrapper
@@ -72,7 +71,7 @@ var integrations = func() []integration {
 	}
 	for i := range w {
 		x := &w[i]
-		list = append(list, integration{ID: x.Name, Name: x.Label + " Wrapper", Desc: x.Description, Img: "/static" + x.Icon, Type: "Foreign Data Wrapper", Source: "Official", Author: "Supabase", Docs: x.DocsURL, Extensions: []string{"wrappers", "supabase_vault"},
+		list = append(list, integration{ID: x.Name, Name: x.Label + " Wrapper", Desc: x.Description, Img: "/static" + x.Icon, Type: "Foreign Data Wrapper", Source: "Official", Author: "Postgres extension", Docs: x.DocsURL, Extensions: []string{"wrappers", "supabase_vault"},
 			Tabs: [][2]string{{"wrappers", "Wrappers"}}, Text: []string{"This wrapper lets you query " + x.Label + " from Postgres as if it were a table. Credentials are kept in Vault."}, Wrapper: x})
 	}
 	slices.SortStableFunc(list, func(a, b integration) int { return strings.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name)) })

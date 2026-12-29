@@ -5,7 +5,7 @@ COPY . .
 ARG VERSION=dev
 # nodynamic: the image codecs must not look for shared libraries.
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
-    CGO_ENABLED=0 go build -trimpath -tags nodynamic -ldflags "-s -w -X main.version=$VERSION" -o /goatbase ./cmd/goatbase
+    CGO_ENABLED=0 go build -trimpath -tags nodynamic -ldflags "-s -w -X goatbase/internal/release.Version=$VERSION" -o /goatbase ./cmd/goatbase
 
 FROM alpine:3.22
 # pg_dump, for "goatbase import"

@@ -1,110 +1,125 @@
+<p align="center"><a href="https://boracomet.github.io/goatbase/"><img src="site/img/og.png" width="820" alt="GoatBase: a 1:1 Supabase clone in Go. A gopher with goat horns stands on a mountain peak."></a></p>
+
 # GoatBase
 
-Supabase'in self-hosted sürümünün Go ile yeniden yazımı: aynı API'ler, aynı Studio ekranları, aynı `.env` dosyası. On bir konteyner yerine iki tane çalışır: tek bir Go programı ve `supabase/postgres`.
+**A 1:1 clone of self-hosted Supabase, written in Go. High performance, one program, PostgreSQL plus SQLite support.**
 
-GoatBase bağımsız bir projedir; Supabase ile bağlantısı yoktur.
+Same API, same dashboard, same `.env` file, same client libraries. Where the official setup starts eleven containers, GoatBase starts two: one Go program and PostgreSQL. With SQLite it is a single file.
 
-## Kurulum
+[Website](https://boracomet.github.io/goatbase/) · [Documentation](https://boracomet.github.io/goatbase/docs/) · [Releases](https://github.com/boracomet/goatbase/releases) · [Contributing](CONTRIBUTING.md)
 
-Gerekenler: Docker (Compose eklentisiyle), `git`, `openssl`.
+## Quick start
+
+**SQLite, one file.** Pick `linux`, `darwin` (macOS) or `windows`, and `amd64` or `arm64`:
+
+```sh
+curl -L https://github.com/boracomet/goatbase/releases/latest/download/goatbase_darwin_arm64.tar.gz | tar xz
+./goatbase init      # writes .env with new keys and prints the password
+./goatbase           # http://localhost:8000
+```
+
+**PostgreSQL, with Docker.** You need Docker with Compose, `git` and `openssl`:
 
 ```sh
 git clone https://github.com/boracomet/goatbase.git && cd goatbase
-sh docker/setup.sh          # goatbase-project klasörünü, anahtarları ve imajı oluşturur
+sh docker/setup.sh          # creates goatbase-project, the keys and the image
 cd goatbase-project
 sh run.sh start
-sh run.sh secrets           # panel parolası ve API anahtarları
+sh run.sh secrets           # dashboard password and API keys
 ```
 
-Panel `http://localhost:8000` adresinde açılır. `setup.sh` Linux'ta eksik paketleri de kurar; macOS'ta ya da Docker zaten kuruluysa `--skip-deps` ekleyin.
+Then use the client you already use:
 
-| Komut | İşi |
-|---|---|
-| `sh run.sh start` / `stop` / `status` / `logs` | Servisleri yönetir |
-| `sh run.sh config add functions` | Edge Functions'ı açar (resmî `edge-runtime`) |
-| `sh run.sh config add caddy` veya `nginx` | `PROXY_DOMAIN` için HTTPS |
-| `sh run.sh config add pgbouncer` | Bağlantı havuzu |
-| `sh run.sh config add rustfs` | Dosyaları S3 uyumlu depoda tutar |
-| `sh run.sh config add sqlite` | PostgreSQL yerine SQLite; ilk başlatmadan önce ([ayrıntılar](#sqlite-modu)) |
-| `sh update.sh` | Yeni sürüme geçirir |
-| `sh reset.sh` | **Tüm verileri siler** |
+```js
+import { createClient } from '@supabase/supabase-js'
+const goatbase = createClient('http://localhost:8000', 'sb_publishable_…')
+```
 
-## Supabase'den taşıma
+## What is in it
 
-Bulut ya da self-hosted bir Supabase projesi yeni kurulmuş bir GoatBase'e tek komutla gelir. Kaynak yalnızca okunur.
+| | PostgreSQL | SQLite |
+|---|:---:|:---:|
+| Dashboard: tables, SQL, policies, users, files, logs, AI assistant | ✓ | ✓ |
+| Auth with email and password, magic links, anonymous users | ✓ | ✓ |
+| Social login, SAML, phone, MFA | ✓ | |
+| REST API with row level security | ✓ | ✓ |
+| Database functions, GraphQL, extensions, roles | ✓ | |
+| Storage with signed links and image resizing | ✓ | ✓ |
+| Resumable uploads, S3 protocol | ✓ | |
+| Realtime: changes, broadcast, presence | ✓ | ✓ |
+| Edge Functions, in the official runtime beside GoatBase | ✓ | |
+| MCP server for AI tools | ✓ | ✓ |
+| Import of a whole Supabase project, migrations | ✓ | |
 
-```bash
-export SOURCE_DB_URL='postgresql://postgres.<proje>:<şifre>@<bölge>.pooler.supabase.com:5432/postgres'
-export SOURCE_API_URL='https://<proje>.supabase.co'
-export SOURCE_SERVICE_KEY='<service_role anahtarı>'
+## Benchmarks
+
+Requests in one second with 32 at the same time, over HTTP and with row level security on. Higher is better.
+
+| | GoatBase, PostgreSQL | Supabase | | GoatBase, SQLite |
+|---|---:|---:|---:|---:|
+| Read one row | **12,038** | 3,441 | 3.5× | 16,093 |
+| List 20 rows | **9,846** | 3,354 | 2.9× | 12,029 |
+| Insert a row | **8,363** | 3,046 | 2.7× | 2,258 |
+| Download a file of 100 KB | **5,849** | 1,726 | 3.4× | 5,964 |
+| Sign in | **137** | 121 | 1.1× | 142 |
+
+Memory of all containers, in MiB. Lower is better:
+
+| | GoatBase, PostgreSQL | Supabase | GoatBase, SQLite |
+|---|---:|---:|---:|
+| After the start | **127** | 1,167 | 26 |
+| After the test | **223** | 1,453 | 58 |
+
+Measured on 30 December 2026 on one Apple M2 Pro, with everything in Docker and the same PostgreSQL image. The official setup ran without its analytics. Its connection pool and Edge Functions are left out of the memory table, because they are optional in GoatBase. Sign in is slow on purpose everywhere: it checks a bcrypt hash. SQLite writes one row at a time. The program and the steps are in [bench](bench/README.md); numbers on your computer will differ.
+
+## Manage it from the terminal
+
+```sh
+goatbase tui                             # everything on a full screen
+goatbase status
+goatbase users add ada@example.com       # also: password, ban, unban, delete
+goatbase password                        # reset the dashboard password
+goatbase keys rotate
+goatbase sql "select count(*) from auth.users"
+goatbase logs -f
+goatbase update                          # install the newest release from GitHub
+```
+
+In a Docker project, use `sh run.sh tui` and `sh run.sh cli users`. `sh update.sh` updates it.
+
+<img src="site/img/tui.png" width="720" alt="The users tab of the terminal interface">
+
+## AI tools
+
+GoatBase has its own MCP server, with a read-only mode:
+
+```sh
+claude mcp add --transport http goatbase "http://localhost:8000/mcp?read_only=true" \
+  --header "Authorization: Bearer <your secret key>"
+```
+
+## Move from Supabase
+
+```sh
+export SOURCE_DB_URL='postgresql://postgres.<project>:<password>@<region>.pooler.supabase.com:5432/postgres'
+export SOURCE_API_URL='https://<project>.supabase.co'
+export SOURCE_SERVICE_KEY='<service_role key>'
 sh run.sh import
 ```
 
-Taşınanlar: roller, şema, veriler, kullanıcılar (şifreleri ve oturumlarıyla), RLS kuralları, trigger'lar, cron işleri, Vault, migration geçmişi ve Storage dosyaları. Veritabanı kısmı tek transaction'dır: hata olursa hiçbir şey değişmez. Dosya kopyalama yarıda kalırsa `sh run.sh import -files-only` kaldığı yerden sürer. Cron işleri iki yerde birden çalışmasın diye duraklatılmış gelir.
+The source is only read. Schema, data, users with their passwords, policies, cron jobs and files come along. This was tested with a self-hosted project, not yet with a cloud project. [Details](https://boracomet.github.io/goatbase/docs/#import), [migrations](https://boracomet.github.io/goatbase/docs/#migrations), [known differences](https://boracomet.github.io/goatbase/docs/#differences).
 
-Elle yapılacaklar: `supabase/functions` klasörünü `volumes/functions` içine kopyalamak, giriş sağlayıcılarını ve SMTP ayarlarını `.env` dosyasına yazmak, veritabanı rollerinin şifrelerini yeniden vermek.
+## Build it with us
 
-## Migration'lar
-
-Supabase CLI doğrudan çalışır:
-
-```bash
-supabase db push --remote='postgresql://postgres:<şifre>@127.0.0.1:5432/postgres'
-```
-
-CLI olmadan da olur: dosyaları `volumes/migrations` içine koyup `sh run.sh migrate` çalıştırın. İkisi aynı geçmiş tablosunu kullanır, karışık kullanılabilir.
-
-## SQLite modu
-
-Küçük projeler için: PostgreSQL konteyneri olmadan tek program, tek veritabanı dosyası. Auth, REST, Storage, Realtime ve panel aynı adreslerde çalışır; `supabase-js` değişmez.
-
-```bash
-sh run.sh config add sqlite
-sh run.sh start
-```
-
-Docker olmadan `.env` dosyasına `GOATBASE_DB=sqlite` ekleyip programı çalıştırmak yeter. Veritabanı `GOATBASE_DATA_DIR` klasöründeki `goatbase.db` dosyasıdır.
-
-Bilmeniz gerekenler:
-
-- **RLS'i SQLite değil GoatBase uygular.** `create policy` aynı biçimde yazılır ama yalnızca sütunlar, karşılaştırmalar, `and`/`or`/`not`, `in`, `like`, `auth.uid()`, `auth.role()`, `auth.jwt()` ve alt sorgular desteklenir. Çevrilemeyen kural oluşturulurken reddedilir.
-- RLS'i kapalı bir tablo, `grant` ile açılana kadar API'ye kapalıdır.
-- SQL, SQLite'ın lehçesidir. Var olan bir sütunun türü, varsayılanı ya da anahtarı değiştirilemez.
-- Yoktur: veritabanı fonksiyonları (RPC), GraphQL, eklentiler, roller, Edge Functions, tam metin araması, OAuth, SAML, MFA ve telefonla giriş, TUS ve S3 protokolü, `import` ve `migrate`.
-- PostgreSQL'e otomatik geçiş yoktur. Büyüyecek bir projeye PostgreSQL ile başlayın.
-
-## Servisler
-
-| Adres | Karşılığı |
-|---|---|
-| `/` | Studio |
-| `/auth/v1` | Auth (GoTrue) |
-| `/rest/v1`, `/graphql/v1` | PostgREST, `pg_graphql` |
-| `/storage/v1` | Storage: S3 protokolü, TUS ve görsel dönüştürme dahil |
-| `/realtime/v1` | Realtime |
-| `/functions/v1` | Edge Functions (isteğe bağlı) |
-
-## Bellek
-
-29 Aralık 2026'da aynı bilgisayarda, iki kurulumda da Edge Functions ve bağlantı havuzu açıkken ölçüldü (`docker stats`, konteynerlerin toplamı):
-
-| | Resmî Supabase | GoatBase |
-|---|---:|---:|
-| Boşta | 1.854 MiB | 301 MiB |
-| 4.000 istekten hemen sonra | 2.045 MiB | 381 MiB |
-
-GoatBase programının payı boşta 27, yükten sonra 44 MiB'dir. Tek bir ölçümdür; kullanım, veritabanına ve yüke göre değişir.
-
-## Geliştirme
+Pull requests are welcome, small ones too. [CONTRIBUTING.md](CONTRIBUTING.md) tells how to start and what would help most.
 
 ```sh
 go run ./cmd/goatbase -env .env
 go test ./...
-go test -tags compat ./compat/...   # resmî Supabase ile karşılaştırma
 ```
 
-Karşılaştırma testleri çalışan bir resmî kurulum ister; ayarları her test paketinin başında yazar. Plan ve bilinen eksikler: [PLAN.md](PLAN.md).
+## Licence
 
-## Lisans
+[Apache License 2.0](LICENSE). GoatBase contains and derives from other open source work, listed in [NOTICE](NOTICE).
 
-[Apache License 2.0](LICENSE). Kullanılan başka projelerin lisansları: [NOTICE](NOTICE).
+GoatBase is an independent project. It is not made, sponsored or endorsed by Supabase. "Supabase" is a trademark of Supabase, Inc. and only says what GoatBase is compatible with. The Go gopher was designed by [Renée French](https://reneefrench.blogspot.com/) and is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the GoatBase mascot is based on it.

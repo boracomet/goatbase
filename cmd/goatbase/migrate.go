@@ -14,6 +14,7 @@ import (
 	"syscall"
 	"time"
 
+	"goatbase/internal/cli"
 	"goatbase/internal/config"
 	"goatbase/internal/migrate"
 	"goatbase/internal/storage"
@@ -22,11 +23,14 @@ import (
 )
 
 const usage = `Commands:
-  goatbase                     start the server
-  goatbase migrate             apply supabase/migrations, like "supabase db push"
+  goatbase                           start the server
+` + cli.Usage + `
+
+PostgreSQL only:
+  goatbase migrate             apply the files in migrations or supabase/migrations
   goatbase migrate list        compare the files with the database
   goatbase migrate new <name>  create an empty migration
-  goatbase import              copy a whole Supabase project into this GoatBase
+  goatbase import              copy a whole Supabase project into this one
 
 Options of the server:`
 
@@ -38,6 +42,9 @@ func command(envFile string, args []string) error {
 		return runMigrate(ctx, envFile, args[1:])
 	case "import":
 		return runImport(ctx, envFile, args[1:])
+	}
+	if ok, err := cli.Run(ctx, envFile, args); ok {
+		return err
 	}
 	return fmt.Errorf("unknown command %q, see goatbase -help", args[0])
 }
@@ -56,6 +63,9 @@ func runMigrate(ctx context.Context, envFile string, args []string) error {
 		verb, args = args[0], args[1:]
 	}
 	def := "supabase/migrations"
+	if _, err := os.Stat("migrations"); err == nil {
+		def = "migrations"
+	}
 	if d := os.Getenv("GOATBASE_DATA_DIR"); d != "" {
 		if _, err := os.Stat(def); err != nil {
 			def = filepath.Join(d, "migrations")

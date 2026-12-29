@@ -422,7 +422,7 @@ func (s *Studio) session(ctx context.Context, role, sub string) (*pgx.Conn, erro
 	if err != nil || role == "postgres" {
 		return db, err
 	}
-	claims := map[string]any{"role": role, "iss": "supabase", "exp": time.Now().Add(time.Hour).Unix()}
+	claims := map[string]any{"role": role, "iss": "goatbase", "exp": time.Now().Add(time.Hour).Unix()}
 	if role == "authenticated" && sub != "" {
 		claims["sub"], claims["aud"] = sub, "authenticated"
 	}

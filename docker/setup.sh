@@ -413,7 +413,7 @@ fi
 cd "$target"
 mkdir -p volumes/storage volumes/snippets volumes/functions
 
-current_public_url=$(read_env SUPABASE_PUBLIC_URL)
+current_public_url=$(read_env GOATBASE_PUBLIC_URL)
 current_site_url=$(read_env SITE_URL)
 
 [ -z "$current_public_url" ] && current_public_url="http://localhost:8000"
@@ -427,7 +427,7 @@ else
     echo ""
 fi
 
-public_url=$(ask_url "SUPABASE_PUBLIC_URL (Studio + APIs)" "$current_public_url")
+public_url=$(ask_url "GOATBASE_PUBLIC_URL (Studio + APIs)" "$current_public_url")
 api_url=$(ask_url   "API_EXTERNAL_URL (Auth callbacks)"   "$public_url/auth/v1")
 site_url=$(ask_url  "SITE_URL (default Auth redirect)"    "$current_site_url")
 
@@ -448,7 +448,7 @@ certbot_email="admin@${domain_root}"
 log "Setting CERTBOT_EMAIL=${certbot_email}"
 
 sed -i.old \
-    -e "s|^SUPABASE_PUBLIC_URL=.*$|SUPABASE_PUBLIC_URL=${public_url}|" \
+    -e "s|^GOATBASE_PUBLIC_URL=.*$|GOATBASE_PUBLIC_URL=${public_url}|" \
     -e "s|^API_EXTERNAL_URL=.*$|API_EXTERNAL_URL=${api_url}|" \
     -e "s|^SITE_URL=.*$|SITE_URL=${site_url}|" \
     -e "s|^PROXY_DOMAIN=.*$|PROXY_DOMAIN=${proxy_domain}|" \

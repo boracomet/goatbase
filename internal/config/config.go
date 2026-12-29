@@ -70,13 +70,13 @@ func Load(path string) (*Config, error) {
 		JWTExpiry:        envInt("JWT_EXPIRY", 3600),
 		AnonKey:          env("ANON_KEY", ""),
 		ServiceKey:       env("SERVICE_ROLE_KEY", ""),
-		PublishableKey:   env("SUPABASE_PUBLISHABLE_KEY", ""),
-		SecretKey:        env("SUPABASE_SECRET_KEY", ""),
+		PublishableKey:   renamed("PUBLISHABLE_KEY", ""),
+		SecretKey:        renamed("SECRET_KEY", ""),
 		AnonKeyAsym:      env("ANON_KEY_ASYMMETRIC", ""),
 		ServiceKeyAsym:   env("SERVICE_ROLE_KEY_ASYMMETRIC", ""),
-		DashboardUser:    env("DASHBOARD_USERNAME", "supabase"),
+		DashboardUser:    env("DASHBOARD_USERNAME", "goatbase"),
 		DashboardPass:    env("DASHBOARD_PASSWORD", ""),
-		PublicURL:        strings.TrimRight(env("SUPABASE_PUBLIC_URL", "http://localhost:8000"), "/"),
+		PublicURL:        strings.TrimRight(renamed("PUBLIC_URL", "http://localhost:8000"), "/"),
 		SiteURL:          env("SITE_URL", "http://localhost:3000"),
 		Schemas:          list(env("PGRST_DB_SCHEMAS", "public,graphql_public")),
 		ExtraSearchPath:  list(env("PGRST_DB_EXTRA_SEARCH_PATH", "public")),
@@ -127,7 +127,7 @@ func Load(path string) (*Config, error) {
 func (c *Config) sign(role string) string {
 	enc := base64.RawURLEncoding.EncodeToString
 	now := time.Now().Unix()
-	p, _ := json.Marshal(map[string]any{"role": role, "iss": "supabase", "iat": now, "exp": now + 5*365*24*3600})
+	p, _ := json.Marshal(map[string]any{"role": role, "iss": "goatbase", "iat": now, "exp": now + 5*365*24*3600})
 	s := enc([]byte(`{"alg":"HS256","typ":"JWT"}`)) + "." + enc(p)
 	m := hmac.New(sha256.New, []byte(c.JWTSecret))
 	m.Write([]byte(s))
@@ -200,6 +200,9 @@ func env(k, def string) string {
 	}
 	return def
 }
+
+// renamed reads GOATBASE_<k>, or the name it has in a Supabase .env file.
+func renamed(k, def string) string { return env("GOATBASE_"+k, env("SUPABASE_"+k, def)) }
 
 func envInt(k string, def int) int {
 	if n, err := strconv.Atoi(os.Getenv(k)); err == nil {

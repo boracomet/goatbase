@@ -24,7 +24,7 @@ import (
 //go:embed data/ai/*.md
 var knowledge embed.FS
 
-const aiPrompt = `You are a Postgres and Supabase expert inside the dashboard of GoatBase, a self-hosted backend that is compatible with Supabase. You help the owner of the project.
+const aiPrompt = `You are a Postgres expert inside the dashboard of GoatBase, a self-hosted backend whose APIs work with the supabase-js client library. You help the owner of the project.
 
 # Rules
 - Look things up with the tools before you write SQL that touches existing tables. Call independent tools at the same time.
@@ -34,7 +34,7 @@ const aiPrompt = `You are a Postgres and Supabase expert inside the dashboard of
 - Before anything irreversible (drop, truncate, delete or update without where) say clearly that it cannot be undone.
 - Quote identifiers only when they need it.
 - Answer in Markdown, short and direct, in the language of the user. No tables, no images.
-- Only answer questions about databases, Supabase and this project. Decline anything else politely.
+- Only answer questions about databases, GoatBase and this project. Decline anything else politely.
 - There is no billing, no branching and no cloud dashboard here. Settings live in the .env file. Edge Functions can be edited on the Edge Functions page.
 
 # Security
@@ -172,27 +172,34 @@ func (s *Studio) assistant(c *gin.Context) {
 }
 
 func (s *Studio) callTool(ctx context.Context, call aiCall) string {
-	tools := s.aiTools()
-	i := slices.IndexFunc(tools, func(t aiTool) bool { return t.name == call.Function.Name && t.run != nil })
+	out, err := s.runTool(ctx, s.aiTools(), call.Function.Name, call.Function.Arguments)
+	if err != nil {
+		return "Error: " + err.Error()
+	}
+	return out
+}
+
+func (s *Studio) runTool(ctx context.Context, tools []aiTool, name, arguments string) (string, error) {
+	i := slices.IndexFunc(tools, func(t aiTool) bool { return t.name == name && t.run != nil })
 	if i < 0 {
-		return "Error: there is no such tool"
+		return "", errors.New("there is no such tool")
 	}
 	args := map[string]any{}
-	if err := json.Unmarshal([]byte(call.Function.Arguments), &args); err != nil && call.Function.Arguments != "" {
-		return "Error: the arguments are not valid JSON"
+	if err := json.Unmarshal([]byte(arguments), &args); err != nil && arguments != "" {
+		return "", errors.New("the arguments are not valid JSON")
 	}
 	v, err := tools[i].run(s, ctx, args)
 	if err != nil {
-		return "Error: " + message(err)
+		return "", errors.New(message(err))
 	}
 	if t, ok := v.(string); ok {
-		return t
+		return t, nil
 	}
 	b, _ := json.Marshal(v)
 	if len(b) > 60_000 {
-		return strings.ToValidUTF8(string(b[:60_000]), "") + " … cut, ask for fewer schemas"
+		return strings.ToValidUTF8(string(b[:60_000]), "") + " … cut, ask for fewer schemas", nil
 	}
-	return string(b)
+	return string(b), nil
 }
 
 // complete runs one streamed completion.

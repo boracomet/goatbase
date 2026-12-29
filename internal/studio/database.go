@@ -42,7 +42,6 @@ type screen struct {
 var errNotFound = errors.New("not found")
 
 func (s *Studio) databaseRoutes(p *gin.RouterGroup) {
-	docs := "https://supabase.com/docs/guides/database/"
 	list := func(sql string) func(*gin.Context, *Page) (row, error) {
 		return func(c *gin.Context, p *Page) (row, error) {
 			r, err := s.rows(c, sql, p.Schema)
@@ -58,18 +57,18 @@ func (s *Studio) databaseRoutes(p *gin.RouterGroup) {
 	screens := map[string]screen{
 		"tables":        {"tables", view{title: "Database Tables", load: s.pick(list(sqlTables), s.liteTables)}},
 		"tables/:oid":   {"columns", view{load: s.loadColumns}},
-		"functions":     {"functions", view{title: "Database Functions", docs: docs + "functions", load: list(sqlFunctions)}},
-		"triggers/data": {"triggers", view{title: "Database Triggers", desc: "Execute actions automatically when database events occur", docs: docs + "postgres/triggers", load: list(sqlTriggers)}},
+		"functions":     {"functions", view{title: "Database Functions", docs: guide + "functions", load: list(sqlFunctions)}},
+		"triggers/data": {"triggers", view{title: "Database Triggers", desc: "Execute actions automatically when database events occur", docs: guide + "triggers", load: list(sqlTriggers)}},
 		"triggers/event": {"eventtriggers", view{title: "Database Triggers", desc: "Execute actions automatically when database events occur",
-			docs: docs + "postgres/event-triggers", load: all(sqlEventTriggers)}},
+			docs: guide + "triggers", load: all(sqlEventTriggers)}},
 		"types":             {"types", view{title: "Database Enumerated Types", desc: "Custom data types that you can use in your database tables or functions", load: list(sqlTypes)}},
-		"extensions":        {"extensions", view{title: "Database Extensions", desc: "Manage what extensions are installed in your database", docs: docs + "extensions", load: all(sqlExtensions)}},
-		"indexes":           {"indexes", view{title: "Database Indexes", desc: "Improve query performance against your database", docs: docs + "query-optimization", load: s.pick(list(sqlIndexes), s.liteIndexes)}},
+		"extensions":        {"extensions", view{title: "Database Extensions", desc: "Manage what extensions are installed in your database", docs: guide + "extensions", load: all(sqlExtensions)}},
+		"indexes":           {"indexes", view{title: "Database Indexes", desc: "Improve query performance against your database", docs: guide + "indexes", load: s.pick(list(sqlIndexes), s.liteIndexes)}},
 		"publications":      {"publications", view{title: "Database Publications", load: all(sqlPublications)}},
 		"publications/:oid": {"publication", view{title: "Database Publications", load: s.loadPublication}},
-		"policies":          {"policies", view{title: "Policies", desc: "Manage Row Level Security policies for your tables", docs: docs + "postgres/row-level-security", load: s.loadPolicies}},
-		"roles":             {"roles", view{title: "Database Roles", desc: "Manage access control to your database through users, groups, and permissions", docs: docs + "postgres/roles", load: s.loadRoles}},
-		"migrations":        {"migrations", view{title: "Database Migrations", desc: "Track changes to your database over time", docs: "https://supabase.com/docs/guides/deployment/database-migrations", load: s.loadMigrations}},
+		"policies":          {"policies", view{title: "Policies", desc: "Manage Row Level Security policies for your tables", docs: guide + "row-level-security", load: s.loadPolicies}},
+		"roles":             {"roles", view{title: "Database Roles", desc: "Manage access control to your database through users, groups, and permissions", docs: guide + "roles", load: s.loadRoles}},
+		"migrations":        {"migrations", view{title: "Database Migrations", desc: "Track changes to your database over time", docs: guide + "migrations", load: s.loadMigrations}},
 		"settings":          {"settings", view{title: "Database Settings", desc: "Connections, security, and network configuration", width: "max-w-[768px]", load: s.pick(static(nil), s.liteSettings)}},
 	}
 	if s.lite != nil {
@@ -325,7 +324,7 @@ const (
 
 	sqlExtensions = `select e.name, e.default_version as version, e.installed_version as installed, coalesce(e.comment,'') as comment, n.nspname as schema,
  case when e.name in ('pg_graphql','pg_net','pg_cron','vector','wrappers','pgmq','pgaudit','pgtap','postgis','pgjwt','pg_stat_statements','uuid-ossp','http','plv8','rum','timescaledb','pgroonga','pg_partman','pg_repack','hypopg','index_advisor')
-  then 'https://supabase.com/docs/guides/database/extensions' else 'https://www.postgresql.org/docs/current/'||case when e.name='plpgsql' then 'plpgsql' else 'contrib' end||'.html' end as link
+  then 'https://boracomet.github.io/goatbase/docs/#extensions' else 'https://www.postgresql.org/docs/current/'||case when e.name='plpgsql' then 'plpgsql' else 'contrib' end||'.html' end as link
  from pg_available_extensions e left join pg_extension x on x.extname=e.name left join pg_namespace n on n.oid=x.extnamespace order by e.installed_version is null, 1`
 
 	sqlIndexes = `select i.indexrelid::int8 as oid, t.relname as table, x.relname as name, pg_get_indexdef(i.indexrelid) as def,

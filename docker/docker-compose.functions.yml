@@ -1,4 +1,4 @@
-# Edge Functions with Supabase's own edge-runtime (Deno).
+# Edge Functions with the open source edge-runtime (Deno).
 #   sh run.sh config add functions
 
 services:
@@ -27,13 +27,13 @@ services:
       SUPABASE_JWKS: ${JWT_JWKS:-{"keys":[]}}
 
       SUPABASE_URL: http://goatbase:8000
-      SUPABASE_PUBLIC_URL: ${SUPABASE_PUBLIC_URL}
+      SUPABASE_PUBLIC_URL: ${GOATBASE_PUBLIC_URL:-${SUPABASE_PUBLIC_URL:-}}
       # Legacy API keys (HS256-signed JWTs)
       SUPABASE_ANON_KEY: ${ANON_KEY}
       SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
       # New opaque API keys
-      SUPABASE_PUBLISHABLE_KEYS: "{\"default\":\"${SUPABASE_PUBLISHABLE_KEY:-}\"}"
-      SUPABASE_SECRET_KEYS: "{\"default\":\"${SUPABASE_SECRET_KEY:-}\"}"
+      SUPABASE_PUBLISHABLE_KEYS: "{\"default\":\"${GOATBASE_PUBLISHABLE_KEY:-${SUPABASE_PUBLISHABLE_KEY:-}}\"}"
+      SUPABASE_SECRET_KEYS: "{\"default\":\"${GOATBASE_SECRET_KEY:-${SUPABASE_SECRET_KEY:-}}\"}"
       SUPABASE_DB_URL: postgresql://postgres:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
       # TODO: Allow configuring VERIFY_JWT per function.
       VERIFY_JWT: "${FUNCTIONS_VERIFY_JWT}"

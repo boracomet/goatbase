@@ -30,6 +30,8 @@
 #   sh run.sh config add <name>      # add an override to COMPOSE_FILE in .env
 #   sh run.sh config remove <name>   # remove an override from COMPOSE_FILE in .env
 #   sh run.sh compose-config         # dump fully-resolved docker compose config
+#   sh run.sh tui                    # manage the project on a full screen
+#   sh run.sh cli <command>          # users, keys, password, sql, logs, status
 #   sh run.sh secrets                # print key passwords and API keys from .env
 #
 
@@ -197,6 +199,26 @@ case "$CMD" in
     migrate)
         exec docker compose exec -T goatbase goatbase migrate "$@"
         ;;
+    tui|cli)
+        # A second container of the same image, because these commands may
+        # change .env, which the server's container cannot see.
+        [ -f .env ] || { echo "ERROR: .env not found in $(pwd)" >&2; exit 1; }
+        [ "$CMD" = "tui" ] && set -- tui "$@"
+        [ $# -eq 0 ] && { echo "Usage: $(basename "$0") cli <command>, for example: cli users" >&2; exit 1; }
+        case "$1" in update) echo "Run 'sh update.sh' instead." >&2; exit 1 ;; esac
+        [ -t 0 ] && [ -t 1 ] && tty="-it" || tty="-i"
+        cid=$(docker compose ps -q --status running goatbase 2>/dev/null || true)
+        image=$(docker compose config --images goatbase | grep goatbase | head -n1)
+        before=$(cksum < .env)
+        rc=0
+        docker run --rm "$tty" --network "${cid:+container:}${cid:-none}" -v "$PWD:/project" -w /project \
+            -e TERM -e COLORTERM -e GOATBASE_URL=http://127.0.0.1:8000 "${image:-goatbase:latest}" "$@" || rc=$?
+        if [ -n "$cid" ] && [ "$before" != "$(cksum < .env)" ]; then
+            echo "Restarting with the new settings"
+            docker compose up -d --wait
+        fi
+        exit "$rc"
+        ;;
     pull)
         exec docker compose pull "$@"
         ;;
@@ -267,7 +289,7 @@ case "$CMD" in
             exit 1
         fi
         for var in POSTGRES_PASSWORD DASHBOARD_PASSWORD \
-                   SUPABASE_PUBLISHABLE_KEY SUPABASE_SECRET_KEY \
+                   GOATBASE_PUBLISHABLE_KEY GOATBASE_SECRET_KEY \
                    S3_PROTOCOL_ACCESS_KEY_ID S3_PROTOCOL_ACCESS_KEY_SECRET; do
             line=$(grep "^${var}=" .env | head -n1)
             if [ -n "$line" ]; then
@@ -295,6 +317,11 @@ Commands:
   logs [service]        Follow logs (optionally for a single service)
   inspect <service>     Inspect a service's container (forwards extra args to docker inspect)
   printenv <service>    Print a service's environment variables (one per line)
+  tui                   Manage the project on a full screen
+  cli <command>         Run a goatbase command: status, users, password, keys, sql, logs
+                        (sh run.sh cli users, sh run.sh cli password, sh run.sh cli -help)
+  import                Copy a whole Supabase project into this one
+  migrate [list]        Apply volumes/migrations/*.sql
   pull                  Pull all images
   config                Show the active COMPOSE_FILE list
   config add <name>     Add an override to COMPOSE_FILE in .env (short name or full filename)

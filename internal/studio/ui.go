@@ -7,6 +7,8 @@ import (
 	"html/template"
 	"reflect"
 	"strings"
+
+	"goatbase/internal/release"
 )
 
 //go:embed data/icons.json
@@ -125,12 +127,14 @@ func dict(kv ...any) (row, error) {
 
 func (s *Studio) funcs() template.FuncMap {
 	return template.FuncMap{
-		"icon":  icon,
-		"dict":  dict,
-		"list":  func(v ...any) []any { return v },
-		"asset": func() string { return s.asset },
-		"base":  func() string { return base },
-		"lite":  func() bool { return s.lite != nil },
+		"icon":    icon,
+		"dict":    dict,
+		"list":    func(v ...any) []any { return v },
+		"asset":   func() string { return s.asset },
+		"base":    func() string { return base },
+		"lite":    func() bool { return s.lite != nil },
+		"repo":    func() string { return Repo },
+		"version": func() string { return release.Version },
 		"cls": func(name string, extra ...string) (string, error) {
 			c, ok := classes[name]
 			if !ok {

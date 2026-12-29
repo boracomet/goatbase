@@ -1,4 +1,5 @@
-// GoatBase is a Supabase-compatible backend in one Go program.
+// GoatBase is a backend in one Go program: Auth, REST, Storage, Realtime and a
+// dashboard on PostgreSQL or SQLite.
 package main
 
 import (
@@ -23,15 +24,14 @@ import (
 	"goatbase/internal/logs"
 	"goatbase/internal/meta"
 	"goatbase/internal/realtime"
+	"goatbase/internal/release"
 	"goatbase/internal/rest"
 	"goatbase/internal/storage"
 	"goatbase/internal/studio"
 )
 
-var version = "dev"
-
 func main() {
-	envFile := flag.String("env", ".env", "configuration file, same format as Supabase's docker/.env")
+	envFile := flag.String("env", ".env", "configuration file, see docker/.env.example")
 	health := flag.Bool("health", false, "check a running instance and exit")
 	showVersion := flag.Bool("version", false, "print the version")
 	flag.Usage = func() { fmt.Fprintln(flag.CommandLine.Output(), usage); flag.PrintDefaults() }
@@ -44,7 +44,7 @@ func main() {
 		return
 	}
 	if *showVersion {
-		fmt.Println("goatbase", version)
+		fmt.Println("goatbase", release.Version)
 		return
 	}
 	if err := run(*envFile, *health); err != nil {
@@ -97,7 +97,8 @@ func run(envFile string, health bool) error {
 	if s.Rest, err = rest.New(ctx, cfg, verifier); err != nil {
 		return fmt.Errorf("rest: %w", err)
 	}
-	s.Studio = studio.New(cfg, admin, studio.Services{Auth: s.Auth, Storage: s.Storage, Rest: s.Rest, Logs: s.Logs})
+	panel := studio.New(cfg, admin, studio.Services{Auth: s.Auth, Storage: s.Storage, Rest: s.Rest, Logs: s.Logs})
+	s.Studio, s.MCP = panel, http.HandlerFunc(panel.MCP)
 	s.Meta = meta.New(admin, cfg)
 	return serve(ctx, cfg, s)
 }
@@ -115,7 +116,8 @@ func runLite(ctx context.Context, cfg *config.Config) error {
 	defer l.Close()
 	s := l.Services()
 	s.Logs = logs.New(cfg.LogSize)
-	s.Studio = studio.NewLite(cfg, l, studio.Services{Auth: s.Auth, Storage: s.Storage, Rest: s.Rest, Logs: s.Logs})
+	panel := studio.NewLite(cfg, l, studio.Services{Auth: s.Auth, Storage: s.Storage, Rest: s.Rest, Logs: s.Logs})
+	s.Studio, s.MCP = panel, http.HandlerFunc(panel.MCP)
 	return serve(ctx, cfg, s)
 }
 

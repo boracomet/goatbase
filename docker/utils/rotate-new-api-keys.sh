@@ -1,8 +1,8 @@
 #!/bin/sh
 #
-# Rotate opaque API keys for a self-hosted Supabase installation.
+# Rotate opaque API keys for a GoatBase installation.
 #
-# Regenerates SUPABASE_PUBLISHABLE_KEY and SUPABASE_SECRET_KEY
+# Regenerates GOATBASE_PUBLISHABLE_KEY and GOATBASE_SECRET_KEY
 # without touching the asymmetric key pair (JWKS) or JWT tokens.
 #
 # Usage:
@@ -73,7 +73,7 @@ trap 'rm -rf "$tmpdir"' EXIT
 $node_runner -e '
 const crypto = require("crypto");
 
-const PROJECT_REF = "supabase-self-hosted";
+const PROJECT_REF = "goatbase";
 
 function generateOpaqueKey(prefix) {
     const random = crypto.randomBytes(17).toString("base64url").slice(0, 22);
@@ -88,16 +88,16 @@ function generateOpaqueKey(prefix) {
 const publishableKey = generateOpaqueKey("sb_publishable_");
 const secretKey = generateOpaqueKey("sb_secret_");
 
-console.log("SUPABASE_PUBLISHABLE_KEY=" + publishableKey);
-console.log("SUPABASE_SECRET_KEY=" + secretKey);
+console.log("GOATBASE_PUBLISHABLE_KEY=" + publishableKey);
+console.log("GOATBASE_SECRET_KEY=" + secretKey);
 ' > "$tmpdir/output"
 
-SUPABASE_PUBLISHABLE_KEY=$(grep '^SUPABASE_PUBLISHABLE_KEY=' "$tmpdir/output" | cut -d= -f2-)
-SUPABASE_SECRET_KEY=$(grep '^SUPABASE_SECRET_KEY=' "$tmpdir/output" | cut -d= -f2-)
+GOATBASE_PUBLISHABLE_KEY=$(grep '^GOATBASE_PUBLISHABLE_KEY=' "$tmpdir/output" | cut -d= -f2-)
+GOATBASE_SECRET_KEY=$(grep '^GOATBASE_SECRET_KEY=' "$tmpdir/output" | cut -d= -f2-)
 
 echo ""
-echo "SUPABASE_PUBLISHABLE_KEY=${SUPABASE_PUBLISHABLE_KEY}"
-echo "SUPABASE_SECRET_KEY=${SUPABASE_SECRET_KEY}"
+echo "GOATBASE_PUBLISHABLE_KEY=${GOATBASE_PUBLISHABLE_KEY}"
+echo "GOATBASE_SECRET_KEY=${GOATBASE_SECRET_KEY}"
 echo ""
 
 if [ "$ask_before_write" = "yes" ]; then
@@ -114,7 +114,7 @@ echo "Updating .env (previous file saved as .env.old)..."
 # One backup per run: sed -i.old in the loop would overwrite it on every pass.
 cp -p .env .env.old
 
-for var in SUPABASE_PUBLISHABLE_KEY SUPABASE_SECRET_KEY; do
+for var in GOATBASE_PUBLISHABLE_KEY GOATBASE_SECRET_KEY; do
     eval "val=\$$var"
     if grep -q "^${var}=" .env; then
         sed -i.tmp -e "s|^${var}=.*$|${var}=${val}|" .env

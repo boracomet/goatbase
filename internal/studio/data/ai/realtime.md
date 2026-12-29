@@ -1,4 +1,4 @@
-# Supabase Realtime Implementation Guide
+# GoatBase Realtime Implementation Guide
 
 ## Core Rules
 
@@ -144,7 +144,7 @@ WITH CHECK (
 ## Client Implementation
 
 ### Broadcasting from Client
-You can send broadcast messages using the Supabase client libraries:
+You can send broadcast messages using the GoatBase client libraries:
 
 ```javascript
 const myChannel = supabase.channel('room:123:messages', {

@@ -24,6 +24,7 @@ type Services struct {
 	Logs                                *logs.Buffer // nil: requests are not recorded
 	Auth, Rest, Realtime, Storage, Meta http.Handler
 	Studio                              http.Handler // keeps the full path
+	MCP                                 http.Handler // for AI tools, with the secret key
 }
 
 const sandbox = "default-src 'none'; media-src 'self'; style-src 'unsafe-inline'; sandbox"
@@ -81,7 +82,7 @@ func New(cfg *config.Config, s Services) http.Handler {
 	r.Any("/functions/v1/*path", sandboxed, g.functions())
 	r.Any("/pg/*path", cors(regexp.MustCompile(`^(`+regexp.QuoteMeta(cfg.PublicURL)+`|https?://(localhost|127\.0\.0\.1)(:[0-9]+)?)$`)), g.keys, g.requireKey, g.serviceOnly, mount("/pg", s.Meta))
 	deny := func(c *gin.Context) { c.String(403, "RBAC: access denied") }
-	r.Any("/mcp", deny)
+	r.Any("/mcp", g.keys, g.requireSecret, func(c *gin.Context) { serve(s.MCP, c) })
 	r.Any("/api/mcp", deny)
 	r.NoRoute(g.dashboard, func(c *gin.Context) {
 		c.Status(200) // gin presets 404 for NoRoute
@@ -224,6 +225,18 @@ func (g *gw) requireKey(c *gin.Context) {
 	if !g.isService(c) && !eq(k, g.cfg.AnonKey) && !eq(k, g.cfg.AnonKeyAsym) {
 		c.Data(401, "text/plain", []byte("Unauthorized"))
 		c.Abort()
+	}
+}
+
+// requireSecret takes the secret key as a bearer token too, the only form that
+// most AI tools can send. Browsers get no CORS headers.
+func (g *gw) requireSecret(c *gin.Context) {
+	if t, ok := strings.CutPrefix(c.GetHeader("Authorization"), "Bearer "); ok && c.GetHeader("apikey") == "" {
+		c.Request.Header.Set("apikey", g.swap(strings.TrimSpace(t)))
+	}
+	if !g.isService(c) && !eq(c.GetHeader("apikey"), g.cfg.SecretKey) {
+		c.Header("WWW-Authenticate", "Bearer")
+		c.AbortWithStatusJSON(401, gin.H{"message": "Send a secret key: Authorization: Bearer <key>"})
 	}
 }
 

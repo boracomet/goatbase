@@ -29,6 +29,12 @@ import (
 
 const base = "/project/default"
 
+// Repo is the home of the project; guide its manual.
+const (
+	Repo  = "https://github.com/boracomet/goatbase"
+	guide = "https://boracomet.github.io/goatbase/docs/#"
+)
+
 // Services are called in-process, with the service key.
 type Services struct {
 	Auth, Storage, Rest http.Handler
@@ -77,6 +83,7 @@ func (s *Studio) build() *Studio {
 	s.serviceRoutes(p)
 	s.screenRoutes(p)
 	s.logRoutes(p)
+	s.statusRoutes(p)
 	r.NoRoute(func(c *gin.Context) {
 		c.Status(http.StatusNotFound)
 		s.render(c, "notfound", &Page{Title: "Page not found"})

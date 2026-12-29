@@ -1,10 +1,10 @@
-# PostgreSQL RLS in Supabase: Condensed Guide
+# PostgreSQL RLS in GoatBase: Condensed Guide
 
 ## What is RLS?
-Row-Level Security (RLS) restricts which table rows are visible or modifiable by users, defined through security policies. In Supabase, enabling RLS applies these filters automatically—no app code changes are needed. When combined with Supabase Auth, relevant `WHERE` clauses are injected based on the user's identity or JWT claims.
+Row-Level Security (RLS) restricts which table rows are visible or modifiable by users, defined through security policies. In GoatBase, enabling RLS applies these filters automatically—no app code changes are needed. When combined with GoatBase Auth, relevant `WHERE` clauses are injected based on the user's identity or JWT claims.
 
 ## Core Concepts
-- **Enable RLS:** By default, Supabase Dashboard tables have RLS enabled. For SQL-created tables, use:
+- **Enable RLS:** By default, GoatBase Dashboard tables have RLS enabled. For SQL-created tables, use:
   ```sql
   ALTER TABLE table_name ENABLE ROW LEVEL SECURITY;
   ```
@@ -27,16 +27,16 @@ CREATE POLICY name ON table
   [WITH CHECK (expression)];
 ```
 
-## Supabase Auth Functions
+## GoatBase Auth Functions
 - `auth.uid()`: Returns the current user's UUID (for direct user access control).
 - `auth.jwt()`: Retrieves the full JWT token (use to access custom claims, e.g., tenant or role).
 
-## Supabase Built-In Roles
+## GoatBase Built-In Roles
 - `anon`: Public/unauthenticated users.
 - `authenticated`: Logged-in users.
 - `service_role`: Full access, bypasses RLS.
 
-## RLS Patterns in Supabase
+## RLS Patterns in GoatBase
 ### User Ownership (Single-Tenant)
 ```sql
 -- Users access only their own data
@@ -155,4 +155,4 @@ Define policies appropriate to the table's access model (see RLS Policies sectio
 **Error recovery:** If a query fails with a permission error, read the `hint` field in the error response — it will indicate missing grants and allow you to self-correct.
 
 ## Complex RLS
-To learn more about advanced RLS patterns, use the `search_docs` tool to search the Supabase documentation for relevant topics. Before each use of the tool, state the intended query and desired outcome in one sentence. After each external search or code change, validate results in 1-2 lines and decide on the next step or propose a correction if necessary.
+To learn more about advanced RLS patterns, use the `search_docs` tool to search the GoatBase documentation for relevant topics. Before each use of the tool, state the intended query and desired outcome in one sentence. After each external search or code change, validate results in 1-2 lines and decide on the next step or propose a correction if necessary.

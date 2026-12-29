@@ -1,4 +1,4 @@
-# Supabase Storage Access Guide
+# GoatBase Storage Access Guide
 
 ## Buckets and RLS
 Storage bucket visibility and RLS are separate controls:
