@@ -136,18 +136,9 @@ func (s *Studio) funcs() template.FuncMap {
 			}
 			return strings.TrimSpace(c + " " + strings.Join(extra, " ")), nil
 		},
-		"join": func(v any, sep string) string { return strings.Join(strs(v), sep) },
-		"plural": func(v any, one string) string {
-			n := int(reflect.ValueOf(v).Int())
-			if n == 1 {
-				return fmt.Sprintf("%d %s", n, one)
-			}
-			if strings.HasSuffix(one, "x") {
-				return fmt.Sprintf("%d %ses", n, one)
-			}
-			return fmt.Sprintf("%d %ss", n, one)
-		},
-		"lower": strings.ToLower,
+		"join":   func(v any, sep string) string { return strings.Join(strs(v), sep) },
+		"plural": plural,
+		"lower":  strings.ToLower,
 		"if2": func(c any, a, b string) string {
 			if c == true {
 				return a
@@ -195,4 +186,14 @@ func strs(v any) []string {
 		return out
 	}
 	return nil
+}
+
+func plural(v any, one string) string {
+	n, end := int(reflect.ValueOf(v).Int()), "s"
+	if n == 1 {
+		end = ""
+	} else if strings.HasSuffix(one, "x") {
+		end = "es"
+	}
+	return fmt.Sprintf("%d %s%s", n, one, end)
 }

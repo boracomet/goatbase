@@ -56,10 +56,15 @@ func New(cfg *config.Config, db *pgxpool.Pool, svc Services) *Studio {
 	home := func(c *gin.Context) { c.Redirect(http.StatusTemporaryRedirect, base) }
 	r.GET("/", home)
 	r.GET("/project", home)
+	r.GET("/account/me", func(c *gin.Context) {
+		s.render(c, "screens", &Page{Title: "Preferences", Section: "Preferences", Menu: []MenuGroup{{Items: []MenuItem{{Name: "Preferences", Href: "/account/me"}}}}, Data: row{"view": "account"}})
+	})
 	p := r.Group(base)
 	s.databaseRoutes(p)
 	s.editorRoutes(p)
 	s.sqlRoutes(p)
+	s.serviceRoutes(p)
+	s.screenRoutes(p)
 	r.NoRoute(func(c *gin.Context) {
 		c.Status(http.StatusNotFound)
 		s.render(c, "notfound", &Page{Title: "Page not found"})
@@ -119,6 +124,7 @@ type Page struct {
 type MenuGroup struct {
 	Title string
 	Items []MenuItem
+	Exact bool // active only on its own page, not on pages below it
 }
 type MenuItem struct {
 	Name, Href       string
@@ -144,11 +150,17 @@ func (s *Studio) render(c *gin.Context, name string, p *Page) {
 	if p.Theme = p.ThemePref; p.Theme == "system" {
 		p.Theme = "dark"
 	}
+	var active *MenuItem // the most exact match wins
 	for _, g := range p.Menu {
 		for i := range g.Items {
-			h := g.Items[i].Href
-			g.Items[i].Active = p.Path == h || strings.HasPrefix(p.Path, h+"/")
+			it := &g.Items[i]
+			if (p.Path == it.Href || !g.Exact && strings.HasPrefix(p.Path, it.Href+"/")) && (active == nil || len(it.Href) > len(active.Href)) {
+				active = it
+			}
 		}
+	}
+	if active != nil {
+		active.Active = true
 	}
 	s.execute(c, name, "layout", p)
 }

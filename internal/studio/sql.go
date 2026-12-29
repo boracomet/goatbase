@@ -43,12 +43,7 @@ func (s *Studio) sqlRoutes(p *gin.RouterGroup) {
 	})
 }
 
-func (s *Studio) snippetDir() string {
-	if d := os.Getenv("SNIPPETS_MANAGEMENT_FOLDER"); d != "" {
-		return d
-	}
-	return "volumes/snippets"
-}
+func (s *Studio) snippetDir() string { return s.cfg.SnippetsDir }
 
 var snippetName = regexp.MustCompile(`^[\p{L}\p{N}_][\p{L}\p{N}_ .,()+-]{0,119}$`)
 

@@ -17,6 +17,7 @@ type Form struct {
 	Dialog                       bool
 	Fields                       []Field
 	Table                        *tableDraft // set for the table and column forms
+	User                         row         // the user sheet
 }
 
 type Field struct {
@@ -56,8 +57,14 @@ func (s *Studio) formRoutes(p *gin.RouterGroup) {
 		"index": {s.indexForm, s.saveIndex}, "view-index": {open: s.viewIndex}, "view-migration": {open: s.viewMigration},
 		"role": {s.roleForm, s.saveRole}, "policy": {s.policyForm, s.savePolicy}, "extension": {s.extensionForm, s.saveExtension},
 		"row": {s.rowForm, s.saveRow}, "table": {s.tableForm, s.saveTable}, "column": {s.columnForm, s.saveColumn}, "duplicate-table": {s.duplicateForm, s.duplicateTable},
+		"user": {s.userForm, s.createUser}, "invite": {s.inviteForm, s.inviteUser}, "view-user": {open: s.viewUser},
+		"bucket": {s.bucketForm, s.saveBucket}, "cron": {s.cronForm, s.saveCron}, "queue": {s.queueForm, s.saveQueue}, "queue-send": {s.sendForm, s.sendMessage},
+		"secret": {s.secretForm, s.saveSecret}, "webhook": {s.webhookForm, s.saveWebhook}, "wrapper": {s.wrapperForm, s.saveWrapper}, "wrapper-table": {s.wrapperTableForm, s.saveWrapperTable},
 	}
 	actions := map[string]action{
+		"user": s.userAction, "bucket": s.bucketAction, "lint-rule": s.lintRule, "backend": s.backendAction, "reset-statements": s.resetStatements,
+		"cron": s.cronAction, "queue": s.queueAction, "drop-secret": s.dropSecret, "drop-wrapper": s.dropWrapper,
+		"install": s.installExtension, "drop-function-files": s.deleteFunction,
 		"drop-relation": s.dropRelation, "drop-column": s.dropColumn,
 		"drop-function": s.dropBy(`select format('drop %s %s', case prokind when 'p' then 'procedure' when 'a' then 'aggregate' else 'function' end, oid::regprocedure) as sql from pg_proc where oid=$1`, "Function deleted"),
 		"drop-trigger":  s.dropBy(`select format('drop trigger %I on %s', tgname, tgrelid::regclass) as sql from pg_trigger where oid=$1 and not tgisinternal`, "Trigger deleted"),
@@ -551,7 +558,7 @@ func (s *Studio) dropRole(c *gin.Context) (result, error) {
 // ---- policies
 
 func (s *Studio) policyForm(c *gin.Context) (*Form, error) {
-	r := row{"permissive": true, "command": "SELECT", "using": "", "check": ""}
+	r := row{"permissive": true, "command": "SELECT", "using": c.Query("start"), "check": c.Query("start")}
 	f := &Form{Title: "Create a new Row Level Security policy", Submit: "Save policy", Width: "w-full lg:w-1/2 lg:min-w-[600px]"}
 	table := oid(c.Query("table"))
 	if id := oid(c.Query("oid")); id != 0 {

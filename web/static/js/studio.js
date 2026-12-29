@@ -44,7 +44,7 @@ export function openPop(trigger, node, at) {
   if (trigger.hasAttribute('data-popover')) el.style.minWidth = t.width + 'px'
   const left = trigger.hasAttribute('data-menu') ? t.right - p.width : t.left
   el.style.left = Math.max(8, Math.min(left, innerWidth - p.width - 8)) + 'px'
-  el.style.top = (t.bottom + p.height + 8 > innerHeight && t.top > p.height ? t.top - p.height - 4 : t.bottom + 4) + 'px'
+  el.style.top = Math.max(8, Math.min(t.bottom + p.height + 8 > innerHeight && t.top > p.height ? t.top - p.height - 4 : t.bottom + 4, innerHeight - p.height - 8)) + 'px'
   trigger.dataset.state = 'open'; trigger.setAttribute('aria-expanded', 'true')
   pop = { el, trigger, top: trigger.getBoundingClientRect().top }
   $('input,[role=menuitem]', el)?.focus({ preventScroll: true })
@@ -115,6 +115,12 @@ const actions = {
   user: b => openPop(b, $('#usermenu').content.cloneNode(true)),
   sql: () => location.assign(base + '/sql/new'),
   search: b => palette(b),
+  sidebar: () => document.querySelector('[data-collapse]')?.click(),
+}
+for (const n of ['connect', 'help', 'advisor', 'assistant']) actions[n] = async b => {
+  b.disabled = true
+  try { const r = await fetch(`${base}/_/panel/${n}`); const t = await r.text(); r.ok ? mount(t, b) : toast(JSON.parse(t).message, true) }
+  catch (e) { toast('The panel could not be opened.', true) } finally { b.disabled = false }
 }
 function palette(b) {
   const el = mount($('#palette').innerHTML, b)
@@ -137,6 +143,9 @@ document.addEventListener('click', e => {
   if (b.dataset.theme) { document.cookie = `theme=${b.dataset.theme};path=/;max-age=31536000;samesite=lax`; return location.reload() }
   if (b.dataset.copy !== undefined) { navigator.clipboard.writeText(b.dataset.copy).then(() => toast('Copied to clipboard')); return }
   const opener = pop?.el.contains(b) ? pop.trigger : b
+  if (b.dataset.post) { b.disabled = true; return post(`${base}/_/action/${b.dataset.post}`).then(done, x => { b.disabled = false; toast(x.message, true) }) }
+  if (b.dataset.reveal !== undefined) { const i = b.parentElement.querySelector('[data-secret]'), v = i.value; i.value = i.dataset.secret; i.dataset.secret = v; b.textContent = b.textContent.trim() === 'Reveal' ? 'Hide' : 'Reveal'; return }
+  if (b.dataset.ctab) { const o = b.closest('[data-overlay]'); $$('[data-ctab]', o).forEach(x => x.setAttribute('aria-selected', x === b)); $$('[data-cpane]', o).forEach((x, i) => { x.hidden = i !== +b.dataset.ctab }); return }
   if (b.dataset.confirm) { closePop(); return confirmBox(b) }
   if (b.dataset.form) { closePop(); return openForm(b.dataset.form, opener) }
   if (b.dataset.action && actions[b.dataset.action]) return actions[b.dataset.action](b)
@@ -151,7 +160,7 @@ document.addEventListener('click', e => {
     const r = d.firstElementChild; $('template', box).before(r); $('input:not([type=hidden])', r).focus()
   }
 })
-document.addEventListener('change', e => { const f = e.target.closest('form'); if (f) showIf(f) })
+document.addEventListener('change', e => { if (e.target.matches('form[data-autosubmit] select')) return e.target.form.requestSubmit(); const f = e.target.closest('form'); if (f) showIf(f) })
 document.addEventListener('submit', async e => {
   const f = e.target
   if (!f.closest('[data-overlay]')) return

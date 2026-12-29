@@ -29,3 +29,14 @@ select.gb-plain{field-sizing:content;background-image:none}
 .rdg:before{display:none!important}
 label:has(>.gb-search){min-width:0;flex:1 1 0;width:auto}
 input.gb-search{box-sizing:border-box;width:100%!important;min-width:0}
+.gb-dots{background-image:radial-gradient(var(--border) 1px,transparent 1px);background-size:25px 25px;touch-action:none;cursor:grab}
+.gb-results td button[data-menu],.gb-results td [data-filemenu]{vertical-align:middle}
+.monaco-editor{outline:0!important}
+input.gb-search.gb-w44{width:176px!important;padding:0 8px!important;height:26px!important}
+input.gb-search.gb-w52{width:208px!important;padding:0 8px!important}
+input.gb-search.gb-w240{width:240px!important;padding:0 8px!important;height:26px!important}
+input.gb-w64{width:256px!important}
+select.gb-w112{width:112px!important}
+.gb-w370{width:370px}
+.gb-half{width:50%!important}
+[data-popper] [role=menu]{max-height:min(420px,calc(100vh - 16px));overflow-y:auto}
