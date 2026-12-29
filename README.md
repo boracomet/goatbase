@@ -51,6 +51,12 @@ const goatbase = createClient('http://localhost:8000', 'sb_publishable_…')
 | MCP server for AI tools | ✓ | ✓ |
 | Import of a whole Supabase project, migrations | ✓ | |
 
+## GoatBase in 90 seconds
+
+<a href="https://boracomet.github.io/goatbase/#film"><img src="site/img/film.jpg" width="720" alt="Watch the film: GoatBase answers 3.5 times as many reads as official Supabase"></a>
+
+[Watch the film](https://boracomet.github.io/goatbase/#film), with sound.
+
 ## Benchmarks
 
 Requests in one second with 32 at the same time, over HTTP and with row level security on. Higher is better.
