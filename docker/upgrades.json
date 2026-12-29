@@ -1,0 +1,11 @@
+{
+  "_schema": {
+    "description": "Releases that need a manual step, read by update.sh. Keys are versions without the v, for example 0.2.0.",
+    "fields": {
+      "breaking": "bool - ask before applying",
+      "gate": "string|null - script to run before this release",
+      "migration_guide_url": "string|null",
+      "requires": "string[] - steps shown to the user"
+    }
+  }
+}

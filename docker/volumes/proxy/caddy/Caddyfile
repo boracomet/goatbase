@@ -1,0 +1,6 @@
+{$PROXY_DOMAIN} {
+    # Gobibase asks for the dashboard password itself.
+    reverse_proxy gobibase:8000
+
+    header -server
+}

@@ -1,0 +1,28 @@
+# HTTPS with Caddy; certificates are issued automatically for PROXY_DOMAIN.
+#   sh run.sh config add caddy
+
+services:
+  gobibase:
+    ports: !reset []
+
+  caddy:
+    container_name: gobibase-caddy
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    depends_on:
+      gobibase:
+        condition: service_healthy
+    environment:
+      PROXY_DOMAIN: ${PROXY_DOMAIN}
+    volumes:
+      - ./volumes/proxy/caddy:/etc/caddy
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

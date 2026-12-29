@@ -1,0 +1,32 @@
+# HTTPS with nginx and Let's Encrypt for PROXY_DOMAIN.
+#   sh run.sh config add nginx
+
+services:
+  gobibase:
+    ports: !reset []
+
+  nginx:
+    container_name: gobibase-nginx
+    image: jonasal/nginx-certbot:6.2.0-nginx1.31.11
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      gobibase:
+        condition: service_healthy
+    environment:
+      PROXY_DOMAIN: ${PROXY_DOMAIN}
+      CERTBOT_EMAIL: ${CERTBOT_EMAIL}
+    command:
+      - /bin/bash
+      - -c
+      - |
+        envsubst '$${PROXY_DOMAIN}' < /etc/nginx/gobibase-nginx.conf.tpl > /etc/nginx/user_conf.d/nginx.conf && \
+        /scripts/start_nginx_certbot.sh
+    volumes:
+      - ./volumes/proxy/nginx/gobibase-nginx.conf.tpl:/etc/nginx/gobibase-nginx.conf.tpl:ro
+      - nginx_letsencrypt:/etc/letsencrypt
+
+volumes:
+  nginx_letsencrypt:

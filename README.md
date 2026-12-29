@@ -1,0 +1,49 @@
+# Gobibase
+
+Supabase'in self-hosted sürümünün Go ile yeniden yazımı: aynı API'ler, aynı Studio ekranları, aynı `.env` dosyası. On bir konteyner yerine iki tane çalışır: tek bir Go programı ve `supabase/postgres`.
+
+Gobibase bağımsız bir projedir; Supabase ile bağlantısı yoktur.
+
+## Kurulum
+
+Gerekenler: Docker (Compose eklentisiyle), `git`, `openssl`.
+
+```sh
+sh docker/setup.sh          # gobibase-project klasörünü, anahtarları ve imajı oluşturur
+cd gobibase-project
+sh run.sh start
+sh run.sh secrets           # panel parolası ve API anahtarları
+```
+
+Panel `http://localhost:8000` adresinde açılır. `setup.sh` Linux'ta eksik paketleri de kurar; macOS'ta ya da Docker zaten kuruluysa `--skip-deps` ekleyin.
+
+| Komut | İşi |
+|---|---|
+| `sh run.sh start` / `stop` / `status` / `logs` | Servisleri yönetir |
+| `sh run.sh config add functions` | Edge Functions'ı açar (resmî `edge-runtime`) |
+| `sh run.sh config add caddy` veya `nginx` | `PROXY_DOMAIN` için HTTPS |
+| `sh run.sh config add pgbouncer` | Bağlantı havuzu |
+| `sh run.sh config add rustfs` | Dosyaları S3 uyumlu depoda tutar |
+| `sh update.sh` | Yeni sürüme geçirir (`GOBIBASE_REPO_URL` gerekir) |
+| `sh reset.sh` | **Tüm verileri siler** |
+
+## Servisler
+
+| Adres | Karşılığı |
+|---|---|
+| `/` | Studio |
+| `/auth/v1` | Auth (GoTrue) |
+| `/rest/v1`, `/graphql/v1` | PostgREST, `pg_graphql` |
+| `/storage/v1` | Storage: S3 protokolü, TUS ve görsel dönüştürme dahil |
+| `/realtime/v1` | Realtime |
+| `/functions/v1` | Edge Functions (isteğe bağlı) |
+
+## Geliştirme
+
+```sh
+go run ./cmd/gobibase -env .env
+go test ./...
+go test -tags compat ./compat/...   # resmî Supabase ile karşılaştırma
+```
+
+Karşılaştırma testleri çalışan bir resmî kurulum ister; ayarları her test paketinin başında yazar. Plan ve bilinen eksikler: [PLAN.md](PLAN.md). Lisanslar: [NOTICE](NOTICE).

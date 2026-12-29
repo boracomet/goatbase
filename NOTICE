@@ -1,0 +1,31 @@
+Gobibase
+
+Gobibase is an independent project. It is not made, sponsored or endorsed by
+Supabase. "Supabase" is a trademark of Supabase, Inc. and is used here only to
+say what Gobibase is compatible with.
+
+It contains or derives from the work below. The licence texts are in
+third_party/licenses.
+
+Supabase (Studio styles, layouts and texts, SQL, Docker setup)
+  https://github.com/supabase/supabase, Apache License 2.0
+  Changed: the screens are Go templates, the scripts and compose files are
+  adapted to Gobibase.
+Supabase Auth, v2.201.0 (internal/gotrue)
+  https://github.com/supabase/auth, MIT License
+  Changed: packages moved, started inside the Gobibase process.
+Supabase Realtime (internal/realtime: SQL and behaviour, rewritten in Go)
+  https://github.com/supabase/realtime, Apache License 2.0
+Supabase Storage (internal/storage: SQL and behaviour, rewritten in Go)
+  https://github.com/supabase/storage, Apache License 2.0
+PostgREST (internal/rest: SQL and behaviour, rewritten in Go)
+  https://github.com/PostgREST/postgrest, MIT License
+Monaco Editor (web/static/monaco)
+  https://github.com/microsoft/monaco-editor, MIT License
+Inter, Source Code Pro and Manrope (web/static/fonts)
+  SIL Open Font License 1.1
+
+Logos in web/static/img/icons belong to their owners and only name the services
+that an integration connects to.
+
+Go modules are listed in go.mod, each under its own licence.

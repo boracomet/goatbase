@@ -5,10 +5,9 @@ name: gobibase
 services:
   gobibase:
     container_name: gobibase
-    image: gobibase:latest
-    build:
-      context: ..
-      dockerfile: docker/Dockerfile
+    # Built by setup.sh and update.sh; "docker compose pull" skips it.
+    image: ${GOBIBASE_IMAGE:-gobibase:latest}
+    pull_policy: never
     restart: unless-stopped
     depends_on:
       db:
@@ -20,7 +19,9 @@ services:
       GOBIBASE_LISTEN: ":8000"
       GOBIBASE_DATA_DIR: /data
     volumes:
-      - ./volumes/data:/data
+      - ./volumes/storage:/data/storage:z
+      - ./volumes/snippets:/data/snippets:z
+      - ./volumes/functions:/data/functions:z
 
   db:
     container_name: gobibase-db
