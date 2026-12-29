@@ -25,6 +25,10 @@ type Services struct {
 
 const sandbox = "default-src 'none'; media-src 'self'; style-src 'unsafe-inline'; sandbox"
 
+// openAuth lists the Auth endpoints that browsers and identity providers open
+// without an API key.
+var openAuth = regexp.MustCompile(`^/(verify|callback|authorize|\.well-known/(jwks\.json|oauth-authorization-server|openid-configuration)|sso/saml/(acs|metadata))(/|$)|^/oauth/(authorize|clients/register|token|userinfo)$`)
+
 type gw struct {
 	cfg       *config.Config
 	translate bool // the opaque sb_ keys are configured
@@ -40,16 +44,16 @@ func New(cfg *config.Config, s Services) http.Handler {
 
 	open := []gin.HandlerFunc{cors(nil), g.keys}
 	auth := mount("/auth/v1", s.Auth)
-	for _, p := range []string{"/verify", "/callback", "/authorize", "/.well-known/jwks.json", "/.well-known/oauth-authorization-server",
-		"/.well-known/openid-configuration", "/sso/saml/acs", "/sso/saml/metadata", "/oauth/authorize", "/oauth/clients/register", "/oauth/token", "/oauth/userinfo"} {
-		r.Any("/auth/v1"+p, append(open, auth)...)
-	}
 	r.Any("/.well-known/oauth-authorization-server/auth/v1", append(open, func(c *gin.Context) {
 		c.Request.URL.Path, c.Request.URL.RawPath = "/.well-known/oauth-authorization-server", ""
 		serve(s.Auth, c)
 	})...)
 	guarded := []gin.HandlerFunc{cors(nil), g.keys, g.requireKey}
-	r.Any("/auth/v1/*path", append(guarded, auth)...)
+	r.Any("/auth/v1/*path", cors(nil), g.keys, func(c *gin.Context) {
+		if !openAuth.MatchString(c.Param("path")) {
+			g.requireKey(c)
+		}
+	}, auth)
 	r.Any("/rest/v1/*path", append([]gin.HandlerFunc{sandboxed}, append(guarded, g.openAPIOnlyForService, mount("/rest/v1", s.Rest))...)...)
 	graphql := func(c *gin.Context) {
 		c.Request.URL.Path, c.Request.URL.RawPath = "/rpc/graphql", ""
