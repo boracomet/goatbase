@@ -56,6 +56,9 @@ func (s *Server) authenticate(token string) (identity, error) {
 		if errors.Is(err, jwt.ErrExpired) {
 			return identity{}, errors.New(msgExpired)
 		}
+		if strings.Contains(err.Error(), "signing method") {
+			return identity{}, errors.New(`"alg" (Algorithm) Header Parameter value not allowed`)
+		}
 		return identity{}, errors.New(msgSignature)
 	}
 	if err := checkTimes(claims); err != nil {

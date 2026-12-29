@@ -1,0 +1,2 @@
+-- Commented to have oriole compatability
+-- ALTER TABLE realtime.subscription SET LOGGED;

@@ -1,0 +1,2 @@
+-- Commented to have oriole compatability
+-- ALTER TABLE realtime.messages SET LOGGED;

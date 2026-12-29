@@ -1,0 +1,1 @@
+GRANT USAGE ON SCHEMA realtime TO postgres WITH GRANT OPTION;
