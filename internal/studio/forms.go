@@ -16,6 +16,7 @@ type Form struct {
 	Title, Submit, Action, Width string
 	Dialog                       bool
 	Fields                       []Field
+	Table                        *tableDraft // set for the table and column forms
 }
 
 type Field struct {
@@ -24,6 +25,8 @@ type Field struct {
 	Values                                              []string
 	On, Required, ReadOnly, Wide                        bool
 	Rows                                                int
+	Note, State                                         string // for a cell: its type, and whether it is set
+	Nullable, Long                                      bool
 }
 type Option struct {
 	Value, Label string
@@ -52,6 +55,7 @@ func (s *Studio) formRoutes(p *gin.RouterGroup) {
 		"function": {s.functionForm, s.saveFunction}, "trigger": {s.triggerForm, s.saveTrigger}, "type": {s.typeForm, s.saveType},
 		"index": {s.indexForm, s.saveIndex}, "view-index": {open: s.viewIndex}, "view-migration": {open: s.viewMigration},
 		"role": {s.roleForm, s.saveRole}, "policy": {s.policyForm, s.savePolicy}, "extension": {s.extensionForm, s.saveExtension},
+		"row": {s.rowForm, s.saveRow}, "table": {s.tableForm, s.saveTable}, "column": {s.columnForm, s.saveColumn}, "duplicate-table": {s.duplicateForm, s.duplicateTable},
 	}
 	actions := map[string]action{
 		"drop-relation": s.dropRelation, "drop-column": s.dropColumn,
@@ -158,7 +162,14 @@ func (s *Studio) dropRelation(c *gin.Context) (result, error) {
 	if kind == "" {
 		kind = "table"
 	}
-	return done(strings.ToUpper(kind[:1]) + kind[1:] + " deleted"), s.exec(c, "drop "+kind+" "+ident(t["schema"].(string), t["name"].(string)))
+	return done(strings.ToUpper(kind[:1]) + kind[1:] + " deleted"), s.exec(c, "drop "+kind+" "+ident(t["schema"].(string), t["name"].(string))+cascade(c))
+}
+
+func cascade(c *gin.Context) string {
+	if c.Query("cascade") == "1" {
+		return " cascade"
+	}
+	return ""
 }
 
 func (s *Studio) dropColumn(c *gin.Context) (result, error) {
@@ -167,7 +178,7 @@ func (s *Studio) dropColumn(c *gin.Context) (result, error) {
 	if err != nil {
 		return nil, err
 	}
-	return done("Column deleted"), s.exec(c, r["sql"].(string))
+	return done("Column deleted"), s.exec(c, r["sql"].(string)+cascade(c))
 }
 
 func (s *Studio) publicationEvent(c *gin.Context) (result, error) {

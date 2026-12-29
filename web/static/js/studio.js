@@ -18,7 +18,7 @@ export async function post(url, body) {
   return j
 }
 
-function done(j) {
+export function done(j) {
   if (j.message) sessionStorage.setItem('toast', j.message)
   if (j.redirect) location.assign(j.redirect)
   else location.reload()
@@ -33,22 +33,25 @@ function closePop() {
   pop.el.remove(); pop.trigger.dataset.state = 'closed'; pop.trigger.setAttribute('aria-expanded', 'false')
   pop = null
 }
-function openPop(trigger, node) {
+export function openPop(trigger, node, at) {
   closePop()
   const el = document.createElement('div')
   el.dataset.popper = ''
   el.append(node)
   document.body.append(el)
   for (const c of $$('input[type=checkbox]', el)) c.checked = filters[trigger.dataset.filterBy]?.has(c.value) ?? false
-  const t = trigger.getBoundingClientRect(), p = el.getBoundingClientRect()
+  const t = at ? { left: at.x, right: at.x, top: at.y, bottom: at.y, width: 0 } : trigger.getBoundingClientRect(), p = el.getBoundingClientRect()
   if (trigger.hasAttribute('data-popover')) el.style.minWidth = t.width + 'px'
   const left = trigger.hasAttribute('data-menu') ? t.right - p.width : t.left
   el.style.left = Math.max(8, Math.min(left, innerWidth - p.width - 8)) + 'px'
   el.style.top = (t.bottom + p.height + 8 > innerHeight && t.top > p.height ? t.top - p.height - 4 : t.bottom + 4) + 'px'
   trigger.dataset.state = 'open'; trigger.setAttribute('aria-expanded', 'true')
-  pop = { el, trigger, top: t.top }
+  pop = { el, trigger, top: trigger.getBoundingClientRect().top }
   $('input,[role=menuitem]', el)?.focus({ preventScroll: true })
+  return { el, close: closePop }
 }
+
+let added = 1000 // numbers of new columns stay clear of existing ones
 
 // ---- dialogs and sheets
 export function mount(html, opener) {
@@ -62,23 +65,34 @@ export function mount(html, opener) {
   return el
 }
 function closeOverlay(el) { el.remove(); el.opener?.focus?.() }
-async function openForm(name, opener) {
+export async function openForm(name, opener) {
   const r = await fetch(`${base}/_/form/${name}`)
   if (!r.ok) return toast((await r.json().catch(() => ({}))).message || 'The form could not be opened.', true)
   mount(await r.text(), opener)
 }
 function confirmBox(b) {
-  const el = mount($('#confirm').innerHTML, b)
-  $('h2', el).textContent = b.dataset.confirm
-  $('[data-body]', el).textContent = b.dataset.text || ''
-  const ok = $('[data-ok]', el), no = $('[data-close]', el)
-  $('span', ok).textContent = b.dataset.button || 'Confirm'
-  no.focus()
+  const url = b.dataset.actionUrl, all = document.createElement('input')
+  const el = confirmThen(b.dataset.confirm, b.dataset.text || '', b.dataset.button || 'Confirm', () => post(`${base}/_/action/${url}${all.checked ? '&cascade=1' : ''}`), b)
+  if (/^drop-(relation|column)/.test(url)) {
+    const l = document.createElement('label')
+    all.type = 'checkbox'; all.className = 'gb-check'; l.className = 'flex items-center gap-2 px-5 pb-4 text-sm'
+    l.append(all, 'Also delete everything that depends on it (cascade)'); $('[data-body]', el).after(l)
+  }
+}
+// confirmThen asks first; run may throw, which keeps the dialog open.
+export function confirmThen(title, text, button, run, opener) {
+  const el = mount($('#confirm').innerHTML, opener)
+  $('h2', el).textContent = title
+  $('[data-body]', el).textContent = text
+  const ok = $('[data-ok]', el)
+  $('span', ok).textContent = button
+  $('[data-close]', el).focus()
   ok.onclick = async () => {
     ok.disabled = true
-    try { done(await post(`${base}/_/action/${b.dataset.actionUrl}`)) }
+    try { const j = await run(); j ? done(j) : closeOverlay(el) }
     catch (e) { ok.disabled = false; const p = $('[data-error]', el); p.hidden = false; p.textContent = e.message }
   }
+  return el
 }
 
 // data-show-if="field=a|b" shows a field only for those values of another.
@@ -129,6 +143,13 @@ document.addEventListener('click', e => {
   if (b.matches('[role=switch]') && !b.disabled) return setSwitch(b, b.getAttribute('aria-checked') !== 'true')
   if (b.matches('[data-list-add]')) { b.before($('template', b.parentElement).content.cloneNode(true)); $$('input', b.parentElement).at(-1).focus() }
   if (b.matches('[data-list-remove]')) b.parentElement.remove()
+  if (b.matches('[data-setnull]')) { const c = b.parentElement, f = $('[name^="v:"]', c); f.value = ''; $('input[type=hidden]', c).value = 'null'; if (f.placeholder !== undefined) f.placeholder = 'NULL' }
+  if (b.matches('[data-delcol]')) b.closest('[data-colrow]').remove()
+  if (b.matches('[data-addcol]')) {
+    const box = b.closest('[data-columns]'), d = document.createElement('div')
+    d.innerHTML = $('template', box).innerHTML.replaceAll('cN.', `c${++added}.`).replaceAll('value="N"', `value="${added}"`)
+    const r = d.firstElementChild; $('template', box).before(r); $('input:not([type=hidden])', r).focus()
+  }
 })
 document.addEventListener('change', e => { const f = e.target.closest('form'); if (f) showIf(f) })
 document.addEventListener('submit', async e => {
@@ -137,7 +158,7 @@ document.addEventListener('submit', async e => {
   e.preventDefault()
   const ok = $('[type=submit]', f), err = $('[data-error]', f)
   ok.disabled = true; err.hidden = true
-  try { done(await post(f.action, new URLSearchParams(new FormData(f)))) }
+  try { done(await post(f.action, f.enctype === 'multipart/form-data' ? new FormData(f) : new URLSearchParams(new FormData(f)))) }
   catch (x) { ok.disabled = false; err.hidden = false; err.textContent = x.message }
 })
 document.addEventListener('keydown', e => {
@@ -165,7 +186,8 @@ function applyFilters() {
   }
 }
 document.addEventListener('input', e => {
-  const t = e.target
+  const t = e.target, cell = t.closest('[data-cellfield]')
+  if (cell) $('input[type=hidden]', cell).value = t.tagName === 'SELECT' && t.value === '' ? 'null' : 'value'
   if (t.matches('[data-filter-rows]')) { query = t.value.toLowerCase(); applyFilters() }
   if (t.matches('[data-filter-list]')) $$('a', t.closest('[data-popper]')).forEach(a => { a.hidden = !a.textContent.toLowerCase().includes(t.value.toLowerCase()) })
   const by = pop?.trigger.dataset.filterBy

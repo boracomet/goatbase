@@ -164,6 +164,9 @@ func (s *Studio) funcs() template.FuncMap {
 		"sticky": func() string {
 			return "[&_tr>*:last-child]:sticky [&_tr>*:last-child]:z-38 [&_tr>*:last-child]:right-0 [&_td:last-child]:bg-surface-100 [&_th:last-child]:bg-200"
 		},
+		"ops": func() map[string]string { return filterOps },
+		"css": func(v string) template.CSS { return template.CSS(v) }, // only for widths built from numbers
+		"add": func(a, b int) int { return a + b },
 		"nav": func() [][2]string {
 			out := [][2]string{{"Project Overview", base}, {"Table Editor", base + "/editor"}, {"SQL Editor", base + "/sql/new"}}
 			for _, g := range databaseMenu() {

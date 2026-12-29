@@ -58,6 +58,8 @@ func New(cfg *config.Config, db *pgxpool.Pool, svc Services) *Studio {
 	r.GET("/project", home)
 	p := r.Group(base)
 	s.databaseRoutes(p)
+	s.editorRoutes(p)
+	s.sqlRoutes(p)
 	r.NoRoute(func(c *gin.Context) {
 		c.Status(http.StatusNotFound)
 		s.render(c, "notfound", &Page{Title: "Page not found"})
@@ -107,6 +109,7 @@ type Page struct {
 	Path                 string
 	Menu                 []MenuGroup
 	Warnings             bool
+	Side                 bool // the page has a side panel of its own
 	Schema               string
 	Schemas              []string
 	Search               string
