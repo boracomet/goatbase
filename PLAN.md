@@ -1,6 +1,26 @@
 # Gobibase: Supabase'in Go ile yeniden yazımı
 
-Araştırma tarihi: 29 Aralık 2026. Kaynak: Supabase depolarının o günkü ana dalları. Bu bir plandır; henüz kod yazılmadı ve hiçbir şey çalıştırılarak denenmedi.
+Araştırma tarihi: 29 Aralık 2026. Kaynak: Supabase depolarının o günkü ana dalları. İlk araştırma ve kararlar aşağıda; güncel durum hemen altta.
+
+## Durum
+
+PostgreSQL modu çalışıyor. Aşama 0-6 bitti, aşama 7 (SQLite) yazılıyor.
+
+| Parça | Durum |
+|---|---|
+| Auth, REST, Storage, Realtime, `/pg` | Go'da; resmî sunucularla karşılaştırma testleri `compat/` altında |
+| Studio | Go şablonlarıyla; loglar ve AI asistanı dahil |
+| Kurulum, güncelleme, Supabase'den taşıma, migration | Hazır, `docker/` ve `README.md` |
+| SQLite modu | Sunucu tarafı yazılıyor; paneli yok |
+
+Bilinen farklar:
+
+- Loglar yalnızca API isteklerini tutar, bellekte; PostgreSQL logları ve Logs Explorer yok.
+- `/pg/query/format`, `parse` ve `deparse` 501 döner: Go'da SQL ayrıştırıcı yok.
+- Asistan not defteri (notebook) oluşturmaz ve gerçek bir OpenAI anahtarıyla denenmedi.
+- Studio'da küçük görünüm farkları var: API Keys sekmeleri, kullanıcı tablosunun başlığı, şema diyagramında küçük harita, Integrations'ta kategori süzgeci.
+- Bağlantı havuzu Go'da değil, isteğe bağlı PgBouncer.
+- Bulut Supabase projesinden taşıma denenmedi; test resmî self-hosted kurulumla yapıldı.
 
 ## Sonuç
 
@@ -68,6 +88,12 @@ Pursae'de yönetim ekranları Go şablonlarıyla üretiliyor (86 sayfa şablonu,
 | Kurulum | 2 konteyner | Tek program, tek dosya |
 
 Çevrilemeyen bir RLS kuralı sessizce atlanmaz: tabloya erişim reddedilir.
+
+### Eklentiler
+
+PostgreSQL modunda taşınacak bir şey yok: `supabase/postgres` imajı `pgvector`, `pg_cron`, `pgmq`, `pg_net`, Vault, `pg_graphql` ve wrapper'ları içerir, ekranları da hazırdır. Eksik olanlardan sıradaki aday Stripe Sync Engine'dir.
+
+SQLite modunda bu eklentiler çalışmaz. Go ile yazmaya değer olanlar, sırasıyla: Webhooks, Cron, Queues, vektör araması. PostGIS gibi ağır olanlar kapsam dışıdır.
 
 ## Mimari
 
