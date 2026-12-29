@@ -1,0 +1,7 @@
+/gobibase
+/data/
+docker/.env
+docker/volumes/data/
+.env
+.env.*
+!.env.example
