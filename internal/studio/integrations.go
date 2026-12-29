@@ -517,7 +517,7 @@ func (s *Studio) saveWrapper(c *gin.Context) (result, error) {
 		return nil, errors.New("Use lowercase letters, numbers and underscores in the name.")
 	}
 	// The secrets go to Vault; the server only keeps their ids.
-	b := fmt.Sprintf("do $gobi$ declare o text[] := '{}'; k uuid; begin\nif not exists (select 1 from pg_foreign_data_wrapper where fdwname=%s) then create foreign data wrapper %s handler extensions.%s validator extensions.%s; end if;\n",
+	b := fmt.Sprintf("do $goat$ declare o text[] := '{}'; k uuid; begin\nif not exists (select 1 from pg_foreign_data_wrapper where fdwname=%s) then create foreign data wrapper %s handler extensions.%s validator extensions.%s; end if;\n",
 		literal(w.Name), ident(w.Name), ident(w.HandlerName), ident(w.ValidatorName))
 	for _, o := range w.Server.Options {
 		v := c.PostForm("o:" + o.Name)
@@ -533,12 +533,12 @@ func (s *Studio) saveWrapper(c *gin.Context) (result, error) {
 			b += fmt.Sprintf("o := o || format('%%I %%L', %s, %s);\n", literal(o.Name), quoteIn(v))
 		}
 	}
-	b += fmt.Sprintf("execute format('create server %%I foreign data wrapper %%I options (%%s)', %s, %s, array_to_string(o, ', ')); end $gobi$", literal(n+"_server"), literal(w.Name))
+	b += fmt.Sprintf("execute format('create server %%I foreign data wrapper %%I options (%%s)', %s, %s, array_to_string(o, ', ')); end $goat$", literal(n+"_server"), literal(w.Name))
 	return done("Successfully created " + w.Label + " foreign data wrapper"), s.exec(c, b)
 }
 
-// quoteIn is literal for text inside the $gobi$ block.
-func quoteIn(v string) string { return literal(strings.ReplaceAll(v, "$gobi$", "$gobi $")) }
+// quoteIn is literal for text inside the $goat$ block.
+func quoteIn(v string) string { return literal(strings.ReplaceAll(v, "$goat$", "$goat $")) }
 
 func (s *Studio) wrapperTableForm(c *gin.Context) (*Form, error) {
 	w, err := s.wrapperOf(c)

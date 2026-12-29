@@ -8,8 +8,8 @@ import (
 	"net/url"
 	"strings"
 
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/utilities"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/utilities"
 	"golang.org/x/exp/utf8string"
 )
 

@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"strings"
 
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/ctxkey"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/ctxkey"
 )
 
 // HeaderName is the Sb-Forwarded-For header name. It is all lowercase here as HTTP header names

@@ -10,14 +10,14 @@ import (
 	"strings"
 	"time"
 
-	"gobibase/internal/gotrue/api"
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/crypto"
-	"gobibase/internal/gotrue/mailer"
-	"gobibase/internal/gotrue/models"
-	"gobibase/internal/gotrue/tokens"
-	"gobibase/internal/gotrue/utilities"
-	litedb "gobibase/internal/lite/db"
+	"goatbase/internal/gotrue/api"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/crypto"
+	"goatbase/internal/gotrue/mailer"
+	"goatbase/internal/gotrue/models"
+	"goatbase/internal/gotrue/tokens"
+	"goatbase/internal/gotrue/utilities"
+	litedb "goatbase/internal/lite/db"
 )
 
 // Kinds of one-time tokens.

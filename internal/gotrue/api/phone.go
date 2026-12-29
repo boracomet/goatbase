@@ -9,12 +9,12 @@ import (
 	"time"
 
 	"github.com/pkg/errors"
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/api/sms_provider"
-	"gobibase/internal/gotrue/crypto"
-	"gobibase/internal/gotrue/hooks/v0hooks"
-	"gobibase/internal/gotrue/models"
-	"gobibase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/api/sms_provider"
+	"goatbase/internal/gotrue/crypto"
+	"goatbase/internal/gotrue/hooks/v0hooks"
+	"goatbase/internal/gotrue/models"
+	"goatbase/internal/gotrue/storage"
 )
 
 var e164Format = regexp.MustCompile("^[1-9][0-9]{1,14}$")

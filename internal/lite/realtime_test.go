@@ -174,7 +174,7 @@ grant select on keyless to anon;`)
 	f.same("revoked", open.changes(0))
 
 	for _, c := range []map[string]any{{"event": "*", "schema": "auth", "table": "users"}, {"event": "*", "schema": "public", "table": "auth.users"},
-		{"event": "*", "schema": "storage", "table": "objects"}, {"event": "*", "schema": "public", "table": "gobibase.tables"}, {"event": "*", "schema": "public", "table": "nope"},
+		{"event": "*", "schema": "storage", "table": "objects"}, {"event": "*", "schema": "public", "table": "goatbase.tables"}, {"event": "*", "schema": "public", "table": "nope"},
 		{"event": "*", "schema": "public", "table": "notes", "filter": "nope=eq.1"}, {"event": "*", "schema": "public", "table": "notes", "filter": "id=eq.x"},
 		{"event": "*", "schema": "public", "table": "notes", "filter": `id"=eq.1`}} {
 		if got := f.phoenix().listen("x", f.svc, c); !strings.HasPrefix(got, "error: Unable to subscribe") {

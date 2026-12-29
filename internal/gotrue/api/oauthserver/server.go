@@ -1,9 +1,9 @@
 package oauthserver
 
 import (
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/storage"
-	"gobibase/internal/gotrue/tokens"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/tokens"
 )
 
 // Server represents the OAuth 2.1 server functionality

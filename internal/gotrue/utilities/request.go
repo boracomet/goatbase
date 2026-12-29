@@ -9,8 +9,8 @@ import (
 	"regexp"
 	"strings"
 
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/sbff"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/sbff"
 )
 
 func getIPAddressWithXFF(r *http.Request) string {

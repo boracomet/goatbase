@@ -10,7 +10,7 @@ import (
 	"github.com/gobuffalo/pop/v6/logging"
 	"github.com/sirupsen/logrus"
 	"go.opentelemetry.io/otel"
-	"gobibase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/conf"
 )
 
 const (

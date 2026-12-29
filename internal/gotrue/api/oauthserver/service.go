@@ -14,9 +14,9 @@ import (
 
 	"github.com/gofrs/uuid"
 	"github.com/pkg/errors"
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/models"
-	"gobibase/internal/gotrue/utilities"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/models"
+	"goatbase/internal/gotrue/utilities"
 )
 
 // validateRedirectURIList validates a list of redirect URIs

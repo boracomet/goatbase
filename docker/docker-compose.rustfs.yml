@@ -26,11 +26,11 @@ services:
         condition: service_healthy
     entrypoint: >
       /bin/sh -ec "
-      rc alias set gobibase-rustfs http://rustfs:9000 ${MINIO_ROOT_USER} ${MINIO_ROOT_PASSWORD} &&
-      rc mb --ignore-existing gobibase-rustfs/${GLOBAL_S3_BUCKET}
+      rc alias set goatbase-rustfs http://rustfs:9000 ${MINIO_ROOT_USER} ${MINIO_ROOT_PASSWORD} &&
+      rc mb --ignore-existing goatbase-rustfs/${GLOBAL_S3_BUCKET}
       "
 
-  gobibase:
+  goatbase:
     depends_on:
       rustfs-createbucket:
         condition: service_completed_successfully

@@ -545,7 +545,7 @@ func (s *Studio) customRole(c *gin.Context) (string, error) {
 	}
 	n := r["name"].(string)
 	if systemRoles[n] || n == "postgres" || strings.HasPrefix(n, "pg_") {
-		return "", errors.New("This role is managed by Gobibase and cannot be changed.")
+		return "", errors.New("This role is managed by GoatBase and cannot be changed.")
 	}
 	return n, nil
 }

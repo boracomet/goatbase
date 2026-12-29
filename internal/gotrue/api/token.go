@@ -6,14 +6,14 @@ import (
 
 	"github.com/gofrs/uuid"
 
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/crypto"
-	"gobibase/internal/gotrue/hooks/v0hooks"
-	"gobibase/internal/gotrue/metering"
-	"gobibase/internal/gotrue/models"
-	"gobibase/internal/gotrue/observability"
-	"gobibase/internal/gotrue/storage"
-	"gobibase/internal/gotrue/tokens"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/crypto"
+	"goatbase/internal/gotrue/hooks/v0hooks"
+	"goatbase/internal/gotrue/metering"
+	"goatbase/internal/gotrue/models"
+	"goatbase/internal/gotrue/observability"
+	"goatbase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/tokens"
 )
 
 // Aliases for backward compatibility

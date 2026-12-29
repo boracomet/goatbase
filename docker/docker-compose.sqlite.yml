@@ -3,10 +3,10 @@
 #   sh run.sh config add sqlite
 
 services:
-  gobibase:
+  goatbase:
     depends_on: !reset null
     environment:
-      GOBIBASE_DB: sqlite
+      GOATBASE_DB: sqlite
     volumes:
       # A volume, because SQLite's shared memory file needs a real file system.
       - sqlite-data:/data

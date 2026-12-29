@@ -4,8 +4,8 @@ import (
 	"github.com/go-webauthn/webauthn/protocol"
 	"github.com/go-webauthn/webauthn/webauthn"
 	"github.com/sirupsen/logrus"
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/models"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/models"
 )
 
 // logCrossOriginWebAuthnCeremony logs a verified WebAuthn ceremony that was called from an

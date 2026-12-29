@@ -1,5 +1,5 @@
 import { toast } from 'studio'
-const base = '/project/default', key = 'gobibase-assistant'
+const base = '/project/default', key = 'goatbase-assistant'
 const el = (tag, cls = '', text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e }
 
 // Markdown becomes DOM nodes, never HTML, so an answer cannot inject anything.

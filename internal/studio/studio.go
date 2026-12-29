@@ -21,10 +21,10 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"gobibase/internal/config"
-	"gobibase/internal/lite"
-	"gobibase/internal/logs"
-	"gobibase/web"
+	"goatbase/internal/config"
+	"goatbase/internal/lite"
+	"goatbase/internal/logs"
+	"goatbase/web"
 )
 
 const base = "/project/default"

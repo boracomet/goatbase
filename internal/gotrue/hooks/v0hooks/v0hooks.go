@@ -7,10 +7,10 @@ import (
 
 	"github.com/gofrs/uuid"
 	"github.com/golang-jwt/jwt/v5"
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/mailer"
-	"gobibase/internal/gotrue/models"
-	"gobibase/internal/gotrue/utilities"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/mailer"
+	"goatbase/internal/gotrue/models"
+	"goatbase/internal/gotrue/utilities"
 )
 
 type Name string

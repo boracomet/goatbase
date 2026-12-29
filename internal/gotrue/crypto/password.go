@@ -14,7 +14,7 @@ import (
 
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
-	"gobibase/internal/gotrue/observability"
+	"goatbase/internal/gotrue/observability"
 
 	"golang.org/x/crypto/argon2"
 	"golang.org/x/crypto/bcrypt"

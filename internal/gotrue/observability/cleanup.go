@@ -4,7 +4,7 @@ import (
 	"context"
 	"sync"
 
-	"gobibase/internal/gotrue/utilities"
+	"goatbase/internal/gotrue/utilities"
 )
 
 var (

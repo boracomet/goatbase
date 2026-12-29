@@ -10,9 +10,9 @@ import (
 
 	"github.com/pkg/errors"
 	"github.com/sirupsen/logrus"
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/observability"
-	"gobibase/internal/gotrue/utilities"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/observability"
+	"goatbase/internal/gotrue/utilities"
 )
 
 // Common error messages during signup flow

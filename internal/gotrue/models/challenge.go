@@ -9,8 +9,8 @@ import (
 
 	"github.com/go-webauthn/webauthn/webauthn"
 	"github.com/gofrs/uuid"
-	"gobibase/internal/gotrue/crypto"
-	"gobibase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/crypto"
+	"goatbase/internal/gotrue/storage"
 )
 
 type Challenge struct {

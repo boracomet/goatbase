@@ -18,7 +18,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"gobibase/internal/config"
+	"goatbase/internal/config"
 )
 
 const maxBody = 3 << 20

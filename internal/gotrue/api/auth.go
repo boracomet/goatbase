@@ -9,11 +9,11 @@ import (
 
 	"github.com/gofrs/uuid"
 	jwt "github.com/golang-jwt/jwt/v5"
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/api/shared"
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/models"
-	"gobibase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/api/shared"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/models"
+	"goatbase/internal/gotrue/storage"
 )
 
 // requireAuthentication checks incoming requests for tokens presented using the Authorization header.

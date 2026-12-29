@@ -14,19 +14,19 @@ import (
 	"syscall"
 	"time"
 
-	"gobibase/internal/config"
-	"gobibase/internal/migrate"
-	"gobibase/internal/storage"
+	"goatbase/internal/config"
+	"goatbase/internal/migrate"
+	"goatbase/internal/storage"
 
 	"github.com/jackc/pgx/v5"
 )
 
 const usage = `Commands:
-  gobibase                     start the server
-  gobibase migrate             apply supabase/migrations, like "supabase db push"
-  gobibase migrate list        compare the files with the database
-  gobibase migrate new <name>  create an empty migration
-  gobibase import              copy a whole Supabase project into this Gobibase
+  goatbase                     start the server
+  goatbase migrate             apply supabase/migrations, like "supabase db push"
+  goatbase migrate list        compare the files with the database
+  goatbase migrate new <name>  create an empty migration
+  goatbase import              copy a whole Supabase project into this GoatBase
 
 Options of the server:`
 
@@ -39,13 +39,13 @@ func command(envFile string, args []string) error {
 	case "import":
 		return runImport(ctx, envFile, args[1:])
 	}
-	return fmt.Errorf("unknown command %q, see gobibase -help", args[0])
+	return fmt.Errorf("unknown command %q, see goatbase -help", args[0])
 }
 
 func loadPostgres(envFile string) (*config.Config, error) {
 	cfg, err := config.Load(envFile)
 	if err == nil && cfg.SQLite {
-		err = errors.New("this command needs PostgreSQL, but GOBIBASE_DB is sqlite")
+		err = errors.New("this command needs PostgreSQL, but GOATBASE_DB is sqlite")
 	}
 	return cfg, err
 }
@@ -56,7 +56,7 @@ func runMigrate(ctx context.Context, envFile string, args []string) error {
 		verb, args = args[0], args[1:]
 	}
 	def := "supabase/migrations"
-	if d := os.Getenv("GOBIBASE_DATA_DIR"); d != "" {
+	if d := os.Getenv("GOATBASE_DATA_DIR"); d != "" {
 		if _, err := os.Stat(def); err != nil {
 			def = filepath.Join(d, "migrations")
 		}
@@ -71,7 +71,7 @@ func runMigrate(ctx context.Context, envFile string, args []string) error {
 	if verb == "new" {
 		name := f.Arg(0)
 		if name == "" || strings.ContainsAny(name, `/\`) {
-			return errors.New("usage: gobibase migrate new <name>")
+			return errors.New("usage: goatbase migrate new <name>")
 		}
 		if err := os.MkdirAll(*dir, 0o755); err != nil {
 			return err
@@ -93,7 +93,7 @@ func runMigrate(ctx context.Context, envFile string, args []string) error {
 		if err != nil {
 			return err
 		}
-		dsn = cfg.DSN("postgres", "gobibase_migrate")
+		dsn = cfg.DSN("postgres", "goatbase_migrate")
 	}
 	files, err := migrate.Local(*dir, os.Stderr)
 	if err != nil {
@@ -179,20 +179,20 @@ The source is only read. Set these in the environment:
 		f.PrintDefaults()
 	}
 	cron := f.Bool("run-cron", false, "start the cron jobs at once instead of importing them paused")
-	force := f.Bool("force", false, "import although this Gobibase already has data")
+	force := f.Bool("force", false, "import although this GoatBase already has data")
 	only := f.Bool("files-only", false, "copy only the Storage files, after an earlier import")
 	f.Parse(args)
 	cfg, err := loadPostgres(envFile)
 	if err != nil {
 		return err
 	}
-	dsn := cfg.DSN("postgres", "gobibase_import")
+	dsn := cfg.DSN("postgres", "goatbase_import")
 	source := os.Getenv("SOURCE_DB_URL")
 	if source == "" && !*only {
 		fmt.Print("Connection string of the Supabase database: ")
 		line, _ := bufio.NewReader(os.Stdin).ReadString('\n')
 		if source = strings.TrimSpace(line); source == "" {
-			return errors.New("SOURCE_DB_URL is not set, see gobibase import -help")
+			return errors.New("SOURCE_DB_URL is not set, see goatbase import -help")
 		}
 	}
 	if !*only {

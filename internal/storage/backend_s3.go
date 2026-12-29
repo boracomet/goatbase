@@ -18,7 +18,7 @@ import (
 	"strings"
 	"time"
 
-	"gobibase/internal/config"
+	"goatbase/internal/config"
 )
 
 // s3Backend keeps objects in an S3 compatible service.

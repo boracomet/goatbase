@@ -9,10 +9,10 @@ import (
 	"github.com/gobuffalo/pop/v6"
 	"github.com/gofrs/uuid"
 	"github.com/pkg/errors"
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/crypto"
-	"gobibase/internal/gotrue/storage"
-	"gobibase/internal/gotrue/utilities"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/crypto"
+	"goatbase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/utilities"
 )
 
 // RefreshToken is the database model for refresh tokens.

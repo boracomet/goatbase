@@ -11,10 +11,10 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"gobibase/internal/config"
-	"gobibase/internal/db"
-	"gobibase/internal/jwt"
-	litedb "gobibase/internal/lite/db"
+	"goatbase/internal/config"
+	"goatbase/internal/db"
+	"goatbase/internal/jwt"
+	litedb "goatbase/internal/lite/db"
 )
 
 // apiVersion is the storage-api release this port was compared with.
@@ -40,7 +40,7 @@ type Server struct {
 
 // New migrates the storage schema and returns the handler.
 func New(ctx context.Context, cfg *config.Config, v *jwt.Verifier) (http.Handler, error) {
-	dsn := cfg.DSN("supabase_storage_admin", "gobibase_storage")
+	dsn := cfg.DSN("supabase_storage_admin", "goatbase_storage")
 	pool, err := db.Open(ctx, dsn, maxPool)
 	if err != nil {
 		return nil, err

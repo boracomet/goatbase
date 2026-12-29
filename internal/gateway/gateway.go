@@ -14,8 +14,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"gobibase/internal/config"
-	"gobibase/internal/logs"
+	"goatbase/internal/config"
+	"goatbase/internal/logs"
 )
 
 // Services are the handlers behind the gateway. Every handler sees the path

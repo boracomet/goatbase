@@ -53,7 +53,7 @@ commit;`)
 		"create temp table x (a int)":                                                   "0A000",
 		"create function f() returns int":                                               "0A000",
 		"vacuum into '/tmp/x'":                                                          "0A000",
-		`delete from "gobibase.policies"`:                                               "42501",
+		`delete from "goatbase.policies"`:                                               "42501",
 		"drop table auth.users":                                                         "42501",
 		"alter table auth.users drop column x":                                          "42501",
 		"alter table storage.objects disable row level security":                        "42501",

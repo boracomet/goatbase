@@ -4,7 +4,7 @@ import (
 	"context"
 	"sync"
 
-	"gobibase/internal/gotrue/ctxkey"
+	"goatbase/internal/gotrue/ctxkey"
 )
 
 var requestIDKey = ctxkey.New[string]("request_id")

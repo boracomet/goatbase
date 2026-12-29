@@ -13,8 +13,8 @@ import (
 
 	"github.com/fsnotify/fsnotify"
 	"github.com/sirupsen/logrus"
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/conf/confload"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/conf/confload"
 	"golang.org/x/sync/errgroup"
 )
 

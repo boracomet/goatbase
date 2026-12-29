@@ -1,4 +1,4 @@
-// Package lite is Gobibase without PostgreSQL: Auth, REST, Storage and
+// Package lite is GoatBase without PostgreSQL: Auth, REST, Storage and
 // Realtime on one SQLite file, for small projects.
 package lite
 
@@ -7,13 +7,13 @@ import (
 	"os"
 	"path/filepath"
 
-	"gobibase/internal/config"
-	"gobibase/internal/gateway"
-	"gobibase/internal/jwt"
-	litedb "gobibase/internal/lite/db"
-	"gobibase/internal/realtime"
-	"gobibase/internal/rest"
-	"gobibase/internal/storage"
+	"goatbase/internal/config"
+	"goatbase/internal/gateway"
+	"goatbase/internal/jwt"
+	litedb "goatbase/internal/lite/db"
+	"goatbase/internal/realtime"
+	"goatbase/internal/rest"
+	"goatbase/internal/storage"
 )
 
 // Server holds the services and their database.
@@ -23,13 +23,13 @@ type Server struct {
 	stop context.CancelFunc
 }
 
-// New opens <data dir>/gobibase.db, creating it if needed. Auth reads its
+// New opens <data dir>/goatbase.db, creating it if needed. Auth reads its
 // options from the GOTRUE_* environment like GoTrue, see config.ExportAuthEnv.
 func New(ctx context.Context, cfg *config.Config, v *jwt.Verifier) (*Server, error) {
 	if err := os.MkdirAll(cfg.DataDir, 0o700); err != nil {
 		return nil, err
 	}
-	db, err := litedb.Open(ctx, filepath.Join(cfg.DataDir, "gobibase.db"))
+	db, err := litedb.Open(ctx, filepath.Join(cfg.DataDir, "goatbase.db"))
 	if err != nil {
 		return nil, err
 	}

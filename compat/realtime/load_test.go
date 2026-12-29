@@ -30,7 +30,7 @@ func TestIdleConnections(t *testing.T) {
 		out, _ := exec.Command("ps", "-o", "time=", "-p", pid).Output()
 		return strings.TrimSpace(string(out))
 	}
-	r := &run{TB: t, target: gobibase}
+	r := &run{TB: t, target: goatbase}
 	warm := r.dial("warm", "2.0.0")
 	warm.join("1", "rl_load", `{}`)
 	warm.expect(1)

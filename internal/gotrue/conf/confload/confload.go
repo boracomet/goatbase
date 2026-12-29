@@ -8,7 +8,7 @@ import (
 
 	"github.com/joho/godotenv"
 	"github.com/kelseyhightower/envconfig"
-	"gobibase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/conf"
 )
 
 // LoadFile calls godotenv.Load() when the given filename is empty ignoring any

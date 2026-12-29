@@ -16,7 +16,7 @@ import (
 
 	"github.com/joho/godotenv"
 	"github.com/sirupsen/logrus"
-	"gobibase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/conf"
 )
 
 type Option interface {

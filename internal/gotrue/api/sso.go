@@ -5,9 +5,9 @@ import (
 
 	"github.com/crewjam/saml"
 	"github.com/gofrs/uuid"
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/models"
-	"gobibase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/models"
+	"goatbase/internal/gotrue/storage"
 )
 
 type SingleSignOnParams struct {

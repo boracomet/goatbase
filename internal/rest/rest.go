@@ -17,9 +17,9 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"gobibase/internal/config"
-	"gobibase/internal/db"
-	"gobibase/internal/jwt"
+	"goatbase/internal/config"
+	"goatbase/internal/db"
+	"goatbase/internal/jwt"
 )
 
 // state is replaced as a whole on every reload.
@@ -39,7 +39,7 @@ type server struct {
 // New starts the service. The handler sees paths without the public prefix.
 // Until the schema cache is loaded it answers 503.
 func New(ctx context.Context, cfg *config.Config, v *jwt.Verifier) (http.Handler, error) {
-	pool, err := db.Open(ctx, cfg.DSN("authenticator", "gobibase_rest"), 10)
+	pool, err := db.Open(ctx, cfg.DSN("authenticator", "goatbase_rest"), 10)
 	if err != nil {
 		return nil, err
 	}
@@ -125,7 +125,7 @@ func (s *server) listen(ctx context.Context) {
 }
 
 func (s *server) listenOnce(ctx context.Context, connected func()) error {
-	c, err := pgx.Connect(ctx, s.cfg.DSN("authenticator", "gobibase_rest_listener"))
+	c, err := pgx.Connect(ctx, s.cfg.DSN("authenticator", "goatbase_rest_listener"))
 	if err != nil {
 		return err
 	}

@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	"github.com/coreos/go-oidc/v3/oidc"
-	"gobibase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/conf"
 	"golang.org/x/oauth2"
 )
 

@@ -6,9 +6,9 @@ import (
 	"context"
 	"fmt"
 
-	"gobibase/internal/gotrue/api/apitask"
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/mailer"
+	"goatbase/internal/gotrue/api/apitask"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/mailer"
 )
 
 // New will return a Client that runs a task in the background that will later

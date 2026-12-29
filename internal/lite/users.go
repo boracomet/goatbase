@@ -11,10 +11,10 @@ import (
 
 	"github.com/gofrs/uuid"
 
-	"gobibase/internal/gotrue/models"
-	"gobibase/internal/gotrue/storage"
-	"gobibase/internal/gotrue/tokens"
-	litedb "gobibase/internal/lite/db"
+	"goatbase/internal/gotrue/models"
+	"goatbase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/tokens"
+	litedb "goatbase/internal/lite/db"
 )
 
 // q is a statement of our own with its parameters.

@@ -7,8 +7,8 @@ import (
 	"io"
 	"net/http"
 
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/utilities"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/utilities"
 	"golang.org/x/oauth2"
 )
 

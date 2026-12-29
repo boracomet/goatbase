@@ -3,8 +3,8 @@ package shared
 import (
 	"context"
 
-	"gobibase/internal/gotrue/ctxkey"
-	"gobibase/internal/gotrue/models"
+	"goatbase/internal/gotrue/ctxkey"
+	"goatbase/internal/gotrue/models"
 )
 
 var (

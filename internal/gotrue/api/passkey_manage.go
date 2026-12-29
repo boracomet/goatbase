@@ -8,10 +8,10 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/gofrs/uuid"
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/models"
-	"gobibase/internal/gotrue/storage"
-	"gobibase/internal/gotrue/utilities"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/models"
+	"goatbase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/utilities"
 )
 
 // PasskeyListItem is the response shape for a single passkey in the list and management endpoints.

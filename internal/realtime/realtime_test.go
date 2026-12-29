@@ -16,7 +16,7 @@ import (
 	"github.com/coder/websocket"
 	gojwt "github.com/golang-jwt/jwt/v5"
 
-	"gobibase/internal/jwt"
+	"goatbase/internal/jwt"
 )
 
 const secret = "a-test-secret-with-enough-characters"

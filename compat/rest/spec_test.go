@@ -17,9 +17,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"gobibase/internal/config"
-	"gobibase/internal/jwt"
-	"gobibase/internal/rest"
+	"goatbase/internal/config"
+	"goatbase/internal/jwt"
+	"goatbase/internal/rest"
 )
 
 const specSecret = "reallyreallyreallyreallyverysafe"
@@ -67,7 +67,7 @@ func TestSpecs(t *testing.T) {
 				if c.Config != sc.name {
 					continue
 				}
-				// In Gobibase the gateway answers CORS.
+				// In GoatBase the gateway answers CORS.
 				cors := slices.ContainsFunc(c.Headers, func(h header) bool { return h[0] == "Origin" })
 				all.check(t, c, official, ours, cors, normalisePlan)
 			}

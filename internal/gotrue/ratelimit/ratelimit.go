@@ -3,7 +3,7 @@ package ratelimit
 import (
 	"time"
 
-	"gobibase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/conf"
 )
 
 // Limiter is the interface implemented by rate limiters.

@@ -14,7 +14,7 @@ import (
 	"github.com/jmoiron/sqlx"
 	"github.com/pkg/errors"
 	"github.com/sirupsen/logrus"
-	"gobibase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/conf"
 )
 
 // Connection is the interface a storage provider must implement. Do not copy

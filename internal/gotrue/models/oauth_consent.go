@@ -8,7 +8,7 @@ import (
 
 	"github.com/gofrs/uuid"
 	"github.com/pkg/errors"
-	"gobibase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/storage"
 )
 
 // OAuthServerConsent represents user consent for an OAuth server client's access to specific scopes

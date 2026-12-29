@@ -12,9 +12,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"gobibase/internal/config"
-	"gobibase/internal/jwt"
-	litedb "gobibase/internal/lite/db"
+	"goatbase/internal/config"
+	"goatbase/internal/jwt"
+	litedb "goatbase/internal/lite/db"
 )
 
 // NewLite starts the service of the SQLite mode: the same handlers and files,
@@ -153,7 +153,7 @@ func (q *request) liteListBuckets(o bucketQuery) (list []*bucket, err error) {
 			return err
 		}
 		if o.search != "" {
-			b.W(" WHERE gobi_like(name, ").Arg("%" + escapeLike(o.search) + "%").W(", 1)")
+			b.W(" WHERE goat_like(name, ").Arg("%" + escapeLike(o.search) + "%").W(", 1)")
 		}
 		if o.sort != "" { // a schema enum, never free text
 			b.W(" ORDER BY ", litedb.Quote(o.sort))

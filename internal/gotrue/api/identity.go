@@ -8,11 +8,11 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/gofrs/uuid"
 	"github.com/sirupsen/logrus"
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/api/provider"
-	"gobibase/internal/gotrue/models"
-	"gobibase/internal/gotrue/storage"
-	"gobibase/internal/gotrue/utilities"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/api/provider"
+	"goatbase/internal/gotrue/models"
+	"goatbase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/utilities"
 )
 
 func (a *API) DeleteIdentity(w http.ResponseWriter, r *http.Request) error {

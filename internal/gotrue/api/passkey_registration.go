@@ -8,11 +8,11 @@ import (
 	"github.com/go-webauthn/webauthn/protocol"
 	"github.com/go-webauthn/webauthn/webauthn"
 	"github.com/gofrs/uuid"
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/models"
-	"gobibase/internal/gotrue/observability"
-	"gobibase/internal/gotrue/storage"
-	"gobibase/internal/gotrue/utilities"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/models"
+	"goatbase/internal/gotrue/observability"
+	"goatbase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/utilities"
 )
 
 // PasskeyRegistrationOptionsParams is the request body for POST /passkeys/registration/options.

@@ -11,7 +11,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/kms"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/lestrrat-go/jwx/v2/jwk"
-	"gobibase/internal/gotrue/conf/awskmsjwk"
+	"goatbase/internal/gotrue/conf/awskmsjwk"
 )
 
 type JwtKeysDecoder map[string]JwkInfo

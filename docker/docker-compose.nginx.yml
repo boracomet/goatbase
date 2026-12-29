@@ -2,18 +2,18 @@
 #   sh run.sh config add nginx
 
 services:
-  gobibase:
+  goatbase:
     ports: !reset []
 
   nginx:
-    container_name: gobibase-nginx
+    container_name: goatbase-nginx
     image: jonasal/nginx-certbot:6.2.0-nginx1.31.11
     restart: unless-stopped
     ports:
       - "80:80"
       - "443:443"
     depends_on:
-      gobibase:
+      goatbase:
         condition: service_healthy
     environment:
       PROXY_DOMAIN: ${PROXY_DOMAIN}
@@ -22,10 +22,10 @@ services:
       - /bin/bash
       - -c
       - |
-        envsubst '$${PROXY_DOMAIN}' < /etc/nginx/gobibase-nginx.conf.tpl > /etc/nginx/user_conf.d/nginx.conf && \
+        envsubst '$${PROXY_DOMAIN}' < /etc/nginx/goatbase-nginx.conf.tpl > /etc/nginx/user_conf.d/nginx.conf && \
         /scripts/start_nginx_certbot.sh
     volumes:
-      - ./volumes/proxy/nginx/gobibase-nginx.conf.tpl:/etc/nginx/gobibase-nginx.conf.tpl:ro
+      - ./volumes/proxy/nginx/goatbase-nginx.conf.tpl:/etc/nginx/goatbase-nginx.conf.tpl:ro
       - nginx_letsencrypt:/etc/letsencrypt
 
 volumes:

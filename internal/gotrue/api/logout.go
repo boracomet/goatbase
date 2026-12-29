@@ -4,9 +4,9 @@ import (
 	"net/http"
 
 	"github.com/sirupsen/logrus"
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/models"
-	"gobibase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/models"
+	"goatbase/internal/gotrue/storage"
 )
 
 type LogoutBehavior string

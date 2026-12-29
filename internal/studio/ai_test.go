@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"gobibase/internal/config"
+	"goatbase/internal/config"
 
 	"github.com/gin-gonic/gin"
 )

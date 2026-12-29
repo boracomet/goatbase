@@ -1,15 +1,15 @@
 #!/bin/sh
 #
-# Update an existing self-hosted Gobibase deployment in place.
+# Update an existing self-hosted GoatBase deployment in place.
 #
 # The deployment directory mixes vendor-owned files (docker-compose.yml, the
 # override files, volumes/*, scripts, .env.example) with user-owned state
 # (.env, docker-compose.override.yml, volumes/db/data, volumes/storage, etc.).
-# This script pulls a newer version of the Gobibase files on top of yours
+# This script pulls a newer version of the GoatBase files on top of yours
 # using a 3-way merge against the version you started from, so local edits
 # survive and genuine conflicts are surfaced rather than silently overwritten.
 #
-# The version you started from is recorded in .gobibase-version (written by
+# The version you started from is recorded in .goatbase-version (written by
 # setup.sh). If it is missing, pass --from <ref> or follow the printed guidance.
 #
 # What it never touches: .env values you set, docker-compose.override.yml, and
@@ -25,11 +25,11 @@
 #   sh update.sh                       # update to the latest release tag
 #   sh update.sh --dry-run             # show what would change, write nothing
 #   sh update.sh --to <tag>            # update to a specific tag
-#   sh update.sh --from <ref>          # base to merge from (if no .gobibase-version)
+#   sh update.sh --from <ref>          # base to merge from (if no .goatbase-version)
 #   sh update.sh --yes                 # don't prompt, even on breaking changes
 #
 # Env:
-#   GOBIBASE_REPO_URL   Git address of Gobibase (required)
+#   GOATBASE_REPO_URL   Git address of GoatBase, for a fork
 #
 
 set -e
@@ -42,7 +42,7 @@ cd "$(dirname "$0")"
 #   -> backup → merge vendor files + .env keys -> summary → stamp
 #
 # Three trees for every vendor file path:
-#   - base - upstream at BASE_REF (.gobibase-version ref=, or --from)
+#   - base - upstream at BASE_REF (.goatbase-version ref=, or --from)
 #   - target - upstream at TARGET_REF (--to, or latest v* tag)
 #   - user's - the deployment directory (cwd); _not_ a git checkout
 #
@@ -79,8 +79,8 @@ cd "$(dirname "$0")"
 
 # --- globals (set during main) -----------------------------------------------
 
-REPO_URL="${GOBIBASE_REPO_URL:-}"
-STAMP_FILE=".gobibase-version"
+REPO_URL="${GOATBASE_REPO_URL:-https://github.com/boracomet/goatbase.git}"
+STAMP_FILE=".goatbase-version"
 SELF_NAME=$(basename "$0")
 DRY_RUN=0
 ASSUME_YES=0
@@ -661,7 +661,7 @@ print_summary() {
 
 write_stamp() {
     {
-        echo "# Gobibase version stamp. Managed by setup.sh / update.sh."
+        echo "# GoatBase version stamp. Managed by setup.sh / update.sh."
         echo "# Do not commit or edit by hand. Records the ref this deployment was based on."
         echo "ref=$STAMP_REF"
     } > "$STAMP_FILE"
@@ -692,8 +692,6 @@ done
 [ -f .env ] || die ".env not found in $(pwd). This does not look like a configured deployment."
 command -v git >/dev/null 2>&1 || die "git is required but was not found on PATH."
 command -v jq >/dev/null 2>&1 || die "jq is required but was not found on PATH."
-
-[ -n "$REPO_URL" ] || die "Set GOBIBASE_REPO_URL to the Git address of Gobibase."
 
 check_env_assignment_format
 resolve_target_ref
@@ -754,8 +752,8 @@ if [ "$(count_status CONFLICT)" != "0" ] || [ "$(count_status merge-failed)" != 
     exit 2
 fi
 
-log "Building the Gobibase image"
-docker build --quiet -t gobibase:latest --build-arg "VERSION=$STAMP_REF" \
+log "Building the GoatBase image"
+docker build --quiet -t goatbase:latest --build-arg "VERSION=$STAMP_REF" \
     -f "$TARGET_SRC/docker/Dockerfile" "$TARGET_SRC" >/dev/null || die "Could not build the image; the version stamp was not advanced."
 
 write_stamp

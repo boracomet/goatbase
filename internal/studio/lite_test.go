@@ -12,14 +12,14 @@ import (
 	"strings"
 	"testing"
 
-	"gobibase/internal/config"
-	"gobibase/internal/jwt"
-	"gobibase/internal/lite"
+	"goatbase/internal/config"
+	"goatbase/internal/jwt"
+	"goatbase/internal/lite"
 )
 
 // TestLite walks through the dashboard in SQLite mode.
 func TestLite(t *testing.T) {
-	for k, v := range map[string]string{"GOBIBASE_DB": "sqlite", "JWT_SECRET": "a-test-secret-of-more-than-32-characters", "DASHBOARD_PASSWORD": "x", "GOBIBASE_DATA_DIR": t.TempDir(),
+	for k, v := range map[string]string{"GOATBASE_DB": "sqlite", "JWT_SECRET": "a-test-secret-of-more-than-32-characters", "DASHBOARD_PASSWORD": "x", "GOATBASE_DATA_DIR": t.TempDir(),
 		"SITE_URL": "http://localhost:3000", "SMTP_HOST": "", "SNIPPETS_MANAGEMENT_FOLDER": t.TempDir()} {
 		t.Setenv(k, v)
 	}

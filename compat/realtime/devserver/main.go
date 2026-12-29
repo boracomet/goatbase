@@ -12,17 +12,17 @@ import (
 	"runtime/debug"
 	"syscall"
 
-	"gobibase/internal/config"
-	"gobibase/internal/gateway"
-	"gobibase/internal/jwt"
-	"gobibase/internal/realtime"
+	"goatbase/internal/config"
+	"goatbase/internal/gateway"
+	"goatbase/internal/jwt"
+	"goatbase/internal/realtime"
 )
 
 func main() {
 	envFile := flag.String("env", ".env", "configuration file")
 	pprof := flag.String("pprof", "", "address for net/http/pprof")
 	flag.Parse()
-	debug.SetGCPercent(50) // like cmd/gobibase
+	debug.SetGCPercent(50) // like cmd/goatbase
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 	cfg, err := config.Load(*envFile)

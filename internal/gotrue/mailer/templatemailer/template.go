@@ -12,13 +12,13 @@ import (
 	"time"
 
 	"github.com/sirupsen/logrus"
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/mailer"
-	"gobibase/internal/gotrue/mailer/mailmeclient"
-	"gobibase/internal/gotrue/mailer/noopclient"
-	"gobibase/internal/gotrue/mailer/taskclient"
-	"gobibase/internal/gotrue/mailer/validateclient"
-	"gobibase/internal/gotrue/observability"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/mailer"
+	"goatbase/internal/gotrue/mailer/mailmeclient"
+	"goatbase/internal/gotrue/mailer/noopclient"
+	"goatbase/internal/gotrue/mailer/taskclient"
+	"goatbase/internal/gotrue/mailer/validateclient"
+	"goatbase/internal/gotrue/observability"
 	"golang.org/x/sync/singleflight"
 )
 

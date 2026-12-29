@@ -1,4 +1,4 @@
-// Package litedb is the SQLite database of Gobibase's SQLite mode. It owns
+// Package litedb is the SQLite database of GoatBase's SQLite mode. It owns
 // the file, understands PostgreSQL's policy statements and is the only place
 // that builds the SQL which enforces them.
 package litedb

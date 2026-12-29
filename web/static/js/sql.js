@@ -6,7 +6,7 @@ const send = async (url, body) => {
   const r = await fetch(base + url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
   const j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.message), j); return j
 }
-const forget = (from, to) => { try { const k = 'gobibase-tabs-sql'; let l = JSON.parse(localStorage.getItem(k)) || []; l = to ? l.map(t => t.id === from ? { id: to, name: to } : t) : l.filter(t => t.id !== from); localStorage.setItem(k, JSON.stringify(l)) } catch {} }
+const forget = (from, to) => { try { const k = 'goatbase-tabs-sql'; let l = JSON.parse(localStorage.getItem(k)) || []; l = to ? l.map(t => t.id === from ? { id: to, name: to } : t) : l.filter(t => t.id !== from); localStorage.setItem(k, JSON.stringify(l)) } catch {} }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-snippet]'); if (!b) return
   const n = b.dataset.name, url = '/_/snippets/' + encodeURIComponent(n)

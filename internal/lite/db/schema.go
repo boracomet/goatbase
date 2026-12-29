@@ -31,7 +31,7 @@ func loadSchema(ctx context.Context, tx *sql.Tx, old *Schema) (*Schema, error) {
 		if err := scan(&name, &typ, &wr); err != nil {
 			return err
 		}
-		if strings.HasPrefix(name, "sqlite_") || strings.HasPrefix(name, "gobibase.") {
+		if strings.HasPrefix(name, "sqlite_") || strings.HasPrefix(name, "goatbase.") {
 			return nil
 		}
 		s.Tables[name] = &Table{Name: name, View: typ == "view", Virtual: typ == "virtual" || typ == "shadow", byName: map[string]*Column{}}
@@ -279,7 +279,7 @@ func (s *Schema) checkTypes(old *Schema) error {
 }
 
 func (s *Schema) loadPolicies(query func(string, []any, func(func(...any) error) error) error, old *Schema) error {
-	err := query(`SELECT name, rls FROM "gobibase.tables"`, nil, func(scan func(...any) error) error {
+	err := query(`SELECT name, rls FROM "goatbase.tables"`, nil, func(scan func(...any) error) error {
 		var n string
 		var rls bool
 		if err := scan(&n, &rls); err != nil {
@@ -293,7 +293,7 @@ func (s *Schema) loadPolicies(query func(string, []any, func(func(...any) error)
 	if err != nil {
 		return err
 	}
-	err = query(`SELECT "table", role, privilege, granted FROM "gobibase.grants"`, nil, func(scan func(...any) error) error {
+	err = query(`SELECT "table", role, privilege, granted FROM "goatbase.grants"`, nil, func(scan func(...any) error) error {
 		var k grantKey
 		var on bool
 		if err := scan(&k.table, &k.role, &k.priv, &on); err != nil {
@@ -305,7 +305,7 @@ func (s *Schema) loadPolicies(query func(string, []any, func(func(...any) error)
 	if err != nil {
 		return err
 	}
-	return query(`SELECT "table", name, permissive, command, roles, coalesce("using", ''), coalesce("check", '') FROM "gobibase.policies" ORDER BY "table", name`, nil,
+	return query(`SELECT "table", name, permissive, command, roles, coalesce("using", ''), coalesce("check", '') FROM "goatbase.policies" ORDER BY "table", name`, nil,
 		func(scan func(...any) error) error {
 			p := &Policy{}
 			var roles string

@@ -11,7 +11,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"gobibase/internal/config"
+	"goatbase/internal/config"
 )
 
 //go:embed sql/roles.sql

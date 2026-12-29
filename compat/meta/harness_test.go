@@ -1,6 +1,6 @@
 //go:build compat
 
-// Package meta compares Gobibase's database management API with the official
+// Package meta compares GoatBase's database management API with the official
 // postgres-meta: every request goes to both and the answers must agree.
 //
 //	META_REF   official server (default http://localhost:8100/pg)
@@ -34,7 +34,7 @@ type side struct {
 
 var (
 	ref  = &side{name: "official", base: env("META_REF", "http://localhost:8100/pg")}
-	ours = &side{name: "gobibase", base: env("META_OURS", "http://localhost:8014/pg")}
+	ours = &side{name: "goatbase", base: env("META_OURS", "http://localhost:8014/pg")}
 	key  = env("META_KEY", dotenv(env("META_ENV", "../../.env"))["SERVICE_ROLE_KEY"])
 
 	compared  int
@@ -165,7 +165,7 @@ func compare(t *testing.T, c call, want, got answer) {
 		at++
 	}
 	cut := func(s string) string { return s[max(0, at-150):min(len(s), at+250)] }
-	t.Errorf("%s\n official: %s\n gobibase: %s", c, cut(w), cut(g))
+	t.Errorf("%s\n official: %s\n goatbase: %s", c, cut(w), cut(g))
 }
 
 // same sends requests that change nothing to both servers.

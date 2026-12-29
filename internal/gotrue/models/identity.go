@@ -8,7 +8,7 @@ import (
 	"github.com/gobuffalo/pop/v6"
 	"github.com/gofrs/uuid"
 	"github.com/pkg/errors"
-	"gobibase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/storage"
 )
 
 type Identity struct {

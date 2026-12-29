@@ -16,10 +16,10 @@ import (
 	"os/signal"
 	"syscall"
 
-	"gobibase/internal/config"
-	"gobibase/internal/db"
-	"gobibase/internal/gateway"
-	"gobibase/internal/meta"
+	"goatbase/internal/config"
+	"goatbase/internal/db"
+	"goatbase/internal/gateway"
+	"goatbase/internal/meta"
 )
 
 func main() {
@@ -33,7 +33,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	pool, err := db.Open(ctx, cfg.DSN(*role, "gobibase meta"), 5)
+	pool, err := db.Open(ctx, cfg.DSN(*role, "goatbase meta"), 5)
 	if err != nil {
 		log.Fatal(err)
 	}

@@ -14,15 +14,15 @@ import (
 	"github.com/gobuffalo/pop/v6/logging"
 	"github.com/sirupsen/logrus"
 
-	"gobibase/internal/gotrue/api"
-	"gobibase/internal/gotrue/api/apilimiter"
-	"gobibase/internal/gotrue/api/apiworker"
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/conf/confload"
-	"gobibase/internal/gotrue/mailer/templatemailer"
-	"gobibase/internal/gotrue/observability"
-	"gobibase/internal/gotrue/storage"
-	"gobibase/internal/gotrue/utilities"
+	"goatbase/internal/gotrue/api"
+	"goatbase/internal/gotrue/api/apilimiter"
+	"goatbase/internal/gotrue/api/apiworker"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/conf/confload"
+	"goatbase/internal/gotrue/mailer/templatemailer"
+	"goatbase/internal/gotrue/observability"
+	"goatbase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/utilities"
 )
 
 //go:embed migrations/*

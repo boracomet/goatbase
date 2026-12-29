@@ -335,7 +335,7 @@ func (e *env) expr(n *node) error {
 		if n.op == "ilike" {
 			ci = ",1)"
 		}
-		return e.parts("("+not+"gobi_like(", n.a[0], ",", n.a[1], ci+")")
+		return e.parts("("+not+"goat_like(", n.a[0], ",", n.a[1], ci+")")
 	case nBetween:
 		return e.parts("("+not+"(", n.a[0], " >= ", n.a[1], " AND ", n.a[0], " <= ", n.a[2], "))")
 	case nIn:
@@ -364,7 +364,7 @@ func (e *env) expr(n *node) error {
 		return nil
 	case nScalar:
 		// PostgreSQL raises an error for more than one row.
-		if err := e.sub(n.sub, "(SELECT CASE WHEN count(*) > 1 THEN gobi_fail('21000', 'more than one row returned by a subquery used as an expression') ELSE max(", ") END"); err != nil {
+		if err := e.sub(n.sub, "(SELECT CASE WHEN count(*) > 1 THEN goat_fail('21000', 'more than one row returned by a subquery used as an expression') ELSE max(", ") END"); err != nil {
 			return err
 		}
 		b.W(")")
@@ -374,11 +374,11 @@ func (e *env) expr(n *node) error {
 		if n.op == "->>" {
 			text = ",1)"
 		}
-		return e.parts("gobi_get(", n.a[0], ",", n.a[1], text)
+		return e.parts("goat_get(", n.a[0], ",", n.a[1], text)
 	case nHas:
-		return e.parts("gobi_has(", n.a[0], ",", n.a[1], ")")
+		return e.parts("goat_has(", n.a[0], ",", n.a[1], ")")
 	case nCast:
-		return e.parts("gobi_cast(", n.a[0], ","+strconv.Itoa(int(n.a[0].typ))+","+strconv.Itoa(int(n.typ))+")")
+		return e.parts("goat_cast(", n.a[0], ","+strconv.Itoa(int(n.a[0].typ))+","+strconv.Itoa(int(n.typ))+")")
 	case nFunc:
 		if n.op == "||" {
 			return e.parts("(", n.a[0], " || ", n.a[1], ")")
@@ -422,6 +422,6 @@ func (e *env) sub(q *query, before, after string) error {
 	return nil
 }
 
-var funcNames = map[string]string{"coalesce": "coalesce", "nullif": "nullif", "length": "length", "lower": "gobi_lower", "upper": "gobi_upper",
-	"btrim": "gobi_trim", "starts_with": "gobi_prefix", "split_part": "gobi_part", "foldername": "gobi_folder", "filename": "gobi_filename",
-	"extension": "gobi_extension"}
+var funcNames = map[string]string{"coalesce": "coalesce", "nullif": "nullif", "length": "length", "lower": "goat_lower", "upper": "goat_upper",
+	"btrim": "goat_trim", "starts_with": "goat_prefix", "split_part": "goat_part", "foldername": "goat_folder", "filename": "goat_filename",
+	"extension": "goat_extension"}

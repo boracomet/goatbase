@@ -8,8 +8,8 @@ import (
 	"github.com/didip/tollbooth/v5"
 	"github.com/didip/tollbooth/v5/limiter"
 	"github.com/sirupsen/logrus"
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/ratelimit"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/ratelimit"
 )
 
 const (

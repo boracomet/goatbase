@@ -6,12 +6,12 @@ import (
 	"net/http"
 	"slices"
 
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/api/shared"
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/models"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/api/shared"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/models"
 
-	"gobibase/internal/gotrue/utilities"
+	"goatbase/internal/gotrue/utilities"
 )
 
 func sendJSON(w http.ResponseWriter, status int, obj interface{}) error {

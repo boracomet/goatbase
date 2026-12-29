@@ -12,7 +12,7 @@ import (
 
 	gojwt "github.com/golang-jwt/jwt/v5"
 
-	"gobibase/internal/jwt"
+	"goatbase/internal/jwt"
 )
 
 type identity struct {

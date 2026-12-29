@@ -11,7 +11,7 @@ import (
 	"github.com/go-webauthn/webauthn/webauthn"
 	"github.com/gofrs/uuid"
 	"github.com/pkg/errors"
-	"gobibase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/storage"
 )
 
 // WebAuthnTransports is a JSON-serializable slice of authenticator transports.

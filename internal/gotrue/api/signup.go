@@ -10,12 +10,12 @@ import (
 	"github.com/fatih/structs"
 	"github.com/gofrs/uuid"
 	"github.com/pkg/errors"
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/api/provider"
-	"gobibase/internal/gotrue/api/sms_provider"
-	"gobibase/internal/gotrue/metering"
-	"gobibase/internal/gotrue/models"
-	"gobibase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/api/provider"
+	"goatbase/internal/gotrue/api/sms_provider"
+	"goatbase/internal/gotrue/metering"
+	"goatbase/internal/gotrue/models"
+	"goatbase/internal/gotrue/storage"
 )
 
 // reservedIdentityClaims are the identity_data keys that should not be set by the client

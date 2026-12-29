@@ -1,4 +1,4 @@
-// Gobibase is a Supabase-compatible backend in one Go program.
+// GoatBase is a Supabase-compatible backend in one Go program.
 package main
 
 import (
@@ -14,18 +14,18 @@ import (
 	"syscall"
 	"time"
 
-	"gobibase/internal/config"
-	"gobibase/internal/db"
-	"gobibase/internal/gateway"
-	"gobibase/internal/gotrue"
-	"gobibase/internal/jwt"
-	"gobibase/internal/lite"
-	"gobibase/internal/logs"
-	"gobibase/internal/meta"
-	"gobibase/internal/realtime"
-	"gobibase/internal/rest"
-	"gobibase/internal/storage"
-	"gobibase/internal/studio"
+	"goatbase/internal/config"
+	"goatbase/internal/db"
+	"goatbase/internal/gateway"
+	"goatbase/internal/gotrue"
+	"goatbase/internal/jwt"
+	"goatbase/internal/lite"
+	"goatbase/internal/logs"
+	"goatbase/internal/meta"
+	"goatbase/internal/realtime"
+	"goatbase/internal/rest"
+	"goatbase/internal/storage"
+	"goatbase/internal/studio"
 )
 
 var version = "dev"
@@ -44,11 +44,11 @@ func main() {
 		return
 	}
 	if *showVersion {
-		fmt.Println("gobibase", version)
+		fmt.Println("goatbase", version)
 		return
 	}
 	if err := run(*envFile, *health); err != nil {
-		slog.Error("gobibase stopped", "error", err)
+		slog.Error("goatbase stopped", "error", err)
 		os.Exit(1)
 	}
 }
@@ -70,7 +70,7 @@ func run(envFile string, health bool) error {
 		return runLite(ctx, cfg)
 	}
 
-	admin, err := db.Open(ctx, cfg.DSN("postgres", "gobibase_studio"), 5)
+	admin, err := db.Open(ctx, cfg.DSN("postgres", "goatbase_studio"), 5)
 	if err != nil {
 		return err
 	}
@@ -127,7 +127,7 @@ func serve(ctx context.Context, cfg *config.Config, s gateway.Services) error {
 		defer cancel()
 		srv.Shutdown(c)
 	}()
-	slog.Info("gobibase is ready", "address", cfg.Listen, "url", cfg.PublicURL)
+	slog.Info("goatbase is ready", "address", cfg.Listen, "url", cfg.PublicURL)
 	if err := srv.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
 		return err
 	}

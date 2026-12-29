@@ -1,8 +1,8 @@
 package test
 
 import (
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/storage"
 )
 
 func SetupDBConnection(globalConfig *conf.GlobalConfiguration) (*storage.Connection, error) {

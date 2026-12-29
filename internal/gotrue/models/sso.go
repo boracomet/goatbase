@@ -13,7 +13,7 @@ import (
 	"github.com/crewjam/saml/samlsp"
 	"github.com/gofrs/uuid"
 	"github.com/pkg/errors"
-	"gobibase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/storage"
 )
 
 type SSOProvider struct {

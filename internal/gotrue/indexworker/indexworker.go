@@ -11,7 +11,7 @@ import (
 
 	"github.com/gobuffalo/pop/v6"
 	"github.com/sirupsen/logrus"
-	"gobibase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/conf"
 )
 
 // ErrAdvisoryLockAlreadyAcquired is returned when another process already holds the advisory lock

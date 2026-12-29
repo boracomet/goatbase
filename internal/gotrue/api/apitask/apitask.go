@@ -10,9 +10,9 @@ import (
 	"sync"
 
 	"github.com/sirupsen/logrus"
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/ctxkey"
-	"gobibase/internal/gotrue/observability"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/ctxkey"
+	"goatbase/internal/gotrue/observability"
 )
 
 // ErrTask is the base of all errors originating from apitasks.

@@ -3,9 +3,9 @@ package models
 import (
 	"strings"
 
-	"gobibase/internal/gotrue/api/provider"
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/api/provider"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/storage"
 )
 
 // GetAccountLinkingDomain returns a string that describes the account linking

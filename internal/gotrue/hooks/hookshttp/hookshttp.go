@@ -15,10 +15,10 @@ import (
 
 	"github.com/gofrs/uuid"
 	"github.com/sirupsen/logrus"
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/hooks/hookserrors"
-	"gobibase/internal/gotrue/observability"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/hooks/hookserrors"
+	"goatbase/internal/gotrue/observability"
 
 	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
 )

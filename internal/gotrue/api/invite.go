@@ -4,10 +4,10 @@ import (
 	"net/http"
 
 	"github.com/fatih/structs"
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/api/provider"
-	"gobibase/internal/gotrue/models"
-	"gobibase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/api/provider"
+	"goatbase/internal/gotrue/models"
+	"goatbase/internal/gotrue/storage"
 )
 
 // InviteParams are the parameters the Signup endpoint accepts

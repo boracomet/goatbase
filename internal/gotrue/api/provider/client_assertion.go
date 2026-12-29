@@ -12,8 +12,8 @@ import (
 	"github.com/sirupsen/logrus"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/observability"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/observability"
 	"golang.org/x/oauth2"
 	"golang.org/x/sync/singleflight"
 )

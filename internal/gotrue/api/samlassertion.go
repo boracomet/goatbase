@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/crewjam/saml"
-	"gobibase/internal/gotrue/models"
+	"goatbase/internal/gotrue/models"
 )
 
 type SAMLAssertion struct {

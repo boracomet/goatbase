@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/coreos/go-oidc/v3/oidc"
-	"gobibase/internal/gotrue/utilities"
+	"goatbase/internal/gotrue/utilities"
 	"golang.org/x/sync/singleflight"
 )
 

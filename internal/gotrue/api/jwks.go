@@ -5,7 +5,7 @@ import (
 
 	"github.com/lestrrat-go/jwx/v2/jwa"
 	jwk "github.com/lestrrat-go/jwx/v2/jwk"
-	"gobibase/internal/gotrue/models"
+	"goatbase/internal/gotrue/models"
 )
 
 type JwksResponse struct {

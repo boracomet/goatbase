@@ -63,7 +63,7 @@ func Import(ctx context.Context, o Options) error {
 			return err
 		}
 		if n > 0 {
-			return errors.New("this Gobibase already has tables, users or buckets; import into a new installation, or use -force to add to it")
+			return errors.New("this GoatBase already has tables, users or buckets; import into a new installation, or use -force to add to it")
 		}
 	}
 	if err := checkExtensions(ctx, src, dst); err != nil {

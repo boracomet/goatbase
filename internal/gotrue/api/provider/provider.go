@@ -10,7 +10,7 @@ import (
 	"os"
 	"time"
 
-	"gobibase/internal/gotrue/utilities"
+	"goatbase/internal/gotrue/utilities"
 	"golang.org/x/oauth2"
 )
 

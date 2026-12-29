@@ -9,8 +9,8 @@ import (
 	chimiddleware "github.com/go-chi/chi/v5/middleware"
 	"github.com/gofrs/uuid"
 	"github.com/sirupsen/logrus"
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/utilities"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/utilities"
 )
 
 func AddRequestID(globalConfig *conf.GlobalConfiguration) func(next http.Handler) http.Handler {

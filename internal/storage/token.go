@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"gobibase/internal/jwt"
+	"goatbase/internal/jwt"
 )
 
 var b64 = base64.RawURLEncoding

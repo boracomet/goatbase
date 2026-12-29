@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"gobibase/internal/config"
+	"goatbase/internal/config"
 
 	"github.com/jackc/pgx/v5"
 )

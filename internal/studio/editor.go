@@ -18,7 +18,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5"
 
-	litedb "gobibase/internal/lite/db"
+	litedb "goatbase/internal/lite/db"
 )
 
 const maxCell = 10240 // longer values are cut in the grid
@@ -242,7 +242,7 @@ func (t *editorTable) where() (string, error) {
 		case "like", "ilike":
 			if k.lite != nil {
 				v := strings.ReplaceAll(f.Value, "'", "''")
-				w = append(w, fmt.Sprintf("gobi_like(%s, '%s', %d)", n, v, strings.Count(f.Op, "ilike")))
+				w = append(w, fmt.Sprintf("goat_like(%s, '%s', %d)", n, v, strings.Count(f.Op, "ilike")))
 				break
 			}
 			w = append(w, n+"::text "+f.Op+" "+literal(f.Value))

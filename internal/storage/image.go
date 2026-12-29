@@ -297,7 +297,7 @@ func (q *request) renderImage(o *object, t transform, expires string) error {
 
 // scratch is an unnamed temporary file: results are streamed from disk.
 func scratch() (*os.File, error) {
-	f, err := os.CreateTemp("", "gobibase-img-*")
+	f, err := os.CreateTemp("", "goatbase-img-*")
 	if err == nil {
 		_ = os.Remove(f.Name())
 	}

@@ -8,9 +8,9 @@ import (
 
 	"github.com/gofrs/uuid"
 	"github.com/pkg/errors"
-	"gobibase/internal/gotrue/crypto"
-	"gobibase/internal/gotrue/security"
-	"gobibase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/crypto"
+	"goatbase/internal/gotrue/security"
+	"goatbase/internal/gotrue/storage"
 )
 
 // OAuthServerAuthorizationStatus represents the status of an OAuth server authorization request

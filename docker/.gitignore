@@ -16,5 +16,5 @@ volumes/functions/**
 *.bak
 *.dist
 docker-compose.override.yml
-.gobibase-version
+.goatbase-version
 backups

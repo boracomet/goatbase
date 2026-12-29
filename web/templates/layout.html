@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="initial-scale=1.0, width=device-width">
-<title>{{.Title}} | {{if .Section}}{{.Section}} | {{end}}{{.Project}} | Gobibase</title>
+<title>{{.Title}} | {{if .Section}}{{.Section}} | {{end}}{{.Project}} | GoatBase</title>
 <link rel="icon" href="/static/img/logo.svg" type="image/svg+xml">
 <script src="/static/js/theme.js?v={{asset}}"></script>
 <link rel="stylesheet" href="/static/css/studio.css?v={{asset}}">
-<link rel="stylesheet" href="/static/css/gobibase.css?v={{asset}}">
+<link rel="stylesheet" href="/static/css/goatbase.css?v={{asset}}">
 <script type="importmap">{"imports":{"studio":"/static/js/studio.js?v={{asset}}","tabs":"/static/js/tabs.js?v={{asset}}","assistant":"/static/js/assistant.js?v={{asset}}"}}</script><script type="module" src="/static/js/studio.js?v={{asset}}"></script>
 {{block "head" .}}{{end}}
 </head>
@@ -15,7 +15,7 @@
 <div class="contents"><div class="group/sidebar-wrapper flex min-h-svh w-full has-[[data-variant=inset]]:bg-sidebar" style="--sidebar-width: 13rem; --sidebar-width-icon: 3rem;"><div class="flex flex-col h-screen w-screen"><div class="inline-flex bg-popover rounded-lg fixed top-0 left-[10px] z-[100] w-fit -translate-y-[calc(100%+8px)] focus-within:translate-y-[10px] transition-transform duration-200 ease-out"><a class="relative inline-flex items-center justify-center cursor-pointer space-x-2 text-center font-medium ease-[cubic-bezier(0.22,1,0.36,1)] duration-200 transition-[background-color,border-color,color,scale] [&amp;:not([aria-haspopup],.raised-control-group&gt;*)]:motion-safe:active:scale-[0.97] focus-ring control-surface-shadows border-0 raised-control-surface text-xs px-2.5 py-1 h-[26px] rounded-md" data-size="tiny" href="#main" type="button"><span class="truncate">Skip to content</span></a>
 </div><div class="flex flex-col"><div class="shrink-0"></div>
 </div><div class="shrink-0"><header class="hidden md:flex h-11 md:h-12 items-center shrink-0 border-b"><div class="flex items-center justify-between h-full pr-3 flex-1 overflow-x-auto gap-x-8 pl-4"><div class="flex md:hidden items-center text-sm not-sr-only"></div>
-<div class="hidden md:flex items-center text-sm"><a aria-current="page" class="items-center justify-center shrink-0 flex active" data-state="closed" data-status="active" href="/project/default"><img alt="Gobibase" class="h-[18px]" src="/static/img/logo.svg"/><span class="sr-only">Back to organization home</span></a>
+<div class="hidden md:flex items-center text-sm"><a aria-current="page" class="items-center justify-center shrink-0 flex active" data-state="closed" data-status="active" href="/project/default"><img alt="GoatBase" class="h-[18px]" src="/static/img/logo.svg"/><span class="sr-only">Back to organization home</span></a>
 <div class="flex items-center md:pl-2"><div class="flex items-center" style="opacity: 1; transform: none;"><div class="text-sm px-3 py-1">{{.Project}}</div></div>
 </div><div class="ml-3 items-center gap-x-2 flex" style="opacity: 1; transform: none;"><button aria-label="Connect" class="relative inline-flex items-center justify-center cursor-pointer space-x-2 text-center font-medium ease-[cubic-bezier(0.22,1,0.36,1)] duration-200 transition-[background-color,border-color,color,scale] [&amp;:not([aria-haspopup],.raised-control-group&gt;*)]:motion-safe:active:scale-[0.97] focus-ring control-surface-shadows border-0 raised-control-surface text-xs px-2.5 py-1 h-[26px] rounded-full" data-action="connect" data-size="tiny" data-state="closed" type="button"><div aria-hidden="true" class="inline-flex items-center justify-center shrink-0 [&amp;_svg]:h-[14px] [&amp;_svg]:w-[14px] text-foreground-lighter"><svg aria-hidden="true" class="lucide lucide-plug rotate-90" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M12 22v-5"></path><path d="M15 8V2"></path><path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z"></path><path d="M9 8V2"></path></svg></div>
 <span class="truncate"><span>Connect</span></span>

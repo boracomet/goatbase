@@ -4,7 +4,7 @@ package protocol
 import (
 	"net/http"
 
-	"gobibase/internal/gotrue/api/shared"
+	"goatbase/internal/gotrue/api/shared"
 )
 
 const MediaType = "application/scim+json"

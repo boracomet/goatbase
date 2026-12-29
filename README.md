@@ -1,16 +1,17 @@
-# Gobibase
+# GoatBase
 
 Supabase'in self-hosted sürümünün Go ile yeniden yazımı: aynı API'ler, aynı Studio ekranları, aynı `.env` dosyası. On bir konteyner yerine iki tane çalışır: tek bir Go programı ve `supabase/postgres`.
 
-Gobibase bağımsız bir projedir; Supabase ile bağlantısı yoktur.
+GoatBase bağımsız bir projedir; Supabase ile bağlantısı yoktur.
 
 ## Kurulum
 
 Gerekenler: Docker (Compose eklentisiyle), `git`, `openssl`.
 
 ```sh
-sh docker/setup.sh          # gobibase-project klasörünü, anahtarları ve imajı oluşturur
-cd gobibase-project
+git clone https://github.com/boracomet/goatbase.git && cd goatbase
+sh docker/setup.sh          # goatbase-project klasörünü, anahtarları ve imajı oluşturur
+cd goatbase-project
 sh run.sh start
 sh run.sh secrets           # panel parolası ve API anahtarları
 ```
@@ -25,12 +26,12 @@ Panel `http://localhost:8000` adresinde açılır. `setup.sh` Linux'ta eksik pak
 | `sh run.sh config add pgbouncer` | Bağlantı havuzu |
 | `sh run.sh config add rustfs` | Dosyaları S3 uyumlu depoda tutar |
 | `sh run.sh config add sqlite` | PostgreSQL yerine SQLite; ilk başlatmadan önce ([ayrıntılar](#sqlite-modu)) |
-| `sh update.sh` | Yeni sürüme geçirir (`GOBIBASE_REPO_URL` gerekir) |
+| `sh update.sh` | Yeni sürüme geçirir |
 | `sh reset.sh` | **Tüm verileri siler** |
 
 ## Supabase'den taşıma
 
-Bulut ya da self-hosted bir Supabase projesi yeni kurulmuş bir Gobibase'e tek komutla gelir. Kaynak yalnızca okunur.
+Bulut ya da self-hosted bir Supabase projesi yeni kurulmuş bir GoatBase'e tek komutla gelir. Kaynak yalnızca okunur.
 
 ```bash
 export SOURCE_DB_URL='postgresql://postgres.<proje>:<şifre>@<bölge>.pooler.supabase.com:5432/postgres'
@@ -62,11 +63,11 @@ sh run.sh config add sqlite
 sh run.sh start
 ```
 
-Docker olmadan `.env` dosyasına `GOBIBASE_DB=sqlite` ekleyip programı çalıştırmak yeter. Veritabanı `GOBIBASE_DATA_DIR` klasöründeki `gobibase.db` dosyasıdır.
+Docker olmadan `.env` dosyasına `GOATBASE_DB=sqlite` ekleyip programı çalıştırmak yeter. Veritabanı `GOATBASE_DATA_DIR` klasöründeki `goatbase.db` dosyasıdır.
 
 Bilmeniz gerekenler:
 
-- **RLS'i SQLite değil Gobibase uygular.** `create policy` aynı biçimde yazılır ama yalnızca sütunlar, karşılaştırmalar, `and`/`or`/`not`, `in`, `like`, `auth.uid()`, `auth.role()`, `auth.jwt()` ve alt sorgular desteklenir. Çevrilemeyen kural oluşturulurken reddedilir.
+- **RLS'i SQLite değil GoatBase uygular.** `create policy` aynı biçimde yazılır ama yalnızca sütunlar, karşılaştırmalar, `and`/`or`/`not`, `in`, `like`, `auth.uid()`, `auth.role()`, `auth.jwt()` ve alt sorgular desteklenir. Çevrilemeyen kural oluşturulurken reddedilir.
 - RLS'i kapalı bir tablo, `grant` ile açılana kadar API'ye kapalıdır.
 - SQL, SQLite'ın lehçesidir. Var olan bir sütunun türü, varsayılanı ya da anahtarı değiştirilemez.
 - Yoktur: veritabanı fonksiyonları (RPC), GraphQL, eklentiler, roller, Edge Functions, tam metin araması, OAuth, SAML, MFA ve telefonla giriş, TUS ve S3 protokolü, `import` ve `migrate`.
@@ -87,19 +88,23 @@ Bilmeniz gerekenler:
 
 29 Aralık 2026'da aynı bilgisayarda, iki kurulumda da Edge Functions ve bağlantı havuzu açıkken ölçüldü (`docker stats`, konteynerlerin toplamı):
 
-| | Resmî Supabase | Gobibase |
+| | Resmî Supabase | GoatBase |
 |---|---:|---:|
 | Boşta | 1.854 MiB | 301 MiB |
 | 4.000 istekten hemen sonra | 2.045 MiB | 381 MiB |
 
-Gobibase programının payı boşta 27, yükten sonra 44 MiB'dir. Tek bir ölçümdür; kullanım, veritabanına ve yüke göre değişir.
+GoatBase programının payı boşta 27, yükten sonra 44 MiB'dir. Tek bir ölçümdür; kullanım, veritabanına ve yüke göre değişir.
 
 ## Geliştirme
 
 ```sh
-go run ./cmd/gobibase -env .env
+go run ./cmd/goatbase -env .env
 go test ./...
 go test -tags compat ./compat/...   # resmî Supabase ile karşılaştırma
 ```
 
-Karşılaştırma testleri çalışan bir resmî kurulum ister; ayarları her test paketinin başında yazar. Plan ve bilinen eksikler: [PLAN.md](PLAN.md). Lisanslar: [NOTICE](NOTICE).
+Karşılaştırma testleri çalışan bir resmî kurulum ister; ayarları her test paketinin başında yazar. Plan ve bilinen eksikler: [PLAN.md](PLAN.md).
+
+## Lisans
+
+[Apache License 2.0](LICENSE). Kullanılan başka projelerin lisansları: [NOTICE](NOTICE).

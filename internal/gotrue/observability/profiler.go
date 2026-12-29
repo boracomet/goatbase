@@ -9,7 +9,7 @@ import (
 	"net/http/pprof"
 
 	"github.com/sirupsen/logrus"
-	"gobibase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/conf"
 )
 
 func ConfigureProfiler(ctx context.Context, pc *conf.ProfilerConfig) error {

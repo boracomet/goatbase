@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# Bootstrap a self-hosted Gobibase project on Linux (Debian/Ubuntu or RHEL/CentOS/Fedora).
+# Bootstrap a self-hosted GoatBase project on Linux (Debian/Ubuntu or RHEL/CentOS/Fedora).
 #
 # What it does:
 #   1. Installs prerequisites: git, openssl, jq, ca-certificates
@@ -8,14 +8,14 @@
 #   3. Optionally installs the AWS CLI v2 (--with-aws)
 #   4. Clones the repo (or uses the checkout this script is in) and builds the image
 #   5. Creates a project directory in CWD and copies docker/* into it
-#   6. Records the base version the deployment was set up from (.gobibase-version)
+#   6. Records the base version the deployment was set up from (.goatbase-version)
 #   7. Prompts for the main URLs and writes them to .env
 #   8. Generates secrets and asymmetric API keys via utils/*.sh
 #
 # Usage:
 #   sh setup.sh                            # interactive
 #   sh setup.sh -y                         # accept defaults, no prompts
-#   sh setup.sh --project-dir my-gobibase  # name the project directory
+#   sh setup.sh --project-dir my-goatbase  # name the project directory
 #   sh setup.sh --skip-deps                # skip system-package installation
 #   sh setup.sh --with-aws                 # also install the AWS CLI v2
 #   sh setup.sh --ref v0.7.0   # clone docker/ from a specific git ref
@@ -29,7 +29,7 @@
 
 set -e
 
-PROJECT_DIR="gobibase-project"
+PROJECT_DIR="goatbase-project"
 SKIP_DEPS=0
 WITH_AWS=0
 ASSUME_YES=0
@@ -41,7 +41,7 @@ print_help() {
 Usage: setup.sh [options]
 
 Options:
-  -p, --project-dir <name>  Name of the project directory (default: gobibase-project)
+  -p, --project-dir <name>  Name of the project directory (default: goatbase-project)
       --skip-deps           Skip installation of system packages
       --with-aws            Install the AWS CLI v2
       --ref <tag>           Clone docker/ from this tag instead of the
@@ -256,11 +256,11 @@ install_aws() {
 SRC_DIR=""
 SRC_TMP=""
 RESOLVED_REF=""
-REPO_URL="${GOBIBASE_REPO_URL:-}"
+REPO_URL="${GOATBASE_REPO_URL:-https://github.com/boracomet/goatbase.git}"
 # The checkout this script is run from, if it is one.
 LOCAL_SRC=$(cd "$(dirname "$0")/.." 2>/dev/null && pwd) || LOCAL_SRC=""
-[ -f "$LOCAL_SRC/cmd/gobibase/main.go" ] || LOCAL_SRC=""
-STAMP_FILE=".gobibase-version"
+[ -f "$LOCAL_SRC/cmd/goatbase/main.go" ] || LOCAL_SRC=""
+STAMP_FILE=".goatbase-version"
 
 # Highest v* tag on the remote, or empty when the remote has none.
 # Returns non-zero (printing nothing) when the remote can't be reached.
@@ -298,11 +298,9 @@ prepare_source() {
         SRC_DIR="$LOCAL_SRC/docker"
         return 0
     fi
-    [ -n "$REPO_URL" ] || REPO_URL="$LOCAL_SRC"
-    [ -n "$REPO_URL" ] || die "Set GOBIBASE_REPO_URL to the Git address of Gobibase, or run this script from a checkout."
 
     SRC_TMP=$(mktemp -d) || die "Could not create a temporary directory"
-    dest="$SRC_TMP/gobibase"
+    dest="$SRC_TMP/goatbase"
 
     # Pick the ref to clone; empty means the default branch (HEAD), used only
     # when no release tag exists yet (or --head). A resolved tag that fails to
@@ -349,7 +347,7 @@ read_env() {
 write_version_stamp() {
     [ -n "$1" ] || { warn "Could not resolve a base ref; skipping $STAMP_FILE"; return 0; }
     {
-        echo "# Gobibase version stamp. Managed by setup.sh / update.sh."
+        echo "# GoatBase version stamp. Managed by setup.sh / update.sh."
         echo "# Do not commit or edit by hand. Records the ref this deployment was based on."
         echo "ref=$1"
     } > "$STAMP_FILE"
@@ -384,7 +382,7 @@ export DOCKER
 # A clone has docker-compose.yml + utils/ but only .env.example;
 # a set-up project also has a real .env.
 if [ -f .env ] && [ -f docker-compose.yml ] && [ -d utils ]; then
-    log "Already in a Gobibase project directory; skipping bootstrap."
+    log "Already in a GoatBase project directory; skipping bootstrap."
     exit 0
 fi
 
@@ -466,8 +464,8 @@ rm -f .env.old
 
 write_version_stamp "$RESOLVED_REF"
 
-log "Building the Gobibase image"
-$DOCKER build --quiet -t gobibase:latest --build-arg "VERSION=${RESOLVED_REF:-dev}" \
+log "Building the GoatBase image"
+$DOCKER build --quiet -t goatbase:latest --build-arg "VERSION=${RESOLVED_REF:-dev}" \
     -f "$SRC_DIR/Dockerfile" "$SRC_DIR/.." >/dev/null || die "Could not build the image."
 
 log "Pulling Docker images"

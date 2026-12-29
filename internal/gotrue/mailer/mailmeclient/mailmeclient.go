@@ -9,7 +9,7 @@ import (
 	"gopkg.in/gomail.v2"
 
 	"github.com/sirupsen/logrus"
-	"gobibase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/conf"
 )
 
 // Client lets MailMe send templated mails

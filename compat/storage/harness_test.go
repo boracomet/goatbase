@@ -1,11 +1,11 @@
 //go:build compat
 
-// Package storage compares Gobibase's storage with the official storage-api:
+// Package storage compares GoatBase's storage with the official storage-api:
 // every step goes to both servers and the answers must agree.
 //
 //	ST_REF   official server, without /storage/v1 (default http://localhost:8113)
-//	ST_OURS  Gobibase storage                     (default http://localhost:8012/storage/v1)
-//	ST_REF_DB, ST_OURS_DB  Postgres containers    (default supabase-db, gobibase-db)
+//	ST_OURS  GoatBase storage                     (default http://localhost:8012/storage/v1)
+//	ST_REF_DB, ST_OURS_DB  Postgres containers    (default supabase-db, goatbase-db)
 //
 // The official server needs a storage folder with extended attributes, which
 // a named Docker volume has and a bind mount on macOS does not.
@@ -37,7 +37,7 @@ type side struct {
 
 var (
 	ref  = &side{name: "official", base: env("ST_REF", "http://localhost:8113"), prefix: "/storage/v1", db: env("ST_REF_DB", "supabase-db"), vars: map[string]string{}}
-	ours = &side{name: "gobibase", base: env("ST_OURS", "http://localhost:8012/storage/v1"), db: env("ST_OURS_DB", "gobibase-db"), vars: map[string]string{}}
+	ours = &side{name: "goatbase", base: env("ST_OURS", "http://localhost:8012/storage/v1"), db: env("ST_OURS_DB", "goatbase-db"), vars: map[string]string{}}
 	conf = dotenv(env("ST_ENV", "../../.env"))
 
 	service = conf["SERVICE_ROLE_KEY"]
@@ -274,7 +274,7 @@ func run(t *testing.T, steps ...call) {
 			b, err := ours.send(c)
 			if err != nil {
 				failed++
-				t.Fatalf("gobibase: %v", err)
+				t.Fatalf("goatbase: %v", err)
 			}
 			want, got := ref.render(a, c), ours.render(b, c)
 			if want == got && c.image && a.status == 200 {
@@ -286,7 +286,7 @@ func run(t *testing.T, steps ...call) {
 			}
 			if want != got {
 				failed++
-				t.Errorf("\n--- official\n%s\n--- gobibase\n%s", want, got)
+				t.Errorf("\n--- official\n%s\n--- goatbase\n%s", want, got)
 			} else if testing.Verbose() {
 				t.Logf("%s", got)
 			}
@@ -316,7 +316,7 @@ func bucket(id, opts string) call {
 }
 
 // reset removes everything a run left behind; triggers keep the tables from
-// being emptied by hand, hence the setting. st-backend is spared: a Gobibase
+// being emptied by hand, hence the setting. st-backend is spared: a GoatBase
 // tested with the s3 backend can keep its files there.
 const reset = `
 SET storage.allow_delete_query='true';

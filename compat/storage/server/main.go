@@ -12,10 +12,10 @@ import (
 	"os/signal"
 	"syscall"
 
-	"gobibase/internal/config"
-	"gobibase/internal/gateway"
-	"gobibase/internal/jwt"
-	"gobibase/internal/storage"
+	"goatbase/internal/config"
+	"goatbase/internal/gateway"
+	"goatbase/internal/jwt"
+	"goatbase/internal/storage"
 )
 
 func main() {

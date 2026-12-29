@@ -16,7 +16,7 @@ import (
 
 	gojwt "github.com/golang-jwt/jwt/v5"
 
-	"gobibase/internal/config"
+	"goatbase/internal/config"
 )
 
 func env(name, def string) string {
@@ -52,7 +52,7 @@ func openStack(t *testing.T) *stack {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, db := range []string{env("COMPAT_OFFICIAL_DB", "supabase-db"), env("COMPAT_DB", "gobibase-db")} {
+	for _, db := range []string{env("COMPAT_OFFICIAL_DB", "supabase-db"), env("COMPAT_DB", "goatbase-db")} {
 		psql(t, db, "drop.sql")
 		t.Cleanup(func() { psql(t, db, "drop.sql") })
 		psql(t, db, "fixture.sql")
@@ -183,7 +183,7 @@ func onlyOurs(a *answer) {
 // NOTIFY, through the event trigger of the image.
 func TestReload(t *testing.T) {
 	s := openStack(t)
-	db := env("COMPAT_DB", "gobibase-db")
+	db := env("COMPAT_DB", "goatbase-db")
 	exec1 := func(sql string) {
 		if out, err := exec.Command("docker", "exec", db, "psql", "-q", "-U", "postgres", "-c", sql).CombinedOutput(); err != nil {
 			t.Fatalf("%v %s", err, out)
@@ -210,7 +210,7 @@ func TestReload(t *testing.T) {
 	wait("/rt_fresh?select=extra", 200)
 	// The listener comes back after its connection is lost.
 	// The newest one is ours: a development server may have its own.
-	exec1("select pg_terminate_backend(pid) from pg_stat_activity where application_name = 'gobibase_rest_listener' order by backend_start desc limit 1")
+	exec1("select pg_terminate_backend(pid) from pg_stat_activity where application_name = 'goatbase_rest_listener' order by backend_start desc limit 1")
 	exec1("alter table rt_fresh add column later text")
 	wait("/rt_fresh?select=later", 200)
 	exec1("drop table rt_fresh")

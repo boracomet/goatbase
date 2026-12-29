@@ -3,7 +3,7 @@ package oauthserver
 import (
 	"fmt"
 
-	"gobibase/internal/gotrue/models"
+	"goatbase/internal/gotrue/models"
 )
 
 // InferClientTypeFromAuthMethod infers client type from token_endpoint_auth_method

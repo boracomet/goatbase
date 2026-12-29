@@ -295,21 +295,21 @@ func register(d *sqlite.Driver) {
 			}
 			return nil, pgErr("0A000", "only the time zone UTC is supported")
 		})},
-		{"gobi_fail", 2, false, func(a []driver.Value) (driver.Value, error) {
+		{"goat_fail", 2, false, func(a []driver.Value) (driver.Value, error) {
 			c, _ := a[0].(string)
 			m, _ := a[1].(string)
 			return nil, pgErr(c, m)
 		}},
-		{"gobi_like", 3, true, strict(func(a []driver.Value) (driver.Value, error) {
+		{"goat_like", 3, true, strict(func(a []driver.Value) (driver.Value, error) {
 			s, _ := text(a[0])
 			p, _ := text(a[1])
 			return truth(like(s, p, a[2] == int64(1))), nil
 		})},
-		{"gobi_get", 3, true, strict(func(a []driver.Value) (driver.Value, error) {
+		{"goat_get", 3, true, strict(func(a []driver.Value) (driver.Value, error) {
 			return jsonGet(a[0], a[1], a[2] == int64(1)), nil
 		})},
-		{"gobi_has", 2, true, strict(func(a []driver.Value) (driver.Value, error) { return jsonHas(a[0], a[1]), nil })},
-		{"gobi_cast", 3, true, strict(func(a []driver.Value) (driver.Value, error) {
+		{"goat_has", 2, true, strict(func(a []driver.Value) (driver.Value, error) { return jsonHas(a[0], a[1]), nil })},
+		{"goat_cast", 3, true, strict(func(a []driver.Value) (driver.Value, error) {
 			return convert(a[0], Type(a[1].(int64)), Type(a[2].(int64)))
 		})},
 		// Functions of PostgreSQL that check constraints and triggers often use.
@@ -323,7 +323,7 @@ func register(d *sqlite.Driver) {
 			return splitPart(s, p, n), nil
 		})},
 		// The rest is for the REST API.
-		{"gobi_to", 3, true, strict(func(a []driver.Value) (driver.Value, error) {
+		{"goat_to", 3, true, strict(func(a []driver.Value) (driver.Value, error) {
 			from, to := Type(a[1].(int64)), Type(a[2].(int64))
 			if from == Bool || to == Text && from != Num || class(from) == Int && class(to) == Int {
 				if from == Bool && to != Text {
@@ -341,7 +341,7 @@ func register(d *sqlite.Driver) {
 			c := Column{Type: to, PGType: pgNames[to]}
 			return c.FromText(s)
 		})},
-		{"gobi_join", -1, true, func(a []driver.Value) (driver.Value, error) {
+		{"goat_join", -1, true, func(a []driver.Value) (driver.Value, error) {
 			parts := make([]string, len(a))
 			for i, x := range a {
 				s, _ := x.(string)
@@ -349,33 +349,33 @@ func register(d *sqlite.Driver) {
 			}
 			return "{" + strings.Join(parts, ",") + "}", nil
 		}},
-		{"gobi_jcmp", 2, true, strict(func(a []driver.Value) (driver.Value, error) { return jsonCompare(a[0], a[1]), nil })},
-		{"gobi_contains", 2, true, strict(func(a []driver.Value) (driver.Value, error) {
+		{"goat_jcmp", 2, true, strict(func(a []driver.Value) (driver.Value, error) { return jsonCompare(a[0], a[1]), nil })},
+		{"goat_contains", 2, true, strict(func(a []driver.Value) (driver.Value, error) {
 			x, ok1 := decoded(a[0])
 			y, ok2 := decoded(a[1])
 			return truth(ok1 && ok2 && contains(x, y, true)), nil
 		})},
-		{"gobi_lower", 1, true, onText(func(s string) any { return strings.ToLower(s) })},
-		{"gobi_upper", 1, true, onText(func(s string) any { return strings.ToUpper(s) })},
-		{"gobi_trim", 1, true, onText(func(s string) any { return strings.Trim(s, " ") })},
-		{"gobi_prefix", 2, true, strict(func(a []driver.Value) (driver.Value, error) {
+		{"goat_lower", 1, true, onText(func(s string) any { return strings.ToLower(s) })},
+		{"goat_upper", 1, true, onText(func(s string) any { return strings.ToUpper(s) })},
+		{"goat_trim", 1, true, onText(func(s string) any { return strings.Trim(s, " ") })},
+		{"goat_prefix", 2, true, strict(func(a []driver.Value) (driver.Value, error) {
 			s, _ := text(a[0])
 			p, _ := text(a[1])
 			return truth(strings.HasPrefix(s, p)), nil
 		})},
-		{"gobi_part", 3, true, strict(func(a []driver.Value) (driver.Value, error) {
+		{"goat_part", 3, true, strict(func(a []driver.Value) (driver.Value, error) {
 			s, _ := text(a[0])
 			p, _ := text(a[1])
 			return splitPart(s, p, a[2].(int64)), nil
 		})},
-		{"gobi_folder", 2, true, strict(func(a []driver.Value) (driver.Value, error) {
+		{"goat_folder", 2, true, strict(func(a []driver.Value) (driver.Value, error) {
 			s, _ := text(a[0])
 			return folder(s, a[1].(int64)), nil
 		})},
-		{"gobi_filename", 1, true, onText(func(s string) any { return s[strings.LastIndexByte(s, '/')+1:] })},
-		{"gobi_extension", 1, true, onText(func(s string) any { return extension(s) })},
-		// gobi_json prints a value of the given type as JSON.
-		{"gobi_json", 2, true, strict(func(a []driver.Value) (driver.Value, error) { return jsonOf(a[0], Type(a[1].(int64))), nil })},
+		{"goat_filename", 1, true, onText(func(s string) any { return s[strings.LastIndexByte(s, '/')+1:] })},
+		{"goat_extension", 1, true, onText(func(s string) any { return extension(s) })},
+		// goat_json prints a value of the given type as JSON.
+		{"goat_json", 2, true, strict(func(a []driver.Value) (driver.Value, error) { return jsonOf(a[0], Type(a[1].(int64))), nil })},
 	} {
 		impl := &sqlite.FunctionImpl{NArgs: f.args, Deterministic: f.pure, Scalar: func(_ *sqlite.FunctionContext, a []driver.Value) (driver.Value, error) {
 			v, err := f.f(a)

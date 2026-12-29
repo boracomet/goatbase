@@ -76,7 +76,7 @@ func TestStorage(t *testing.T) {
 	if r := f.do("GET", mine, a.token, nil); r.body != "two" {
 		t.Errorf("ann's file changed: %d %s", r.code, r.body)
 	}
-	for _, key := range []string{"docs/" + b.id + "/../" + a.id + "/a.txt", "docs/" + a.id + "%2Fa.txt", "docs/..%2f..%2fgobibase.db", "docs/' or 1=1 --"} {
+	for _, key := range []string{"docs/" + b.id + "/../" + a.id + "/a.txt", "docs/" + a.id + "%2Fa.txt", "docs/..%2f..%2fgoatbase.db", "docs/' or 1=1 --"} {
 		if r := f.do("GET", "/storage/v1/object/"+key, b.token, nil); r.code == 200 {
 			t.Errorf("%s: %s", key, r.body)
 		}

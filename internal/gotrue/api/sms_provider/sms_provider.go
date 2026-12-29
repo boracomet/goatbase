@@ -6,7 +6,7 @@ import (
 	"os"
 	"time"
 
-	"gobibase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/conf"
 )
 
 // overrides the SmsProvider set to always return the mock provider

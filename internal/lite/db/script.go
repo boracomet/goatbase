@@ -150,7 +150,7 @@ func guard(st []token) error {
 		return nil
 	}
 	for i, t := range st {
-		if t.k == tQuoted && strings.HasPrefix(asciiLower(t.s), "gobibase.") || t.name() && asciiLower(t.s) == "gobibase" && at(i+1).op(".") ||
+		if t.k == tQuoted && strings.HasPrefix(asciiLower(t.s), "goatbase.") || t.name() && asciiLower(t.s) == "goatbase" && at(i+1).op(".") ||
 			t.is("sqlite_schema") || t.is("sqlite_master") {
 			return pgErr("42501", "the internal tables can only be read")
 		}
@@ -356,7 +356,7 @@ func (tx *Tx) meta(q string, args ...any) error {
 // same name starts closed.
 func (tx *Tx) forget() error {
 	for _, t := range [][2]string{{"tables", "name"}, {"policies", `"table"`}, {"grants", `"table"`}} {
-		if err := tx.meta(fmt.Sprintf(`DELETE FROM "gobibase.%s" WHERE %s NOT IN (SELECT name FROM sqlite_schema WHERE type IN ('table', 'view'))`, t[0], t[1])); err != nil {
+		if err := tx.meta(fmt.Sprintf(`DELETE FROM "goatbase.%s" WHERE %s NOT IN (SELECT name FROM sqlite_schema WHERE type IN ('table', 'view'))`, t[0], t[1])); err != nil {
 			return err
 		}
 	}
@@ -374,7 +374,7 @@ func (tx *Tx) renamed(st []token) error {
 		return err
 	}
 	for _, t := range [][2]string{{"tables", "name"}, {"policies", `"table"`}, {"grants", `"table"`}} {
-		if err := tx.meta(fmt.Sprintf(`UPDATE "gobibase.%s" SET %s = ? WHERE %s = ? COLLATE NOCASE`, t[0], t[1], t[1]), to, from); err != nil {
+		if err := tx.meta(fmt.Sprintf(`UPDATE "goatbase.%s" SET %s = ? WHERE %s = ? COLLATE NOCASE`, t[0], t[1], t[1]), to, from); err != nil {
 			return err
 		}
 	}
@@ -414,7 +414,7 @@ func (tx *Tx) relation(name string) (string, bool, error) {
 	if err == sql.ErrNoRows {
 		return "", false, pgErr("42P01", `relation "`+name+`" does not exist`)
 	}
-	if err == nil && (strings.HasPrefix(got, "gobibase.") || strings.HasPrefix(got, "auth.") || strings.HasPrefix(got, "sqlite_")) {
+	if err == nil && (strings.HasPrefix(got, "goatbase.") || strings.HasPrefix(got, "auth.") || strings.HasPrefix(got, "sqlite_")) {
 		return "", false, pgErr("42501", `must be owner of table `+name)
 	}
 	return got, typ == "view", dbErr(err)
@@ -516,7 +516,7 @@ func (tx *Tx) createPolicy(st []token) error {
 		return err
 	}
 	var n int
-	if err := tx.tx.QueryRowContext(tx.ctx, `SELECT count(*) FROM "gobibase.policies" WHERE "table" = ? AND name = ?`, p.Table, p.Name).Scan(&n); err != nil {
+	if err := tx.tx.QueryRowContext(tx.ctx, `SELECT count(*) FROM "goatbase.policies" WHERE "table" = ? AND name = ?`, p.Table, p.Name).Scan(&n); err != nil {
 		return dbErr(err)
 	}
 	if n > 0 {
@@ -529,7 +529,7 @@ func (tx *Tx) createPolicy(st []token) error {
 		return s
 	}
 	// The expressions are translated when the whole script has run.
-	return tx.meta(`INSERT INTO "gobibase.policies" VALUES (?, ?, ?, ?, ?, ?, ?)`, p.Table, p.Name, p.Permissive, p.Command, strings.Join(p.Roles, ","), null(p.Using), null(p.Check))
+	return tx.meta(`INSERT INTO "goatbase.policies" VALUES (?, ?, ?, ?, ?, ?, ?)`, p.Table, p.Name, p.Permissive, p.Command, strings.Join(p.Roles, ","), null(p.Using), null(p.Check))
 }
 
 var knownRoles = []string{"public", "anon", "authenticated", "service_role"}
@@ -568,7 +568,7 @@ func (tx *Tx) dropPolicy(st []token) error {
 		}
 		return err
 	}
-	res, err := tx.tx.ExecContext(tx.ctx, `DELETE FROM "gobibase.policies" WHERE "table" = ? AND name = ?`, got, name)
+	res, err := tx.tx.ExecContext(tx.ctx, `DELETE FROM "goatbase.policies" WHERE "table" = ? AND name = ?`, got, name)
 	if err != nil {
 		return dbErr(err)
 	}
@@ -615,7 +615,7 @@ func (tx *Tx) rowSecurity(st []token) (bool, error) {
 	default:
 		return true, r.unexpected()
 	}
-	return true, tx.meta(`INSERT INTO "gobibase.tables" (name, rls) VALUES (?1, ?2) ON CONFLICT (name) DO UPDATE SET rls = ?2`, got, on)
+	return true, tx.meta(`INSERT INTO "goatbase.tables" (name, rls) VALUES (?1, ?2) ON CONFLICT (name) DO UPDATE SET rls = ?2`, got, on)
 }
 
 var privileges = []string{"SELECT", "INSERT", "UPDATE", "DELETE"}
@@ -725,7 +725,7 @@ func (tx *Tx) grant(st []token) error {
 	for _, t := range tables {
 		for _, role := range roles {
 			for _, p := range privs {
-				if err := tx.meta(`INSERT INTO "gobibase.grants" VALUES (?1, ?2, ?3, ?4) ON CONFLICT DO UPDATE SET granted = ?4`, t, role, p, on); err != nil {
+				if err := tx.meta(`INSERT INTO "goatbase.grants" VALUES (?1, ?2, ?3, ?4) ON CONFLICT DO UPDATE SET granted = ?4`, t, role, p, on); err != nil {
 					return err
 				}
 			}

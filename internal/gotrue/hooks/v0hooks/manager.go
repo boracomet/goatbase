@@ -10,12 +10,12 @@ import (
 
 	"github.com/sirupsen/logrus"
 
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/hooks/hookshttp"
-	"gobibase/internal/gotrue/hooks/hookspgfunc"
-	"gobibase/internal/gotrue/observability"
-	"gobibase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/hooks/hookshttp"
+	"goatbase/internal/gotrue/hooks/hookspgfunc"
+	"goatbase/internal/gotrue/observability"
+	"goatbase/internal/gotrue/storage"
 )
 
 type Manager struct {

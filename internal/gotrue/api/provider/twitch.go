@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/utilities"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/utilities"
 	"golang.org/x/oauth2"
 )
 

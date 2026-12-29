@@ -1,5 +1,5 @@
 // Runs the same scenarios with the real supabase-js against the official
-// server and Gobibase and compares what the client sees.
+// server and GoatBase and compares what the client sees.
 //
 //   npm install @supabase/supabase-js     (in some directory)
 //   SBJS=<that directory> node compat/realtime/supabasejs.mjs
@@ -16,7 +16,7 @@ const env = Object.fromEntries(
 )
 const targets = [
   { name: 'official', url: process.env.OFFICIAL_URL ?? 'http://localhost:8100', db: 'supabase-db' },
-  { name: 'gobibase', url: process.env.GOBIBASE_URL ?? 'http://localhost:8013', db: 'gobibase-db' },
+  { name: 'goatbase', url: process.env.GOATBASE_URL ?? 'http://localhost:8013', db: 'goatbase-db' },
 ]
 const alice = '11111111-1111-4111-8111-111111111111'
 const bob = '22222222-2222-4222-8222-222222222222'
@@ -151,8 +151,8 @@ try {
     console.log(same ? 'PASS' : 'FAIL', name, `(${logs[0].length} observations)`)
     if (!same) {
       failed++
-      logs[0].forEach((l, i) => l !== logs[1][i] && console.log(`  official: ${l}\n  gobibase: ${logs[1][i]}`))
-      logs[1].slice(logs[0].length).forEach((l) => console.log(`  gobibase only: ${l}`))
+      logs[0].forEach((l, i) => l !== logs[1][i] && console.log(`  official: ${l}\n  goatbase: ${logs[1][i]}`))
+      logs[1].slice(logs[0].length).forEach((l) => console.log(`  goatbase only: ${l}`))
     }
     if (process.env.SHOW) console.log(logs[0].join('\n'))
   }

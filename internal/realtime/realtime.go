@@ -16,10 +16,10 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"gobibase/internal/config"
-	"gobibase/internal/db"
-	"gobibase/internal/jwt"
-	litedb "gobibase/internal/lite/db"
+	"goatbase/internal/config"
+	"goatbase/internal/db"
+	"goatbase/internal/jwt"
+	litedb "goatbase/internal/lite/db"
 )
 
 type server struct {

@@ -220,7 +220,7 @@ func TestRLSRefused(t *testing.T) {
 	f.exec(`create table t (id integer primary key, a text, j jsonb); insert into t values (1, 'x', '{}'); alter table t enable row level security`)
 	for _, e := range []string{
 		"my_function(a)", "a ~ 'x'", "a similar to 'x'", "current_setting('request.jwt.claims') = ''", "a in (select a from nope)", "nope = 1",
-		"a = (select email from auth.users limit 1)", `exists (select 1 from "auth.users")`, `exists (select 1 from "gobibase.policies")`,
+		"a = (select email from auth.users limit 1)", `exists (select 1 from "auth.users")`, `exists (select 1 from "goatbase.policies")`,
 		"exists (select 1 from sqlite_master)", "exists (select 1 from pragma_table_info('t'))", "load_extension('x') is null", "writefile('x', 'y') = 1",
 		"a = 'x' or true) or (true", "a = 'x'; drop table t", "random() = 1", "case when true then true end", "a = $1", "a = ?", "id = 1 --", "/* x */", "a", "1",
 		"a like 1", "(select true, false)", "id = any (1)", "auth.jwt() -> 'x'", "id = 'abc'", "row(1) = row(1)",
@@ -268,7 +268,7 @@ func TestInternalTables(t *testing.T) {
 	f := start(t)
 	f.exec(rlsSchema)
 	f.account("ann@example.com")
-	for _, n := range []string{"auth.users", `"auth.users"`, "users", "auth.sessions", "auth.refresh_tokens", "gobibase.tables", "gobibase.policies", "storage.objects", "realtime.messages",
+	for _, n := range []string{"auth.users", `"auth.users"`, "users", "auth.sessions", "auth.refresh_tokens", "goatbase.tables", "goatbase.policies", "storage.objects", "realtime.messages",
 		"sqlite_master", "sqlite_schema", "sqlite_sequence", "main.notes", "temp.x", "pragma_table_info", "json_each", "dbstat", "AUTH.USERS", "auth.users ", "auth%2Eusers", "notes;auth.users", "notes, \"auth.users\""} {
 		for _, tok := range []string{"", f.svc} {
 			for _, m := range []string{"GET", "POST", "PATCH", "DELETE"} {
@@ -283,7 +283,7 @@ func TestInternalTables(t *testing.T) {
 			}
 		}
 	}
-	for _, s := range []string{"auth", "storage", "main", "gobibase"} {
+	for _, s := range []string{"auth", "storage", "main", "goatbase"} {
 		for _, h := range []string{"Accept-Profile", "Content-Profile"} {
 			m := map[string]string{"Accept-Profile": "GET", "Content-Profile": "POST"}[h]
 			if r := f.do(m, "/rest/v1/users", f.svc, `{}`, h, s); r.code != 406 {

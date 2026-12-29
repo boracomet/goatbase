@@ -1,4 +1,4 @@
-# Gobibase: Supabase'in Go ile yeniden yazımı
+# GoatBase: Supabase'in Go ile yeniden yazımı
 
 Araştırma tarihi: 29 Aralık 2026. Kaynak: Supabase depolarının o günkü ana dalları. İlk araştırma ve kararlar aşağıda; güncel durum hemen altta.
 
@@ -43,13 +43,13 @@ Geri kalan her servis Go'ya taşınabilir. En büyük iş sunucu değil, **aray�
 
 Hedef **self-hosted** sürümdür. Fatura, organizasyon üyeliği, branching ve compute gibi yalnızca supabase.com'da çalışan ekranlar kapsam dışıdır.
 
-**Logo ve ad 1:1 olamaz.** Kod açık kaynaktır (Apache 2.0, MIT, PostgreSQL lisansı), ama "Supabase" adı ve logosu tescilli markadır; marka kuralları logonun yalnızca Supabase'i anlatmak için kullanılmasına izin veriyor. Gobibase kendi adını ve logosunu taşır, lisans metinleri `NOTICE` dosyasında durur. Studio'daki `CustomFont-Book.woff2` dosyasının lisansı belirsiz, o yüzden alınmaz.
+**Logo ve ad 1:1 olamaz.** Kod açık kaynaktır (Apache 2.0, MIT, PostgreSQL lisansı), ama "Supabase" adı ve logosu tescilli markadır; marka kuralları logonun yalnızca Supabase'i anlatmak için kullanılmasına izin veriyor. GoatBase kendi adını ve logosunu taşır, lisans metinleri `NOTICE` dosyasında durur. Studio'daki `CustomFont-Book.woff2` dosyasının lisansı belirsiz, o yüzden alınmaz.
 
 ## Bileşenler
 
 Satır sayıları testler hariç, yaklaşıktır.
 
-| Supabase | Dil | Satır | Gobibase'de | Zorluk |
+| Supabase | Dil | Satır | GoatBase'de | Zorluk |
 |---|---|---:|---|---|
 | Auth (GoTrue) | **zaten Go** | 52 bin | Fork edilip Gin'e bağlanır (MIT) | Düşük |
 | postgres-meta | TypeScript | 9 bin | Go ile yeniden; SQL sorguları taşınır | Düşük |
@@ -84,7 +84,7 @@ Pursae'de yönetim ekranları Go şablonlarıyla üretiliyor (86 sayfa şablonu,
 | Hedef | Supabase ile 1:1 | `supabase-js`'in temel kullanımı |
 | Auth, CRUD, filtreler, Storage | Var | Var |
 | RLS | Veritabanının kendisi | SQLite'ta yok; kurallar Go'da sorguya eklenir, sınırlı bir ifade kümesiyle |
-| Realtime tablo değişiklikleri | Mantıksal replikasyon | Gobibase üzerinden yapılan yazmalar |
+| Realtime tablo değişiklikleri | Mantıksal replikasyon | GoatBase üzerinden yapılan yazmalar |
 | Roller, PL/pgSQL, eklentiler, `pg_graphql` | Var | Yok; ilgili ekranlar gizlenir |
 | Kurulum | 2 konteyner | Tek program, tek dosya |
 
@@ -99,7 +99,7 @@ SQLite modunda bu eklentiler çalışmaz. Go ile yazmaya değer olanlar, sıras�
 ## Mimari
 
 ```
-tarayıcı / supabase-js ──► :8000  gobibase (tek Go programı, Gin)
+tarayıcı / supabase-js ──► :8000  goatbase (tek Go programı, Gin)
                                    ├─ /              Studio (HTTP basic auth)
                                    ├─ /auth/v1       Auth
                                    ├─ /rest/v1       PostgREST karşılığı
@@ -115,7 +115,7 @@ tarayıcı / supabase-js ──► :8000  gobibase (tek Go programı, Gin)
 Varsayılan kurulumdaki 11 konteyner 2'ye iner; Edge Functions açılırsa 3 olur.
 
 ```
-cmd/gobibase/        giriş noktası
+cmd/goatbase/        giriş noktası
 internal/gateway/    anahtarlar, CORS, yönlendirme
 internal/auth/       GoTrue fork'u
 internal/rest/       PostgREST karşılığı
@@ -146,7 +146,7 @@ Storage, Realtime ve log ekranları kendi servisleriyle aynı aşamada yazılır
 
 ## 1:1 nasıl kanıtlanır
 
-- Resmi Supabase ve Gobibase yan yana çalışır, aynı istek ikisine gider, durum kodu, başlıklar ve gövde karşılaştırılır.
+- Resmi Supabase ve GoatBase yan yana çalışır, aynı istek ikisine gider, durum kodu, başlıklar ve gövde karşılaştırılır.
 - PostgREST'in test paketi (53 dosya, yaklaşık 1.280 senaryo) hazır bir şartnamedir. Haskell içinde çalıştığı için senaryoların HTTP testine çevrilmesi gerekir.
 - Supabase'in kendi kurulum testleri (`docker/tests`) ve `supabase-js` testleri kullanılır.
 

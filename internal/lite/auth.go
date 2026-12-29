@@ -25,20 +25,20 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/lestrrat-go/jwx/v2/jwa"
 
-	"gobibase/internal/gotrue"
-	"gobibase/internal/gotrue/api"
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/api/apilimiter"
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/conf/confload"
-	"gobibase/internal/gotrue/crypto"
-	"gobibase/internal/gotrue/mailer"
-	"gobibase/internal/gotrue/mailer/templatemailer"
-	"gobibase/internal/gotrue/models"
-	"gobibase/internal/gotrue/security"
-	"gobibase/internal/gotrue/tokens"
-	"gobibase/internal/gotrue/utilities"
-	litedb "gobibase/internal/lite/db"
+	"goatbase/internal/gotrue"
+	"goatbase/internal/gotrue/api"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/api/apilimiter"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/conf/confload"
+	"goatbase/internal/gotrue/crypto"
+	"goatbase/internal/gotrue/mailer"
+	"goatbase/internal/gotrue/mailer/templatemailer"
+	"goatbase/internal/gotrue/models"
+	"goatbase/internal/gotrue/security"
+	"goatbase/internal/gotrue/tokens"
+	"goatbase/internal/gotrue/utilities"
+	litedb "goatbase/internal/lite/db"
 )
 
 // auth answers /auth/v1 with GoTrue's shapes and error codes.
@@ -756,7 +756,7 @@ func addRefreshToken(tx *litedb.Tx, token, session string, parent any) error {
 // stored, and still a client that lost the answer gets the same token again.
 func (a *auth) successor(token string) string {
 	m := hmac.New(sha256.New, []byte(a.cfg.JWT.Secret))
-	m.Write([]byte("gobibase refresh token\x00" + token))
+	m.Write([]byte("goatbase refresh token\x00" + token))
 	return base64.RawURLEncoding.EncodeToString(m.Sum(nil)[:18])
 }
 

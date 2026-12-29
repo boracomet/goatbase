@@ -2,11 +2,11 @@
 #   sh run.sh config add caddy
 
 services:
-  gobibase:
+  goatbase:
     ports: !reset []
 
   caddy:
-    container_name: gobibase-caddy
+    container_name: goatbase-caddy
     image: caddy:2
     restart: unless-stopped
     ports:
@@ -14,7 +14,7 @@ services:
       - "443:443"
       - "443:443/udp"
     depends_on:
-      gobibase:
+      goatbase:
         condition: service_healthy
     environment:
       PROXY_DOMAIN: ${PROXY_DOMAIN}

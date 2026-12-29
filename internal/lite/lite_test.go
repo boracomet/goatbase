@@ -20,9 +20,9 @@ import (
 
 	gojwt "github.com/golang-jwt/jwt/v5"
 
-	"gobibase/internal/config"
-	"gobibase/internal/gateway"
-	"gobibase/internal/jwt"
+	"goatbase/internal/config"
+	"goatbase/internal/gateway"
+	"goatbase/internal/jwt"
 )
 
 const secret = "a-test-secret-of-more-than-32-characters"
@@ -45,7 +45,7 @@ func start(t *testing.T, env ...string) *fixture {
 			os.Unsetenv(k)
 		}
 	}
-	set := map[string]string{"GOBIBASE_DB": "sqlite", "JWT_SECRET": secret, "DASHBOARD_PASSWORD": "x", "GOBIBASE_DATA_DIR": t.TempDir(),
+	set := map[string]string{"GOATBASE_DB": "sqlite", "JWT_SECRET": secret, "DASHBOARD_PASSWORD": "x", "GOATBASE_DATA_DIR": t.TempDir(),
 		"ENABLE_EMAIL_AUTOCONFIRM": "true", "ENABLE_ANONYMOUS_USERS": "true", "SITE_URL": "http://localhost:3000", "SMTP_HOST": ""}
 	for i := 0; i < len(env); i += 2 {
 		set[env[i]] = env[i+1]

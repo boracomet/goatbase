@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"gobibase/internal/config"
+	"goatbase/internal/config"
 )
 
 func testBackend(t *testing.T) *fileBackend {

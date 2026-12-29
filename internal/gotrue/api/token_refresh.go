@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"regexp"
 
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/crypto"
-	"gobibase/internal/gotrue/tokens"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/crypto"
+	"goatbase/internal/gotrue/tokens"
 )
 
 // RefreshTokenGrantParams are the parameters the RefreshTokenGrant method accepts

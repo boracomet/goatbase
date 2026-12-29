@@ -18,7 +18,7 @@ services:
   #    - ${POSTGRES_PORT}:${POSTGRES_PORT}
 
   pgbouncer:
-    container_name: gobibase-pgbouncer
+    container_name: goatbase-pgbouncer
     image: edoburu/pgbouncer:v1.26.2-p0
     restart: unless-stopped
     ports:

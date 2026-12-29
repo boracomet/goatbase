@@ -1,10 +1,10 @@
 package api
 
 import (
-	"gobibase/internal/gotrue/api/apilimiter"
-	"gobibase/internal/gotrue/mailer"
-	"gobibase/internal/gotrue/security"
-	"gobibase/internal/gotrue/tokens"
+	"goatbase/internal/gotrue/api/apilimiter"
+	"goatbase/internal/gotrue/mailer"
+	"goatbase/internal/gotrue/security"
+	"goatbase/internal/gotrue/tokens"
 )
 
 type Option interface {

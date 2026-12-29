@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"strings"
 
-	"gobibase/internal/gotrue/models"
+	"goatbase/internal/gotrue/models"
 )
 
 // ClientCredentials represents the extracted client credentials and authentication method used

@@ -13,13 +13,13 @@ import (
 	"github.com/fatih/structs"
 	"github.com/go-chi/chi/v5"
 	"github.com/gofrs/uuid"
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/api/provider"
-	"gobibase/internal/gotrue/metering"
-	"gobibase/internal/gotrue/models"
-	"gobibase/internal/gotrue/observability"
-	"gobibase/internal/gotrue/storage"
-	"gobibase/internal/gotrue/utilities"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/api/provider"
+	"goatbase/internal/gotrue/metering"
+	"goatbase/internal/gotrue/models"
+	"goatbase/internal/gotrue/observability"
+	"goatbase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/utilities"
 )
 
 func (a *API) samlDestroyRelayState(ctx context.Context, relayState *models.SAMLRelayState) error {

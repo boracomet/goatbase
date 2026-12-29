@@ -14,9 +14,9 @@ import (
 
 	"github.com/jackc/pgx/v5/pgconn"
 
-	"gobibase/internal/config"
-	"gobibase/internal/jwt"
-	litedb "gobibase/internal/lite/db"
+	"goatbase/internal/config"
+	"goatbase/internal/jwt"
+	litedb "goatbase/internal/lite/db"
 )
 
 // lite serves the same API from SQLite: requests are parsed and planned by
@@ -313,7 +313,7 @@ func (g *liteSQL) value(t *litedb.Table, a string, f field) (litedb.Type, string
 		}
 		return litedb.JSON, "jsonb", nil
 	}
-	g.b.W(strings.Repeat("gobi_get(", len(f.path)), col)
+	g.b.W(strings.Repeat("goat_get(", len(f.path)), col)
 	for _, o := range f.path {
 		g.b.W(", ")
 		if o.idx {
@@ -372,7 +372,7 @@ func (g *liteSQL) cell(name string, t *litedb.Table, a string, f field, cast *st
 		}
 		if to != typ {
 			from, inner := typ, write
-			write = func() error { return g.wrap("gobi_to(", inner, fmt.Sprintf(", %d, %d)", from, to)) }
+			write = func() error { return g.wrap("goat_to(", inner, fmt.Sprintf(", %d, %d)", from, to)) }
 			typ = to
 		}
 	}
@@ -385,7 +385,7 @@ func (g *liteSQL) cell(name string, t *litedb.Table, a string, f field, cast *st
 			return g.wrap("CASE ", inner, " WHEN 1 THEN 'true' WHEN 0 THEN 'false' END")
 		}}, nil
 	}
-	return pair{name, true, func() error { return g.wrap("gobi_json(", inner, fmt.Sprintf(", %d)", typ)) }}, nil
+	return pair{name, true, func() error { return g.wrap("goat_json(", inner, fmt.Sprintf(", %d)", typ)) }}, nil
 }
 
 func (g *liteSQL) pairs(p *readPlan, t *litedb.Table, a string) ([]pair, error) {
@@ -500,7 +500,7 @@ func (g *liteSQL) object(p *readPlan, t *litedb.Table, a string) error {
 	const most = 50 // a function takes a limited number of arguments
 	split := len(ps) > most
 	if split {
-		g.b.W("gobi_join(")
+		g.b.W("goat_join(")
 	}
 	for i := 0; i == 0 || i < len(ps); i += most {
 		if i > 0 {
@@ -664,7 +664,7 @@ func (g *liteSQL) filter(t *litedb.Table, a string, f field, o opExpr) error {
 			if tail := len(val) - len(strings.TrimRight(val, `\`)); tail%2 == 1 {
 				return pgError("22025", "LIKE pattern must not end with escape character")
 			}
-			if err := g.wrap("gobi_like(", expr, ", "); err != nil {
+			if err := g.wrap("goat_like(", expr, ", "); err != nil {
 				return err
 			}
 			g.b.Arg(val).W(map[string]string{"like": ", 0)", "ilike": ", 1)"}[op])
@@ -678,7 +678,7 @@ func (g *liteSQL) filter(t *litedb.Table, a string, f field, o opExpr) error {
 			if op == "IS NOT" {
 				return liteUnsupported("isdistinct on JSON is")
 			}
-			if err := g.wrap("gobi_jcmp(", expr, ", "); err != nil {
+			if err := g.wrap("goat_jcmp(", expr, ", "); err != nil {
 				return err
 			}
 			g.b.Arg(v).W(") ", op, " 0")
@@ -704,13 +704,13 @@ func (g *liteSQL) filter(t *litedb.Table, a string, f field, o opExpr) error {
 				return err
 			}
 			if o.sql == "@>" {
-				if err := g.wrap("gobi_contains(", expr, ", "); err != nil {
+				if err := g.wrap("goat_contains(", expr, ", "); err != nil {
 					return err
 				}
 				g.b.Arg(v).W(")")
 				return nil
 			}
-			g.b.W("gobi_contains(").Arg(v)
+			g.b.W("goat_contains(").Arg(v)
 			return g.wrap(", ", expr, ")")
 		}
 		return liteUnsupported("Array and range operators are")

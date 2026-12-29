@@ -8,21 +8,21 @@ import (
 
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
-	"gobibase/internal/gotrue/hooks/v0hooks"
-	mail "gobibase/internal/gotrue/mailer"
-	"gobibase/internal/gotrue/mailer/validateclient"
-	"gobibase/internal/gotrue/observability"
+	"goatbase/internal/gotrue/hooks/v0hooks"
+	mail "goatbase/internal/gotrue/mailer"
+	"goatbase/internal/gotrue/mailer/validateclient"
+	"goatbase/internal/gotrue/observability"
 
 	"github.com/badoux/checkmail"
 	"github.com/fatih/structs"
 	"github.com/pkg/errors"
 	"github.com/sethvargo/go-password/password"
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/api/provider"
-	"gobibase/internal/gotrue/crypto"
-	"gobibase/internal/gotrue/models"
-	"gobibase/internal/gotrue/storage"
-	"gobibase/internal/gotrue/utilities"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/api/provider"
+	"goatbase/internal/gotrue/crypto"
+	"goatbase/internal/gotrue/models"
+	"goatbase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/utilities"
 )
 
 var (

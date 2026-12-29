@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/mailer"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/mailer"
 	"golang.org/x/sync/errgroup"
 )
 

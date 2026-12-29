@@ -13,9 +13,9 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgconn"
 
-	"gobibase/internal/config"
-	"gobibase/internal/jwt"
-	litedb "gobibase/internal/lite/db"
+	"goatbase/internal/config"
+	"goatbase/internal/jwt"
+	litedb "goatbase/internal/lite/db"
 )
 
 // NewLite starts the service of the SQLite mode: the same channels, with

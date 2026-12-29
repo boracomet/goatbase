@@ -6,4 +6,4 @@ data
 docker/volumes
 docker/backups
 compat
-/gobibase
+/goatbase

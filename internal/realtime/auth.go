@@ -16,7 +16,7 @@ import (
 	gojwt "github.com/golang-jwt/jwt/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
-	"gobibase/internal/jwt"
+	"goatbase/internal/jwt"
 )
 
 // clientError is an error with the words of the original's error catalog. An

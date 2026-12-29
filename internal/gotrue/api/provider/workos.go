@@ -5,7 +5,7 @@ import (
 	"strings"
 
 	"github.com/mitchellh/mapstructure"
-	"gobibase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/conf"
 	"golang.org/x/oauth2"
 )
 

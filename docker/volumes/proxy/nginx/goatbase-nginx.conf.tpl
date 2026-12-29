@@ -1,5 +1,5 @@
 upstream api_gw_upstream {
-    server gobibase:8000;
+    server goatbase:8000;
 }
 
 server {

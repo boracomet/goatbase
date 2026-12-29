@@ -21,7 +21,7 @@ if ($('#schema')) visualizer()
 
 function visualizer() {
   const box = $('#schema'), { tables, links } = JSON.parse($('#schema-data').textContent), W = 240, H = 26, icons = [...$('#schema-icons').content.querySelectorAll('svg')]
-  const key = 'gobibase-schema-' + box.dataset.schema, stage = document.createElement('div'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); stage.className = 'absolute left-0 top-0 gb-stage'; svg.setAttribute('class', 'absolute overflow-visible text-foreground-lighter'); stage.append(svg); box.append(stage)
+  const key = 'goatbase-schema-' + box.dataset.schema, stage = document.createElement('div'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); stage.className = 'absolute left-0 top-0 gb-stage'; svg.setAttribute('class', 'absolute overflow-visible text-foreground-lighter'); stage.append(svg); box.append(stage)
   let pos = {}, view = { x: 40, y: 40, k: 1 }; try { pos = JSON.parse(localStorage.getItem(key)) || {} } catch {}
   const L = links || [], byId = new Map(tables.map(t => [t.id, t])), height = t => H * ((t.cols?.length || 0) + 1) + 2
   for (const t of tables) {

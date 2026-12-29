@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"net/url"
 
-	"gobibase/internal/gotrue/models"
+	"goatbase/internal/gotrue/models"
 )
 
 // MockMailer implements the mailer.Mailer interface for testing

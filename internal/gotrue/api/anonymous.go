@@ -3,10 +3,10 @@ package api
 import (
 	"net/http"
 
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/metering"
-	"gobibase/internal/gotrue/models"
-	"gobibase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/metering"
+	"goatbase/internal/gotrue/models"
+	"goatbase/internal/gotrue/storage"
 )
 
 func (a *API) SignupAnonymously(w http.ResponseWriter, r *http.Request) error {

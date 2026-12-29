@@ -7,8 +7,8 @@ import (
 	"net/url"
 	"strings"
 
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/models"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/models"
 )
 
 const (

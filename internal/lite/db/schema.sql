@@ -1,8 +1,8 @@
-CREATE TABLE IF NOT EXISTS "gobibase.tables" (
+CREATE TABLE IF NOT EXISTS "goatbase.tables" (
   name TEXT PRIMARY KEY NOT NULL,
   rls INTEGER NOT NULL DEFAULT 0
 ) WITHOUT ROWID;
-CREATE TABLE IF NOT EXISTS "gobibase.policies" (
+CREATE TABLE IF NOT EXISTS "goatbase.policies" (
   "table" TEXT NOT NULL,
   name TEXT NOT NULL,
   permissive INTEGER NOT NULL,
@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS "gobibase.policies" (
   "check" TEXT,
   PRIMARY KEY ("table", name)
 ) WITHOUT ROWID;
-CREATE TABLE IF NOT EXISTS "gobibase.grants" (
+CREATE TABLE IF NOT EXISTS "goatbase.grants" (
   "table" TEXT NOT NULL,
   role TEXT NOT NULL,
   privilege TEXT NOT NULL,
@@ -100,5 +100,5 @@ CREATE TABLE IF NOT EXISTS "realtime.messages" (
   id uuid, topic TEXT, extension TEXT, event TEXT, payload jsonb, private boolean,
   inserted_at timestamptz, updated_at timestamptz
 );
-INSERT OR IGNORE INTO "gobibase.tables" (name, rls) VALUES
+INSERT OR IGNORE INTO "goatbase.tables" (name, rls) VALUES
   ('storage.buckets', 1), ('storage.objects', 1), ('realtime.messages', 1);

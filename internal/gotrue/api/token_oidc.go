@@ -9,13 +9,13 @@ import (
 	"strings"
 
 	"github.com/coreos/go-oidc/v3/oidc"
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/api/provider"
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/metering"
-	"gobibase/internal/gotrue/models"
-	"gobibase/internal/gotrue/observability"
-	"gobibase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/api/provider"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/metering"
+	"goatbase/internal/gotrue/models"
+	"goatbase/internal/gotrue/observability"
+	"goatbase/internal/gotrue/storage"
 )
 
 // IdTokenGrantParams are the parameters the IdTokenGrant method accepts

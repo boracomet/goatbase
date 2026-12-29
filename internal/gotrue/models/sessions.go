@@ -12,9 +12,9 @@ import (
 	"github.com/gobuffalo/pop/v6"
 	"github.com/gofrs/uuid"
 	"github.com/pkg/errors"
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/crypto"
-	"gobibase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/crypto"
+	"goatbase/internal/gotrue/storage"
 )
 
 type AuthenticatorAssuranceLevel int

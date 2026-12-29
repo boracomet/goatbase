@@ -7,7 +7,7 @@ import (
 
 	"github.com/gofrs/uuid"
 	"github.com/pkg/errors"
-	"gobibase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/storage"
 )
 
 // RecoveryCodeSet maps to the mfa_recovery_code_sets table: one row per user,

@@ -8,7 +8,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"gobibase/internal/config"
+	"goatbase/internal/config"
 )
 
 func check(t *testing.T, name, got, want string) {

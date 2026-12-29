@@ -7,8 +7,8 @@ import (
 	"time"
 
 	"github.com/pkg/errors"
-	"gobibase/internal/gotrue/security"
-	"gobibase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/security"
+	"goatbase/internal/gotrue/storage"
 
 	"github.com/gofrs/uuid"
 )

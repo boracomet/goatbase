@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"gobibase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/api/apierrors"
 )
 
 // ValidateOAuthURL validates that a URL is safe for OAuth/OIDC operations

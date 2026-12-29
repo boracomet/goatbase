@@ -4,7 +4,7 @@ import (
 	"sync"
 	"time"
 
-	"gobibase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/conf"
 )
 
 // IntervalLimiter will limit the number of calls to Allow per interval.

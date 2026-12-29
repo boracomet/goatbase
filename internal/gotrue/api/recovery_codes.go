@@ -7,14 +7,14 @@ import (
 
 	"github.com/gofrs/uuid"
 	"github.com/sirupsen/logrus"
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/crypto"
-	"gobibase/internal/gotrue/hooks/v0hooks"
-	"gobibase/internal/gotrue/metering"
-	"gobibase/internal/gotrue/models"
-	"gobibase/internal/gotrue/storage"
-	"gobibase/internal/gotrue/utilities"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/crypto"
+	"goatbase/internal/gotrue/hooks/v0hooks"
+	"goatbase/internal/gotrue/metering"
+	"goatbase/internal/gotrue/models"
+	"goatbase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/utilities"
 )
 
 // RecoveryCodesGenerateParams are the parameters for generating recovery codes.

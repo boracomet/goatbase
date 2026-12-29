@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# Manage the self-hosted Gobibase docker compose stack.
+# Manage the self-hosted GoatBase docker compose stack.
 #
 # Override files are layered via docker compose's native COMPOSE_FILE env
 # var in .env. Format: colon-separated list with docker-compose.yml first.
@@ -192,10 +192,10 @@ case "$CMD" in
         # The connection string is asked for, or read from SOURCE_DB_URL.
         [ -t 0 ] && tty="" || tty="-T"
         # shellcheck disable=SC2086
-        exec docker compose exec $tty -e SOURCE_DB_URL -e SOURCE_API_URL -e SOURCE_SERVICE_KEY gobibase gobibase import "$@"
+        exec docker compose exec $tty -e SOURCE_DB_URL -e SOURCE_API_URL -e SOURCE_SERVICE_KEY goatbase goatbase import "$@"
         ;;
     migrate)
-        exec docker compose exec -T gobibase gobibase migrate "$@"
+        exec docker compose exec -T goatbase goatbase migrate "$@"
         ;;
     pull)
         exec docker compose pull "$@"

@@ -3,7 +3,7 @@ const base = '/project/default'
 export function tabs() {
   const el = document.querySelector('[data-tabs]')
   if (!el) return
-  const set = el.dataset.tabs, key = 'gobibase-tabs-' + set, path = { editor: '/editor', sql: '/sql' }[set]
+  const set = el.dataset.tabs, key = 'goatbase-tabs-' + set, path = { editor: '/editor', sql: '/sql' }[set]
   let list = []
   try { list = JSON.parse(localStorage.getItem(key)) || [] } catch {}
   const { id, name } = el.dataset

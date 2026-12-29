@@ -3,7 +3,7 @@ package ratelimit
 import (
 	"time"
 
-	"gobibase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/conf"
 	"golang.org/x/time/rate"
 )
 

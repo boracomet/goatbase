@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"strings"
 
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/models"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/models"
 )
 
 var filterColumnMap = map[string][]string{

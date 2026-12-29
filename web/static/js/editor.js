@@ -115,7 +115,7 @@ function start() {
       if (e.key === 'c' && (e.metaKey || e.ctrlKey) && !getSelection().toString()) copy(value(c) ?? '')
     })
     // column widths
-    const wkey = 'gobibase-widths-' + oid, w = getComputedStyle(rdg).gridTemplateColumns.split(' ')
+    const wkey = 'goatbase-widths-' + oid, w = getComputedStyle(rdg).gridTemplateColumns.split(' ')
     let kept = {}; try { kept = JSON.parse(localStorage.getItem(wkey)) || {} } catch {}
     cols.forEach((c, i) => { if (kept[c.name]) w[i + 1] = kept[c.name] + 'px' })
     const apply = () => { rdg.style.gridTemplateColumns = w.join(' ') }

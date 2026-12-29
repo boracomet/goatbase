@@ -7,11 +7,11 @@ import (
 	"net/http"
 
 	"github.com/sethvargo/go-password/password"
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/api/sms_provider"
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/models"
-	"gobibase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/api/sms_provider"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/models"
+	"goatbase/internal/gotrue/storage"
 )
 
 // OtpParams contains the request body params for the otp endpoint

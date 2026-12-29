@@ -1,12 +1,12 @@
 //go:build compat
 
 // Package realtime runs the same websocket scripts against the official
-// Realtime and against Gobibase and compares every frame.
+// Realtime and against GoatBase and compares every frame.
 //
 //	go test -tags compat ./compat/realtime
 //
 // Both servers must run. The addresses and database containers can be changed
-// with OFFICIAL_URL, OFFICIAL_DB, GOBIBASE_URL and GOBIBASE_DB.
+// with OFFICIAL_URL, OFFICIAL_DB, GOATBASE_URL and GOATBASE_DB.
 package realtime
 
 import (
@@ -41,7 +41,7 @@ func env(k, def string) string {
 
 var (
 	official = &target{name: "official", url: env("OFFICIAL_URL", "http://localhost:8100"), db: env("OFFICIAL_DB", "supabase-db")}
-	gobibase = &target{name: "gobibase", url: env("GOBIBASE_URL", "http://localhost:8013"), db: env("GOBIBASE_DB", "gobibase-db")}
+	goatbase = &target{name: "goatbase", url: env("GOATBASE_URL", "http://localhost:8013"), db: env("GOATBASE_DB", "goatbase-db")}
 	dotenv   = readEnv("../../.env")
 )
 
@@ -120,7 +120,7 @@ func compareAlone(t *testing.T, name string, f script) {
 }
 
 func compareNow(t *testing.T, f script) {
-	a, b := &run{TB: t, target: official}, &run{TB: t, target: gobibase}
+	a, b := &run{TB: t, target: official}, &run{TB: t, target: goatbase}
 	done := make(chan any, 2)
 	for _, r := range []*run{a, b} {
 		if os.Getenv("ONLY") != "" && os.Getenv("ONLY") != r.name {
@@ -144,7 +144,7 @@ func compareNow(t *testing.T, f script) {
 	if os.Getenv("SHOW") != "" || os.Getenv("ONLY") != "" {
 		t.Logf("official:\n%s", strings.Join(a.log, "\n"))
 		if os.Getenv("ONLY") != "" {
-			t.Logf("gobibase:\n%s", strings.Join(b.log, "\n"))
+			t.Logf("goatbase:\n%s", strings.Join(b.log, "\n"))
 			return
 		}
 	}
@@ -157,7 +157,7 @@ func compareNow(t *testing.T, f script) {
 			y = b.log[i]
 		}
 		if x != y {
-			t.Errorf("line %d\n  official: %s\n  gobibase: %s", i+1, x, y)
+			t.Errorf("line %d\n  official: %s\n  goatbase: %s", i+1, x, y)
 		}
 	}
 }

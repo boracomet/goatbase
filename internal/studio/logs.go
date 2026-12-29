@@ -9,7 +9,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"gobibase/internal/logs"
+	"goatbase/internal/logs"
 )
 
 var logViews = []struct{ path, name, service string }{

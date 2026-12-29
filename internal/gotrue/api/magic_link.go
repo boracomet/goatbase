@@ -8,10 +8,10 @@ import (
 	"net/http"
 	"strings"
 
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/crypto"
-	"gobibase/internal/gotrue/models"
-	"gobibase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/crypto"
+	"goatbase/internal/gotrue/models"
+	"goatbase/internal/gotrue/storage"
 )
 
 // MagicLinkParams holds the parameters for a magic link request

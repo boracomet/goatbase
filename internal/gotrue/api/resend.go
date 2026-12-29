@@ -3,11 +3,11 @@ package api
 import (
 	"net/http"
 
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/api/sms_provider"
-	mail "gobibase/internal/gotrue/mailer"
-	"gobibase/internal/gotrue/models"
-	"gobibase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/api/sms_provider"
+	mail "goatbase/internal/gotrue/mailer"
+	"goatbase/internal/gotrue/models"
+	"goatbase/internal/gotrue/storage"
 )
 
 // ResendConfirmationParams holds the parameters for a resend request

@@ -1,12 +1,12 @@
-# Gobibase: the database and one Go program. Uses the same .env as the
+# GoatBase: the database and one Go program. Uses the same .env as the
 # official Supabase Docker setup.
-name: gobibase
+name: goatbase
 
 services:
-  gobibase:
-    container_name: gobibase
+  goatbase:
+    container_name: goatbase
     # Built by setup.sh and update.sh; "docker compose pull" skips it.
-    image: ${GOBIBASE_IMAGE:-gobibase:latest}
+    image: ${GOATBASE_IMAGE:-goatbase:latest}
     pull_policy: never
     restart: unless-stopped
     depends_on:
@@ -16,8 +16,8 @@ services:
       - ${API_GW_HTTP_PORT:-${KONG_HTTP_PORT:-8000}}:8000/tcp
     env_file: .env
     environment:
-      GOBIBASE_LISTEN: ":8000"
-      GOBIBASE_DATA_DIR: /data
+      GOATBASE_LISTEN: ":8000"
+      GOATBASE_DATA_DIR: /data
     volumes:
       - ./volumes/storage:/data/storage:z
       - ./volumes/snippets:/data/snippets:z
@@ -25,7 +25,7 @@ services:
       - ./volumes/migrations:/data/migrations:z
 
   db:
-    container_name: gobibase-db
+    container_name: goatbase-db
     image: supabase/postgres:17.6.1.136
     restart: unless-stopped
     volumes:
@@ -42,7 +42,7 @@ services:
       timeout: 5s
       retries: 10
     ports:
-      - 127.0.0.1:${GOBIBASE_DB_PORT:-5432}:5432
+      - 127.0.0.1:${GOATBASE_DB_PORT:-5432}:5432
     environment:
       POSTGRES_HOST: /var/run/postgresql
       PGPORT: 5432

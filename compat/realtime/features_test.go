@@ -59,7 +59,7 @@ var setupDone time.Time
 func TestMain(m *testing.M) {
 	t := fatal{}
 	var used []*target
-	for _, s := range []*target{official, gobibase} {
+	for _, s := range []*target{official, goatbase} {
 		if o := os.Getenv("ONLY"); o == "" || o == s.name {
 			used = append(used, s)
 			s.sql(t, setupSQL)

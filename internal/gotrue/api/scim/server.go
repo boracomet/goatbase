@@ -4,9 +4,9 @@ import (
 	"net/http"
 	"strings"
 
-	"gobibase/internal/gotrue/api/scim/core"
-	"gobibase/internal/gotrue/api/scim/protocol"
-	"gobibase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/api/scim/core"
+	"goatbase/internal/gotrue/api/scim/protocol"
+	"goatbase/internal/gotrue/conf"
 )
 
 const BasePath = "/scim/v2"

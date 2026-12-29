@@ -20,7 +20,7 @@ import (
 
 type Config struct {
 	Listen string // address of the gateway, ":8000"
-	SQLite bool   // GOBIBASE_DB=sqlite: one database file instead of PostgreSQL
+	SQLite bool   // GOATBASE_DB=sqlite: one database file instead of PostgreSQL
 
 	DBHost, DBPort, DBName, DBPassword string
 
@@ -58,8 +58,8 @@ func Load(path string) (*Config, error) {
 		return nil, err
 	}
 	c := &Config{
-		Listen:           env("GOBIBASE_LISTEN", ":"+env("API_GW_HTTP_PORT", env("KONG_HTTP_PORT", "8000"))),
-		SQLite:           env("GOBIBASE_DB", "postgres") == "sqlite",
+		Listen:           env("GOATBASE_LISTEN", ":"+env("API_GW_HTTP_PORT", env("KONG_HTTP_PORT", "8000"))),
+		SQLite:           env("GOATBASE_DB", "postgres") == "sqlite",
 		DBHost:           env("POSTGRES_HOST", "localhost"),
 		DBPort:           env("POSTGRES_PORT", "5432"),
 		DBName:           env("POSTGRES_DB", "postgres"),
@@ -83,8 +83,8 @@ func Load(path string) (*Config, error) {
 		MaxRows:          envInt("PGRST_DB_MAX_ROWS", 1000),
 		OrgName:          env("STUDIO_DEFAULT_ORGANIZATION", "Default Organization"),
 		ProjectName:      env("STUDIO_DEFAULT_PROJECT", "Default Project"),
-		DataDir:          env("GOBIBASE_DATA_DIR", "./data"),
-		FunctionsURL:     env("GOBIBASE_FUNCTIONS_URL", ""),
+		DataDir:          env("GOATBASE_DATA_DIR", "./data"),
+		FunctionsURL:     env("GOATBASE_FUNCTIONS_URL", ""),
 		S3AccessKey:      env("S3_PROTOCOL_ACCESS_KEY_ID", ""),
 		S3SecretKey:      env("S3_PROTOCOL_ACCESS_KEY_SECRET", ""),
 		Region:           env("REGION", "local"),
@@ -100,7 +100,7 @@ func Load(path string) (*Config, error) {
 		OpenAIKey:        env("OPENAI_API_KEY", ""),
 		OpenAIURL:        env("OPENAI_BASE_URL", "https://api.openai.com/v1"),
 		OpenAIModel:      env("OPENAI_MODEL", "gpt-6-luna"),
-		LogSize:          envInt("GOBIBASE_LOGS", 5000),
+		LogSize:          envInt("GOATBASE_LOGS", 5000),
 		MetaCryptoKey:    env("PG_META_CRYPTO_KEY", ""),
 	}
 	c.ExternalURL = strings.TrimRight(env("API_EXTERNAL_URL", c.PublicURL+"/auth/v1"), "/")
@@ -158,7 +158,7 @@ func (c *Config) ExportAuthEnv() {
 	def("GOTRUE_API_HOST", "127.0.0.1")
 	def("PORT", "9999")
 	def("GOTRUE_DB_DRIVER", "postgres")
-	def("GOTRUE_DB_DATABASE_URL", c.DSN("supabase_auth_admin", "gobibase_auth"))
+	def("GOTRUE_DB_DATABASE_URL", c.DSN("supabase_auth_admin", "goatbase_auth"))
 	def("GOTRUE_DB_MAX_POOL_SIZE", "10")
 	def("GOTRUE_DB_MAX_IDLE_POOL_SIZE", "2")
 	def("GOTRUE_DB_CONN_MAX_IDLE_TIME", "30s")

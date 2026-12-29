@@ -3,15 +3,15 @@
 # the PostgREST test fixtures and official PostgREST instances on the first
 # copy. Usage: spec.sh up <postgrest checkout> | spec.sh down
 set -eu
-PG=gobi-rest-spec-db
-NET=gobi-rest-spec
+PG=goat-rest-spec-db
+NET=goat-rest-spec
 PW=spec
 img=supabase/postgres:17.6.1.136
 
 rest() { # name port [env...]
   name=$1 port=$2
   shift 2
-  docker run -d --name "gobi-rest-spec-$name" --network $NET -p "127.0.0.1:$port:3000" \
+  docker run -d --name "goat-rest-spec-$name" --network $NET -p "127.0.0.1:$port:3000" \
     -e PGRST_DB_URI="postgres://authenticator:$PW@$PG:5432/spec_a" \
     -e PGRST_JWT_SECRET=reallyreallyreallyreallyverysafe -e PGRST_DB_ANON_ROLE=postgrest_test_anonymous \
     -e PGRST_DB_SCHEMAS=test -e PGRST_DB_EXTRA_SEARCH_PATH= -e PGRST_DB_PRE_REQUEST=test.switch_role \
@@ -45,7 +45,7 @@ up)
   rest noopenapi 8130 -e PGRST_OPENAPI_MODE=disabled -e PGRST_JWT_AUD=youraudience
   ;;
 down)
-  docker ps -aq --filter name=gobi-rest-spec | xargs docker rm -fv >/dev/null
+  docker ps -aq --filter name=goat-rest-spec | xargs docker rm -fv >/dev/null
   docker network rm $NET >/dev/null
   ;;
 esac

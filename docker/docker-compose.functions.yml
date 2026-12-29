@@ -2,12 +2,12 @@
 #   sh run.sh config add functions
 
 services:
-  gobibase:
+  goatbase:
     environment:
-      GOBIBASE_FUNCTIONS_URL: http://functions:9000
+      GOATBASE_FUNCTIONS_URL: http://functions:9000
 
   functions:
-    container_name: gobibase-functions
+    container_name: goatbase-functions
     image: supabase/edge-runtime:v1.82.0
     mem_limit: ${FUNCTIONS_MEMORY_LIMIT:-2g}
     restart: unless-stopped
@@ -26,7 +26,7 @@ services:
       # For Podman, use: SUPABASE_JWKS: ${JWT_JWKS}
       SUPABASE_JWKS: ${JWT_JWKS:-{"keys":[]}}
 
-      SUPABASE_URL: http://gobibase:8000
+      SUPABASE_URL: http://goatbase:8000
       SUPABASE_PUBLIC_URL: ${SUPABASE_PUBLIC_URL}
       # Legacy API keys (HS256-signed JWTs)
       SUPABASE_ANON_KEY: ${ANON_KEY}

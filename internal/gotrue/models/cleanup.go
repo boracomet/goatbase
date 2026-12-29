@@ -11,9 +11,9 @@ import (
 
 	"go.opentelemetry.io/otel/attribute"
 
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/observability"
-	"gobibase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/observability"
+	"goatbase/internal/gotrue/storage"
 )
 
 type Cleaner interface {

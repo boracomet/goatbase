@@ -10,9 +10,9 @@ import (
 	"time"
 
 	"github.com/sirupsen/logrus"
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/utilities"
-	"gobibase/internal/gotrue/utilities/version"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/utilities"
+	"goatbase/internal/gotrue/utilities/version"
 
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"go.opentelemetry.io/otel"

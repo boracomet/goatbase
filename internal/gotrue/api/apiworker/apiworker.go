@@ -7,10 +7,10 @@ import (
 	"time"
 
 	"github.com/sirupsen/logrus"
-	"gobibase/internal/gotrue/conf"
-	"gobibase/internal/gotrue/indexworker"
-	"gobibase/internal/gotrue/mailer/templatemailer"
-	"gobibase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/conf"
+	"goatbase/internal/gotrue/indexworker"
+	"goatbase/internal/gotrue/mailer/templatemailer"
+	"goatbase/internal/gotrue/storage"
 	"golang.org/x/sync/errgroup"
 )
 

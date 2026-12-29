@@ -6,9 +6,9 @@ import (
 
 	"github.com/gofrs/uuid"
 	jwt "github.com/golang-jwt/jwt/v5"
-	"gobibase/internal/gotrue/api/shared"
-	"gobibase/internal/gotrue/ctxkey"
-	"gobibase/internal/gotrue/models"
+	"goatbase/internal/gotrue/api/shared"
+	"goatbase/internal/gotrue/ctxkey"
+	"goatbase/internal/gotrue/models"
 )
 
 var (

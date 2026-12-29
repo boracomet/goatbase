@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"gobibase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/api/apierrors"
 )
 
 // Error is the type propagated by hook endpoints to communicate failure.

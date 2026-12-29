@@ -6,14 +6,14 @@ import (
 	"net/http"
 	"strings"
 
-	"gobibase/internal/gotrue/api/apierrors"
-	"gobibase/internal/gotrue/api/provider"
-	"gobibase/internal/gotrue/metering"
-	"gobibase/internal/gotrue/models"
-	"gobibase/internal/gotrue/storage"
-	"gobibase/internal/gotrue/utilities"
-	"gobibase/internal/gotrue/utilities/siwe"
-	"gobibase/internal/gotrue/utilities/siws"
+	"goatbase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/api/provider"
+	"goatbase/internal/gotrue/metering"
+	"goatbase/internal/gotrue/models"
+	"goatbase/internal/gotrue/storage"
+	"goatbase/internal/gotrue/utilities"
+	"goatbase/internal/gotrue/utilities/siwe"
+	"goatbase/internal/gotrue/utilities/siws"
 )
 
 type Web3GrantParams struct {

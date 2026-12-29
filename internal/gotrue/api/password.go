@@ -7,7 +7,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/sirupsen/logrus"
-	"gobibase/internal/gotrue/api/apierrors"
+	"goatbase/internal/gotrue/api/apierrors"
 )
 
 // BCrypt hashed passwords have a 72 character limit
