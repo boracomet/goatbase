@@ -24,7 +24,7 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       # JWKS for token verification (EC public + legacy symmetric).
       # For Podman, use: SUPABASE_JWKS: ${JWT_JWKS}
-      #SUPABASE_JWKS: ${JWT_JWKS:-{"keys":[]}}
+      SUPABASE_JWKS: ${JWT_JWKS:-{"keys":[]}}
 
       SUPABASE_URL: http://gobibase:8000
       SUPABASE_PUBLIC_URL: ${SUPABASE_PUBLIC_URL}

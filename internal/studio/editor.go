@@ -122,7 +122,7 @@ func (s *Studio) editorPage(c *gin.Context, t *editorTable, errs ...error) {
 	if t != nil {
 		p.Title, p.Schema = t.Name, t.Schema
 	}
-	list, err := s.rows(c, sqlTables, p.Schema)
+	list, err := s.rows(c, sqlEditorTables, p.Schema, s.cfg.Schemas)
 	if err != nil {
 		s.fail(c, p, err)
 		return
@@ -693,3 +693,14 @@ func (s *Studio) exportCSV(c *gin.Context) {
 		panic(http.ErrAbortHandler) // a cut-off download must not look complete
 	}
 }
+
+// sqlEditorTables lists the relations of a schema; "open" says why anyone with
+// the public key can read or change one of them.
+const sqlEditorTables = `select c.oid::int8 as oid, c.relname as name, c.relkind::text as kind,
+ case c.relkind when 'v' then 'view' when 'm' then 'materialized view' when 'f' then 'foreign table' else 'table' end as kindname,
+ case when n.nspname <> all($2::text[]) or not (has_table_privilege('anon',c.oid,'select,insert,update,delete') or has_table_privilege('authenticated',c.oid,'select,insert,update,delete')) then ''
+  when c.relkind in ('r','p') and not c.relrowsecurity then 'This table can be accessed by anyone via the Data API as RLS is disabled'
+  when c.relkind='v' and not lower(coalesce(c.reloptions::text,'{}'))::text[] && array['security_invoker=1','security_invoker=true','security_invoker=yes','security_invoker=on'] then 'This view can be accessed via the Data API and bypasses RLS'
+  when c.relkind='m' then 'This materialized view can be accessed via the Data API'
+  when c.relkind='f' then 'This foreign table can be accessed via the Data API' else '' end as open
+ from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname=$1 and c.relkind in ('r','p','v','m','f') order by c.relname`

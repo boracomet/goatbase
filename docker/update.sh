@@ -429,7 +429,7 @@ take_backup() {
     log "Backing up current configuration to $_backup (excluding data directories)"
     tar czf "$_backup" \
         --exclude='./backups' \
-        --exclude='./volumes/storage' \
+        --exclude='./volumes/db/data' \
         --exclude='./volumes/storage' \
         . 2>/dev/null || warn "Backup archive reported errors; review $_backup before relying on it."
     warn "This does NOT back up your database. Back it up separately before updating."

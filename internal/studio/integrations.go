@@ -113,15 +113,16 @@ func (i *integration) on(ext, fdw map[string]bool) bool {
 func (s *Studio) integrationMenu(c *gin.Context) []MenuGroup {
 	m := []MenuGroup{menu("", "Explore all", "/integrations")}
 	m[0].Exact = true
-	var on []string
+	on := MenuGroup{}
 	if ext, fdw, err := s.installed(c); err == nil {
 		for i := range integrations {
 			if x := &integrations[i]; x.on(ext, fdw) {
-				on = append(on, x.Name, "/integrations/"+x.ID)
+				on.Items = append(on.Items, MenuItem{Name: x.Name, Href: base + "/integrations/" + x.ID, Integration: x})
 			}
 		}
 	}
-	return append(m, menu(fmt.Sprintf("Installed · %d", len(on)/2), on...))
+	on.Title = fmt.Sprintf("Installed · %d", len(on.Items))
+	return append(m, on)
 }
 
 func (s *Studio) loadIntegrations(c *gin.Context, p *Page) (row, error) {
@@ -139,7 +140,17 @@ func (s *Studio) loadIntegrations(c *gin.Context, p *Page) (row, error) {
 		}
 		return 1
 	})
-	return row{"rows": r}, err
+	var top []row
+	for _, x := range [][2]string{{"cron", "cron"}, {"queues", "queues"}, {"stripe_wrapper", "stripe"}} {
+		if i := findIntegration(x[0]); i != nil {
+			dark := x[1] + "-cover.png"
+			if x[1] == "cron" {
+				dark = "cron-cover.webp"
+			}
+			top = append(top, row{"i": i, "on": i.on(ext, fdw), "dark": dark, "light": x[1] + "-cover-light.webp"})
+		}
+	}
+	return row{"top": top, "rows": r}, err
 }
 
 func (s *Studio) loadIntegration(c *gin.Context, p *Page) (row, error) {

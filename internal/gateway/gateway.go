@@ -4,6 +4,7 @@ package gateway
 
 import (
 	"crypto/subtle"
+	"encoding/json"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
@@ -241,7 +242,8 @@ func (g *gw) functions() gin.HandlerFunc {
 		c.Header("Access-Control-Allow-Origin", "*")
 		c.Header("Access-Control-Allow-Headers", "authorization, x-client-info, apikey")
 		c.Header("Access-Control-Expose-Headers", "sb-error-code")
-		c.JSON(status, gin.H{"code": code, "message": msg})
+		b, _ := json.Marshal(gin.H{"code": code, "message": msg})
+		c.Data(status, "application/json", b)
 	}
 	var proxy *httputil.ReverseProxy
 	if g.cfg.FunctionsURL != "" {
@@ -254,7 +256,7 @@ func (g *gw) functions() gin.HandlerFunc {
 				FlushInterval: -1,
 				Transport:     &http.Transport{ResponseHeaderTimeout: 410 * time.Second, MaxIdleConnsPerHost: 16},
 				ModifyResponse: func(r *http.Response) error {
-					r.Header.Set("Content-Security-Policy", sandbox)
+					r.Header.Del("Content-Security-Policy") // sandboxed has set ours
 					return nil
 				},
 			}

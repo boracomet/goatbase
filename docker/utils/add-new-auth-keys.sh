@@ -176,14 +176,6 @@ echo "JWT_KEYS=${JWT_KEYS}"
 echo ""
 echo "JWT_JWKS=${JWT_JWKS}"
 echo ""
-echo "Ensure the following configuration is uncommented in docker-compose.yml for the asymmetric key pair to work:"
-echo ""
-echo "  Auth:     GOTRUE_JWT_KEYS: \${JWT_KEYS:-[]}"
-echo "  Realtime: API_JWT_JWKS: \${JWT_JWKS:-{\"keys\":[]}}"
-echo "  Storage:  JWT_JWKS: \${JWT_JWKS:-{\"keys\":[]}}"
-echo "  Functions:  SUPABASE_JWKS: \${JWT_JWKS:-{\"keys\":[]}}"
-echo ""
-
 if [ "$ask_before_write" = "yes" ]; then
     printf "Update .env file? This overwrites the API keys and signing keys in it. (y/N) "
     read -r REPLY
@@ -209,26 +201,4 @@ for var in SUPABASE_PUBLISHABLE_KEY SUPABASE_SECRET_KEY ANON_KEY_ASYMMETRIC SERV
 done
 rm -f .env.tmp
 
-# Uncomment new auth configuration in docker-compose.yml
-echo "Updating docker-compose.yml..."
-if [ ! -f docker-compose.yml ]; then
-    echo "Error: docker-compose.yml not found in $(pwd)"
-    exit 1
-fi
-
-# Always fall through to the grep check
-sed -i.old \
-    -e '/^[ ]*#GOTRUE_JWT_KEYS:/ s/#//' \
-    -e '/^[ ]*#API_JWT_JWKS:/ s/#//' \
-    -e '/^[ ]*#JWT_JWKS:/ s/#//' \
-    -e '/^[ ]*#SUPABASE_JWKS:/ s/#//' \
-    docker-compose.yml || true
-
-if grep -q '^[ ]*GOTRUE_JWT_KEYS:' docker-compose.yml && \
-   grep -q '^[ ]*API_JWT_JWKS:' docker-compose.yml && \
-   grep -q '^[ ]*JWT_JWKS:' docker-compose.yml && \
-   grep -q '^[ ]*SUPABASE_JWKS:' docker-compose.yml; then
-    echo "Done."
-else
-    echo "Warning: could not edit docker-compose.yml. Uncomment auth configuration manually."
-fi
+echo "Done."

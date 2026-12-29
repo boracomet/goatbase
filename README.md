@@ -38,6 +38,17 @@ Panel `http://localhost:8000` adresinde açılır. `setup.sh` Linux'ta eksik pak
 | `/realtime/v1` | Realtime |
 | `/functions/v1` | Edge Functions (isteğe bağlı) |
 
+## Bellek
+
+29 Aralık 2026'da aynı bilgisayarda, iki kurulumda da Edge Functions ve bağlantı havuzu açıkken ölçüldü (`docker stats`, konteynerlerin toplamı):
+
+| | Resmî Supabase | Gobibase |
+|---|---:|---:|
+| Boşta | 1.854 MiB | 301 MiB |
+| 4.000 istekten hemen sonra | 2.045 MiB | 381 MiB |
+
+Gobibase programının payı boşta 27, yükten sonra 44 MiB'dir. Tek bir ölçümdür; kullanım, veritabanına ve yüke göre değişir.
+
 ## Geliştirme
 
 ```sh

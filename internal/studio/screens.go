@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -100,8 +101,45 @@ type lint struct {
 	Metadata                                                           map[string]any
 }
 
-func (s *Studio) lints(c *gin.Context) ([]lint, error) {
-	ctx, cancel := context.WithTimeout(c, time.Minute)
+// advice remembers what the advisors found last, for the dot in the menu.
+type advice struct {
+	sync.Mutex
+	at     time.Time
+	levels map[string]string // rule: level
+}
+
+// adviceLevel answers from memory and refreshes it in the background: the
+// rules take too long to wait for on every page.
+func (s *Studio) adviceLevel(c *gin.Context) string {
+	a, off, level := &s.advice, lintsOff(c), ""
+	a.Lock()
+	defer a.Unlock()
+	if time.Since(a.at) > time.Minute {
+		a.at = time.Now()
+		go func() {
+			list, err := s.lintRows(context.Background())
+			if err != nil {
+				return
+			}
+			m := map[string]string{}
+			for _, x := range list {
+				m[text(x["name"])] = text(x["level"])
+			}
+			a.Lock()
+			a.levels = m
+			a.Unlock()
+		}()
+	}
+	for n, l := range a.levels {
+		if !off[n] && (l == "ERROR" || l == "WARN" && level == "") {
+			level = l
+		}
+	}
+	return level
+}
+
+func (s *Studio) lintRows(ctx context.Context) ([]map[string]any, error) {
+	ctx, cancel := context.WithTimeout(ctx, time.Minute)
 	defer cancel()
 	tx, err := s.db.Begin(ctx)
 	if err != nil {
@@ -115,7 +153,11 @@ func (s *Studio) lints(c *gin.Context) ([]lint, error) {
 	if err != nil {
 		return nil, err
 	}
-	list, err := pgx.CollectRows(r, pgx.RowToMap)
+	return pgx.CollectRows(r, pgx.RowToMap)
+}
+
+func (s *Studio) lints(c *gin.Context) ([]lint, error) {
+	list, err := s.lintRows(c)
 	if err != nil {
 		return nil, err
 	}

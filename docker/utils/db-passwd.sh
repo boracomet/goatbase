@@ -108,7 +108,7 @@ esac
 echo "Updating passwords..."
 echo "Connecting to the database service container..."
 
-docker compose exec -T "$db_srv_name" psql -U "$db_admin_user" -d "_supabase" -v ON_ERROR_STOP=1 <<EOF
+docker compose exec -T "$db_srv_name" psql -U "$db_admin_user" -d "postgres" -v ON_ERROR_STOP=1 <<EOF
 alter user anon with password '${new_passwd}';
 alter user authenticated with password '${new_passwd}';
 alter user authenticator with password '${new_passwd}';
@@ -121,30 +121,6 @@ alter user supabase_auth_admin with password '${new_passwd}';
 alter user supabase_functions_admin with password '${new_passwd}';
 alter user supabase_replication_admin with password '${new_passwd}';
 alter user supabase_storage_admin with password '${new_passwd}';
-
-DROP SCHEMA _supavisor CASCADE;
-create schema if not exists _supavisor;
-alter schema _supavisor owner to supabase_admin;
-
-DO \$\$
-BEGIN
-  IF EXISTS (
-    SELECT 1
-    FROM information_schema.tables
-    WHERE table_schema = '_analytics'
-      AND table_name = 'source_backends'
-  ) THEN
-    UPDATE _analytics.source_backends
-    SET config = jsonb_set(
-      config,
-      '{url}',
-      '"postgresql://${db_admin_user}:${new_passwd}@${db_srv_name}:${db_srv_port}/postgres"',
-      false
-    )
-    WHERE type = 'postgres';
-  END IF;
-END
-\$\$;
 EOF
 
 echo "Updating POSTGRES_PASSWORD in .env..."

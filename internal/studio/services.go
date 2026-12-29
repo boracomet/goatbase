@@ -25,7 +25,7 @@ func menu(title string, items ...string) MenuGroup {
 	for i := 0; i+1 < len(items); i += 2 {
 		h := items[i+1]
 		ext := strings.HasPrefix(h, "!")
-		g.Items = append(g.Items, MenuItem{Name: items[i], Href: base + strings.TrimPrefix(h, "!"), External: ext})
+		g.Items = append(g.Items, MenuItem{Name: items[i], Href: base + strings.TrimPrefix(h, "!"), External: ext, Beta: ext && items[i] == "Vault"})
 	}
 	return g
 }

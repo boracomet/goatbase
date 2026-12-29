@@ -31,12 +31,13 @@ const base = "/project/default"
 type Services struct{ Auth, Storage, Rest http.Handler }
 
 type Studio struct {
-	cfg   *config.Config
-	db    *pgxpool.Pool
-	svc   Services
-	h     *gin.Engine
-	pages map[string]*template.Template
-	asset string
+	cfg    *config.Config
+	db     *pgxpool.Pool
+	svc    Services
+	h      *gin.Engine
+	pages  map[string]*template.Template
+	asset  string
+	advice advice
 }
 
 func New(cfg *config.Config, db *pgxpool.Pool, svc Services) *Studio {
@@ -113,8 +114,8 @@ type Page struct {
 	Theme, ThemePref     string
 	Path                 string
 	Menu                 []MenuGroup
-	Warnings             bool
-	Side                 bool // the page has a side panel of its own
+	Advice               string // "ERROR" or "WARN" when the advisors found something
+	Side                 bool   // the page has a side panel of its own
 	Schema               string
 	Schemas              []string
 	Search               string
@@ -129,6 +130,8 @@ type MenuGroup struct {
 type MenuItem struct {
 	Name, Href       string
 	Active, External bool
+	Beta             bool
+	Integration      *integration // shown with its logo
 }
 
 func (s *Studio) parse() {
@@ -162,6 +165,7 @@ func (s *Studio) render(c *gin.Context, name string, p *Page) {
 	if active != nil {
 		active.Active = true
 	}
+	p.Advice = s.adviceLevel(c)
 	s.execute(c, name, "layout", p)
 }
 
