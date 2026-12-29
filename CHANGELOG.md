@@ -1,5 +1,11 @@
 # Changes
 
+## Unreleased
+
+- Dialogs and the command palette of the dashboard no longer fill the whole width.
+- Realtime inspector: the status no longer replaces the logo.
+- SQL editor: the choice of chart axes is readable, and small charts name every bar.
+
 ## 0.1.0
 
 First release.

@@ -44,3 +44,9 @@ select.gb-w112{width:112px!important}
 input.gb-search.gb-logsearch{width:240px!important}
 .gb-aicode{max-height:320px;white-space:pre}.gb-aiinput{height:92px!important;padding:8px 40px 8px 12px!important;resize:none;width:100%}.gb-aisend{right:8px;bottom:14px}
 .gb-sheet{width:415px;max-width:100%}
+select.gb-axis{field-sizing:content;height:26px;padding:0 32px 0 8px!important;line-height:24px}
+@media (min-width:640px){.sm\:max-w-md{max-width:var(--container-md,28rem)}}
+@media (min-width:640px){.sm\:max-w-xl{max-width:var(--container-xl,36rem)}}
+.place-items-start\!{place-items:start center!important}.pt-\[15vh\]\!{padding-top:15vh!important}
+.aria-selected\:border-b-foreground[aria-selected=true]{border-bottom-color:var(--foreground)}
+.max-w-\[240px\]{max-width:240px}.max-h-\[218px\]{max-height:218px}.cursor-row-resize{cursor:row-resize}

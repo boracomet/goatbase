@@ -51,6 +51,18 @@ const goatbase = createClient('http://localhost:8000', 'sb_publishable_…')
 | MCP server for AI tools | ✓ | ✓ |
 | Import of a whole Supabase project, migrations | ✓ | |
 
+## Dashboard
+
+Real screens with example data. Select one to see it large.
+
+<table>
+<tr><td width="50%" valign="top"><a href="site/img/dash/table-editor.webp"><img src="site/img/dash/table-editor.webp" alt="The table editor with a list of mountain huts"></a><br><b>Table editor.</b> Browse, filter and edit rows. Change columns and types without writing SQL.</td><td width="50%" valign="top"><a href="site/img/dash/dark.webp"><img src="site/img/dash/dark.webp" alt="The table editor in the dark theme with bookings"></a><br><b>Dark theme.</b> Every screen has one. Links between tables are one click away.</td></tr>
+<tr><td width="50%" valign="top"><a href="site/img/dash/sql-editor.webp"><img src="site/img/dash/sql-editor.webp" alt="A query in the SQL editor with a bar chart of its result"></a><br><b>SQL editor.</b> Run a query, save it, export it, or turn the result into a chart.</td><td width="50%" valign="top"><a href="site/img/dash/schema.webp"><img src="site/img/dash/schema.webp" alt="Five tables and the links between them"></a><br><b>Schema visualizer.</b> See your tables and how they connect. Copy the whole schema as SQL.</td></tr>
+<tr><td width="50%" valign="top"><a href="site/img/dash/policies.webp"><img src="site/img/dash/policies.webp" alt="Policies of the bookings, guides and huts tables"></a><br><b>Row level security.</b> Read and write the rules that decide who sees which row.</td><td width="50%" valign="top"><a href="site/img/dash/users.webp"><img src="site/img/dash/users.webp" alt="A list of 16 example users"></a><br><b>Users.</b> Add, search, ban and delete users, or send them a new password link.</td></tr>
+<tr><td width="50%" valign="top"><a href="site/img/dash/storage.webp"><img src="site/img/dash/storage.webp" alt="A folder of pictures with a preview"></a><br><b>Files.</b> Buckets, folders and previews. Public or private.</td><td width="50%" valign="top"><a href="site/img/dash/realtime.webp"><img src="site/img/dash/realtime.webp" alt="Database changes on the left, one of them in detail on the right"></a><br><b>Realtime inspector.</b> Watch changes in the database arrive as they happen.</td></tr>
+<tr><td width="50%" valign="top"><a href="site/img/dash/logs.webp"><img src="site/img/dash/logs.webp" alt="A bar chart of requests and the list of requests"></a><br><b>Logs.</b> Every request to the API, with errors marked. No extra service needed.</td><td width="50%" valign="top"><a href="site/img/dash/query-performance.webp"><img src="site/img/dash/query-performance.webp" alt="A table of queries with their time, calls and cache hit rate"></a><br><b>Query performance.</b> Find the slow query, with the numbers from PostgreSQL itself.</td></tr>
+</table>
+
 ## GoatBase in 90 seconds
 
 <a href="https://boracomet.github.io/goatbase/#film"><img src="site/img/film.jpg" width="720" alt="Watch the film: GoatBase answers 3.5 times as many reads as official Supabase"></a>

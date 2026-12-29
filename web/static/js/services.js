@@ -142,7 +142,7 @@ function editor() {
 
 // The inspector speaks the same Phoenix protocol as the client library.
 function inspect() {
-  const keys = JSON.parse($('[data-keys]').textContent), form = $('[data-join]'), state = $('[data-state]'), list = $('[data-messages]')
+  const keys = JSON.parse($('[data-keys]').textContent), form = $('[data-join]'), state = $('[data-state]', form), list = $('[data-messages]')
   const opt = { presence: true, broadcast: true, postgres: false, schema: 'public', table: '*', filter: '' }
   let ws, ref = 0, beat, topic, count = 0
   document.addEventListener('change', e => { const t = e.target; if (t.dataset.listen) opt[t.dataset.listen] = t.checked; for (const k of ['schema', 'table', 'filter']) if (t.dataset[k] !== undefined && t.closest('[data-popper]')) opt[k] = t.value.trim() })

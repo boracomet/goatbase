@@ -5,3 +5,4 @@ docker/volumes/data/
 .env
 .env.*
 !.env.example
+.DS_Store

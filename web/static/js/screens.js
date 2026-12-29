@@ -6,6 +6,7 @@ document.addEventListener('click', e => {
     const el = confirmThen(b.dataset.detail, '', b.dataset.code ? 'Copy' : 'Close', async () => { if (b.dataset.code) { await navigator.clipboard.writeText(b.dataset.code); toast('Copied to clipboard') } }, b), p = $('[data-body]', el)
     const pre = document.createElement(b.dataset.code ? 'pre' : 'p'); pre.textContent = b.dataset.code || b.dataset.text; if (b.dataset.code) pre.className = 'text-xs font-mono whitespace-pre-wrap break-all max-h-96 overflow-auto'; p.append(pre)
     if (b.dataset.link) { const a = document.createElement('a'); a.href = b.dataset.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'How to fix this issue'; a.className = 'underline block mt-3'; p.append(a) }
+    if (!b.dataset.code) { const no = $('[data-close]', el), ok = $('[data-ok]', el); ok.className = no.className; no.remove(); ok.focus() } // nothing to confirm here
   }
   if (b.dataset.csv !== undefined) {
     const q = v => `"${v.trim().replaceAll('"', '""')}"`, rows = $$('.gb-results tr').filter(r => !r.hidden).map(r => [...r.children].map(c => q(c.textContent)).join(','))

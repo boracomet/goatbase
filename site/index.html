@@ -18,14 +18,14 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A gopher with goat horns on a mountain peak, next to the name GoatBase">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <div class="hero">
 <div class="art"><img src="img/scene.svg?v=2" alt="A gopher with goat horns stands on a mountain peak"></div>
 <div class="wrap">
 <header><a class="brand" href="./"><img src="img/logo.svg" alt="">GoatBase</a>
-<nav><a href="#performance">Performance</a><a href="#sqlite">SQLite</a><a href="#install">Install</a><a href="docs/">Docs</a><a class="btn" href="https://github.com/boracomet/goatbase">GitHub</a></nav></header>
+<nav><a href="#dashboard">Dashboard</a><a href="#performance">Performance</a><a href="#sqlite">SQLite</a><a href="#install">Install</a><a href="docs/">Docs</a><a class="btn" href="https://github.com/boracomet/goatbase">GitHub</a></nav></header>
 <div class="text">
 <h1>The whole backend, in one Go program.</h1>
 <p class="lead">GoatBase is a 1:1 clone of self-hosted Supabase, written in Go. Same API, same dashboard, same client libraries. It is faster, uses less memory, and also runs on SQLite.</p>
@@ -44,12 +44,29 @@
 </div>
 <div class="panel">
 <h3>The dashboard you know</h3>
-<p>Table editor, SQL editor, policies, users, files, logs, advisors and an AI assistant. Rendered in Go.</p>
-<img class="shot" src="img/dashboard.jpg" width="1200" height="750" alt="The table editor of the GoatBase dashboard" loading="lazy">
+<p>Table editor, SQL editor, policies, users, files, logs, advisors and an AI assistant. Rendered in Go. <a href="#dashboard">See more screens</a></p>
+<img class="shot" src="img/dash/table-editor.webp" width="1920" height="1200" alt="The table editor of the GoatBase dashboard" loading="lazy">
 </div>
 </div></div>
 
-<section id="performance"><div class="wrap">
+<section id="dashboard"><div class="wrap">
+<h2>Look around the dashboard</h2>
+<p>Real screens of GoatBase with example data. Select one to see it large.</p>
+<div class="gallery">
+<figure><a href="img/dash/table-editor.webp"><img src="img/dash/table-editor.webp" width="1920" height="1200" alt="The table editor with a list of mountain huts" loading="lazy"></a><figcaption><h3>Table editor</h3><p>Browse, filter and edit rows. Change columns and types without writing SQL.</p></figcaption></figure>
+<figure><a href="img/dash/dark.webp"><img src="img/dash/dark.webp" width="1920" height="1200" alt="The table editor in the dark theme with bookings" loading="lazy"></a><figcaption><h3>Dark theme</h3><p>Every screen has one. Links between tables are one click away.</p></figcaption></figure>
+<figure><a href="img/dash/sql-editor.webp"><img src="img/dash/sql-editor.webp" width="1920" height="1200" alt="A query in the SQL editor with a bar chart of its result" loading="lazy"></a><figcaption><h3>SQL editor</h3><p>Run a query, save it, export it, or turn the result into a chart.</p></figcaption></figure>
+<figure><a href="img/dash/schema.webp"><img src="img/dash/schema.webp" width="1920" height="1200" alt="Five tables and the links between them" loading="lazy"></a><figcaption><h3>Schema visualizer</h3><p>See your tables and how they connect. Copy the whole schema as SQL.</p></figcaption></figure>
+<figure><a href="img/dash/policies.webp"><img src="img/dash/policies.webp" width="1920" height="1200" alt="Policies of the bookings, guides and huts tables" loading="lazy"></a><figcaption><h3>Row level security</h3><p>Read and write the rules that decide who sees which row.</p></figcaption></figure>
+<figure><a href="img/dash/users.webp"><img src="img/dash/users.webp" width="1920" height="1200" alt="A list of 16 example users" loading="lazy"></a><figcaption><h3>Users</h3><p>Add, search, ban and delete users, or send them a new password link.</p></figcaption></figure>
+<figure><a href="img/dash/storage.webp"><img src="img/dash/storage.webp" width="1920" height="1200" alt="A folder of pictures with a preview" loading="lazy"></a><figcaption><h3>Files</h3><p>Buckets, folders and previews. Public or private.</p></figcaption></figure>
+<figure><a href="img/dash/realtime.webp"><img src="img/dash/realtime.webp" width="1920" height="1200" alt="Database changes on the left, one of them in detail on the right" loading="lazy"></a><figcaption><h3>Realtime inspector</h3><p>Watch changes in the database arrive as they happen.</p></figcaption></figure>
+<figure><a href="img/dash/logs.webp"><img src="img/dash/logs.webp" width="1920" height="1200" alt="A bar chart of requests and the list of requests" loading="lazy"></a><figcaption><h3>Logs</h3><p>Every request to the API, with errors marked. No extra service needed.</p></figcaption></figure>
+<figure><a href="img/dash/query-performance.webp"><img src="img/dash/query-performance.webp" width="1920" height="1200" alt="A table of queries with their time, calls and cache hit rate" loading="lazy"></a><figcaption><h3>Query performance</h3><p>Find the slow query, with the numbers from PostgreSQL itself.</p></figcaption></figure>
+</div>
+</div></section>
+
+<section id="performance" style="padding-top:0"><div class="wrap">
 <h2>3.5 times the reads, 85% less memory</h2>
 <p>Requests in one second with 32 at the same time, over HTTP and with row level security on. Same computer, same PostgreSQL image, one after the other.</p>
 <div class="bars"><div><h3>Read one row</h3><div class="bar"><span>GoatBase, PostgreSQL</span><i style="--v:0.748;--c:#0f766e"><b>12,038</b></i></div><div class="bar"><span>GoatBase, SQLite</span><i style="--v:1.000;--c:#4fb3a5"><b>16,093</b></i></div><div class="bar"><span>Supabase</span><i style="--v:0.214;--c:#c4a77d"><b>3,441</b></i></div></div><div><h3>List 20 rows</h3><div class="bar"><span>GoatBase, PostgreSQL</span><i style="--v:0.819;--c:#0f766e"><b>9,846</b></i></div><div class="bar"><span>GoatBase, SQLite</span><i style="--v:1.000;--c:#4fb3a5"><b>12,029</b></i></div><div class="bar"><span>Supabase</span><i style="--v:0.279;--c:#c4a77d"><b>3,354</b></i></div></div><div><h3>Insert a row</h3><div class="bar"><span>GoatBase, PostgreSQL</span><i style="--v:1.000;--c:#0f766e"><b>8,363</b></i></div><div class="bar"><span>GoatBase, SQLite</span><i style="--v:0.270;--c:#4fb3a5"><b>2,258</b></i></div><div class="bar"><span>Supabase</span><i style="--v:0.364;--c:#c4a77d"><b>3,046</b></i></div></div><div><h3>Download a file of 100 KB</h3><div class="bar"><span>GoatBase, PostgreSQL</span><i style="--v:0.981;--c:#0f766e"><b>5,849</b></i></div><div class="bar"><span>GoatBase, SQLite</span><i style="--v:1.000;--c:#4fb3a5"><b>5,964</b></i></div><div class="bar"><span>Supabase</span><i style="--v:0.289;--c:#c4a77d"><b>1,726</b></i></div></div><div><h3>Sign in with a password</h3><div class="bar"><span>GoatBase, PostgreSQL</span><i style="--v:0.965;--c:#0f766e"><b>137</b></i></div><div class="bar"><span>GoatBase, SQLite</span><i style="--v:1.000;--c:#4fb3a5"><b>142</b></i></div><div class="bar"><span>Supabase</span><i style="--v:0.852;--c:#c4a77d"><b>121</b></i></div></div><div><h3>Memory of all containers after the test, less is better</h3><div class="bar"><span>GoatBase, PostgreSQL</span><i style="--v:0.153;--c:#0f766e"><b>223 MiB</b></i></div><div class="bar"><span>GoatBase, SQLite</span><i style="--v:0.040;--c:#4fb3a5"><b>58 MiB</b></i></div><div class="bar"><span>Supabase</span><i style="--v:1.000;--c:#c4a77d"><b>1,453 MiB</b></i></div></div></div>
@@ -106,5 +123,13 @@ sh run.sh secrets</pre>
 </div></section>
 
 <footer><div class="wrap"><p>GoatBase is an independent project. It is not made, sponsored or endorsed by Supabase. “Supabase” is a trademark of Supabase, Inc. and only says what GoatBase is compatible with.</p><p>The Go gopher was designed by Renée French and is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The GoatBase mascot is based on it.</p></div></footer>
+<dialog id="big" aria-label="Screen, large"><form method="dialog"><button type="button" data-step="-1">Previous</button><p></p><button type="button" data-step="1">Next</button><button>Close</button></form><img alt=""></dialog>
+<script>
+const box = document.getElementById('big'), all = [...document.querySelectorAll('.gallery a')]; let at = 0
+const show = i => { at = (i + all.length) % all.length; const a = all[at], m = box.querySelector('img'); m.src = a.href; m.alt = a.firstChild.alt; box.querySelector('p').textContent = a.parentNode.querySelector('h3').textContent }
+all.forEach((a, i) => a.addEventListener('click', e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); show(i); box.showModal() }))
+box.addEventListener('click', e => { if (e.target === box) box.close(); const s = e.target.dataset.step; if (s) show(at + +s) })
+box.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(at - 1); if (e.key === 'ArrowRight') show(at + 1) })
+</script>
 </body>
 </html>

@@ -53,6 +53,19 @@ table { border-collapse: collapse; width: 100%; font-size: 16px; margin: 0 0 18p
 th, td { text-align: left; padding: 9px 14px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .film { width: 100%; border-radius: 18px; display: block; box-shadow: 0 18px 50px #00000033; background: #0c2422; aspect-ratio: 16 / 9; }
+.gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 44px 32px; margin-top: 32px; }
+figure { margin: 0; min-width: 0; }
+figure img { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 0 0 1px #12302e1a, 0 14px 40px #00000021; }
+figure a { display: block; cursor: zoom-in; }
+figcaption { margin-top: 16px; }
+figcaption p { margin: 0; color: var(--soft); }
+#big { border: 0; padding: 0; margin: auto; background: var(--deep); color: #fff; border-radius: 14px; width: min(1600px, 96vw, calc((100dvh - 110px) * 1.6)); max-width: none; max-height: none; overflow: hidden; }
+#big::backdrop { background: #071d1cd9; }
+#big img { display: block; width: 100%; height: auto; aspect-ratio: 1.6; background: #fff; }
+#big form { display: flex; align-items: center; gap: 8px; padding: 9px 12px; }
+#big p { margin: 0 auto; font: 700 18px Gabarito, sans-serif; text-align: center; }
+#big button { font: 600 15px Gabarito, sans-serif; color: #fff; background: #ffffff1f; border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+#big button:hover { background: #ffffff3d; }
 footer { border-top: 1px solid var(--line); padding: 34px 0 48px; font-size: 15px; color: var(--soft); }
 footer p { max-width: 80ch; }
 .docs { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 56px; padding-bottom: 80px; }
@@ -69,6 +82,7 @@ footer p { max-width: 80ch; }
   .two, .docs { grid-template-columns: minmax(0, 1fr); gap: 30px; }
   .docs aside { position: static; max-height: none; columns: 2; }
   .docs aside strong { margin-top: 0; }
+  .gallery { grid-template-columns: minmax(0, 1fr); }
   .hero { min-height: 0; }
   .hero .art { height: 330px; }
   .hero .art img { object-position: right -778px bottom 0; }
